@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:moviescout/core/theme/app_radius.dart';
-import 'package:moviescout/core/theme/custom_colors.dart';
-import 'package:moviescout/features/titles/models/tmdb_title.dart';
-import 'package:moviescout/features/people/models/tmdb_person.dart';
 import 'package:moviescout/core/navigation/app_navigator.dart';
-import 'package:moviescout/features/titles/widgets/title_card.dart';
-import 'package:moviescout/features/titles/widgets/title_chip.dart';
+import 'package:moviescout/core/theme/app_dimensions.dart';
+import 'package:moviescout/core/theme/app_radius.dart';
+import 'package:moviescout/core/theme/app_spacing.dart';
+import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/core/utils/metadata_translator.dart';
+import 'package:moviescout/core/utils/ui_utils.dart';
+import 'package:moviescout/features/people/models/tmdb_person.dart';
+import 'package:moviescout/features/titles/models/tmdb_title.dart';
+import 'package:moviescout/features/titles/widgets/title_card.dart';
 
 extension TmdbTitleRoleTranslation on TmdbTitle {
   String localizedJob(BuildContext context) {
@@ -49,62 +51,43 @@ class PersonTitleChip extends TitleCard {
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
-    final clampedScale = mediaQuery.textScaler.scale(1.0).clamp(1.0, 1.3);
+    final clampedScale = UiUtils.clampedTextScale(context);
 
-    return Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: MediaQuery(
-        data: mediaQuery.copyWith(textScaler: TextScaler.linear(clampedScale)),
-        child: RepaintBoundary(
-          child: SizedBox(
-            height: CARD_HEIGHT,
-            width: CARD_WIDTH,
-            child: Card(
-              color: Theme.of(context)
-                  .extension<CustomColors>()!
-                  .chipCardBackground,
-              margin: const EdgeInsets.symmetric(horizontal: 4.0),
-              clipBehavior: Clip.antiAlias,
-              shape: const RoundedRectangleBorder(
-                borderRadius: AppRadius.chip,
-              ),
-              child: InkWell(
-                onTap: () async {
-                  await context.toTitleDetails(_title, tmdbListService);
-                },
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: titlePoster(
-                        _title.posterPath,
-                        fallbackType: _title.isMovie
-                            ? PosterFallbackType.movie
-                            : PosterFallbackType.tvShow,
-                      ),
+    return MediaQuery(
+      data: mediaQuery.copyWith(textScaler: TextScaler.linear(clampedScale)),
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: AppDimensions.titleChipWidth,
+          child: Card(
+            color:
+                Theme.of(context).extension<CustomColors>()!.chipCardBackground,
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.chip,
+            ),
+            child: InkWell(
+              onTap: () async {
+                await context.toTitleDetails(_title, tmdbListService);
+              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  titlePoster(
+                    _title.posterPath,
+                    fallbackType: _title.isMovie
+                        ? PosterFallbackType.movie
+                        : PosterFallbackType.tvShow,
+                  ),
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: Padding(
+                      padding: AppSpacing.edgeInsetsAllSm,
+                      child: _personTitleDetails(context, _title),
                     ),
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: ClipRRect(
-                        borderRadius: const BorderRadius.only(
-                          bottomLeft: Radius.circular(12),
-                          bottomRight: Radius.circular(12),
-                        ),
-                        child: Container(
-                          color: Theme.of(context)
-                              .extension<CustomColors>()!
-                              .chipCardBackground
-                              .withValues(alpha: 0.95),
-                          padding: const EdgeInsets.all(8.0),
-                          child: _personTitleDetails(context, _title),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -114,6 +97,7 @@ class PersonTitleChip extends TitleCard {
   }
 
   Widget _personTitleDetails(BuildContext context, TmdbTitle tmdbTitle) {
+    final theme = Theme.of(context);
     final roleText = tmdbTitle.getRoleString(context, role: role);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,24 +105,20 @@ class PersonTitleChip extends TitleCard {
       children: [
         Text(
           tmdbTitle.name,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
+          style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            fontSize: 14,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: theme.colorScheme.onSurface,
           ),
         ),
         if (roleText.isNotEmpty) ...[
-          const SizedBox(height: 5),
+          AppSpacing.gapXxs,
           Text(
             roleText,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 12,
-            ),
+            style: theme.textTheme.bodySmall,
           ),
         ],
       ],

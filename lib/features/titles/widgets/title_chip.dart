@@ -1,22 +1,23 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:moviescout/core/navigation/app_navigator.dart';
+import 'package:moviescout/core/services/error_service.dart';
+import 'package:moviescout/core/theme/app_dimensions.dart';
 import 'package:moviescout/core/theme/app_radius.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
-import 'package:provider/provider.dart';
 import 'package:moviescout/core/theme/custom_colors.dart';
-import 'package:moviescout/features/titles/models/tmdb_title.dart';
-import 'package:moviescout/core/navigation/app_navigator.dart';
-import 'package:moviescout/features/watchlist/services/rateslist_service.dart';
-import 'package:moviescout/features/titles/services/tmdb_title_service.dart';
-import 'package:moviescout/features/titles/services/tmdb_title_list_service.dart';
-import 'package:moviescout/features/titles/widgets/title_card.dart';
-import 'package:moviescout/features/watchlist/widgets/watchlist_button.dart';
 import 'package:moviescout/core/utils/app_constants.dart';
-import 'package:moviescout/core/services/error_service.dart';
+import 'package:moviescout/core/utils/ui_utils.dart';
+import 'package:moviescout/core/widgets/app_poster_image.dart';
+import 'package:moviescout/features/titles/models/tmdb_title.dart';
+import 'package:moviescout/features/titles/services/tmdb_title_list_service.dart';
+import 'package:moviescout/features/titles/services/tmdb_title_service.dart';
+import 'package:moviescout/features/titles/widgets/title_card.dart';
+import 'package:moviescout/features/watchlist/services/rateslist_service.dart';
+import 'package:moviescout/features/watchlist/widgets/watchlist_button.dart';
+import 'package:provider/provider.dart';
 
-// ignore: constant_identifier_names
-const double CARD_HEIGHT = 336.0;
-// ignore: constant_identifier_names
-const double CARD_WIDTH = 160.0;
+export 'package:moviescout/core/services/custom_cache_manager.dart';
+export 'package:moviescout/core/widgets/app_poster_image.dart';
 
 class TitleChip extends StatefulWidget {
   final TmdbTitle title;
@@ -111,23 +112,20 @@ class TitleChipState<T extends TitleChip> extends State<T> {
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
-    final clampedScale = mediaQuery.textScaler.scale(1.0).clamp(1.0, 1.3);
+    final clampedScale = UiUtils.clampedTextScale(context);
 
-    return Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: FutureBuilder<TmdbTitle>(
-        future: titleFuture,
-        builder: (context, snapshot) {
-          // Fallback to widget.title (API data) while waiting to prevent spinners/flickers
-          final titleToDisplay = localTitle ?? snapshot.data ?? widget.title;
+    return FutureBuilder<TmdbTitle>(
+      future: titleFuture,
+      builder: (context, snapshot) {
+        // Fallback to widget.title (API data) while waiting to prevent spinners/flickers
+        final titleToDisplay = localTitle ?? snapshot.data ?? widget.title;
 
-          return MediaQuery(
-            data: mediaQuery.copyWith(
-                textScaler: TextScaler.linear(clampedScale)),
-            child: buildContent(context, titleToDisplay),
-          );
-        },
-      ),
+        return MediaQuery(
+          data: mediaQuery.copyWith(
+              textScaler: TextScaler.linear(clampedScale)),
+          child: buildContent(context, titleToDisplay),
+        );
+      },
     );
   }
 }
@@ -179,12 +177,11 @@ class TitleChipContent extends TitleCard {
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: SizedBox(
-        height: CARD_HEIGHT,
-        width: CARD_WIDTH,
+        width: AppDimensions.titleChipWidth,
         child: Card(
           color:
               Theme.of(context).extension<CustomColors>()!.chipCardBackground,
-          margin: const EdgeInsets.symmetric(horizontal: 4.0),
+          margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.chip,
@@ -194,11 +191,12 @@ class TitleChipContent extends TitleCard {
               await context.toTitleDetails(_title, tmdbListService);
               onReturnFromDetails?.call();
             },
-            child: Stack(
-              fit: StackFit.expand,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                ClipRRect(
-                  borderRadius: AppRadius.chip,
+                AspectRatio(
+                  aspectRatio: 2 / 3,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -209,40 +207,28 @@ class TitleChipContent extends TitleCard {
                             : PosterFallbackType.tvShow,
                       ),
                       posterOverlay(context),
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(2.0),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            borderRadius: const BorderRadius.only(
+                              bottomLeft: AppRadius.radiusSm,
+                            ),
+                          ),
+                          child: watchlistButton(context, _title),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(2.0),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: AppRadius.radiusSm,
-                      ),
-                    ),
-                    child: watchlistButton(context, _title),
-                  ),
-                ),
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: AppRadius.radiusMd,
-                      bottomRight: AppRadius.radiusMd,
-                    ),
-                    child: Container(
-                      color: Theme.of(context)
-                          .extension<CustomColors>()!
-                          .chipCardBackground
-                          .withValues(alpha: 0.95),
-                      padding: AppSpacing.edgeInsetsAllSm,
-                      child: titleDetails(context, _title),
-                    ),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: Padding(
+                    padding: AppSpacing.edgeInsetsAllSm,
+                    child: titleDetails(context, _title),
                   ),
                 ),
               ],
@@ -259,50 +245,62 @@ class TitleChipContent extends TitleCard {
       mainAxisSize: MainAxisSize.min,
       children: [
         titleHeaderDetails(context, tmdbTitle),
-        const SizedBox(height: 5),
         titleBottomDetails(context, tmdbTitle),
       ],
     );
   }
 
   Widget titleHeaderDetails(BuildContext context, TmdbTitle tmdbTitle) {
+    final theme = Theme.of(context);
+    final subtitle = titleSubtitle(context, tmdbTitle);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           tmdbTitle.name,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
+          style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            fontSize: 14,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: theme.colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 5),
-        Text(
-          titleSubtitle(context, tmdbTitle),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontSize: 12,
+        if (subtitle.isNotEmpty) ...[
+          AppSpacing.gapXxs,
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall,
           ),
-        ),
-        const SizedBox(height: 5),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: titleRating(context, tmdbTitle, isCompact: true),
-        ),
+        ],
+        if (tmdbTitle.voteAverage > 0) ...[
+          AppSpacing.gapXs,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: titleRating(context, tmdbTitle, isCompact: true),
+          ),
+        ],
       ],
     );
   }
 
   Widget titleBottomDetails(BuildContext context, TmdbTitle tmdbTitle) {
-    return SizedBox(
-      height: 30,
-      child: providers(tmdbTitle),
+    final hasStreamableProviders = tmdbTitle.providers.flatrate.isNotEmpty ||
+        tmdbTitle.providers.free.isNotEmpty ||
+        tmdbTitle.providers.ads.isNotEmpty;
+    if (!hasStreamableProviders) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: SizedBox(
+        height: 30,
+        child: providers(tmdbTitle),
+      ),
     );
   }
 }

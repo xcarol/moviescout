@@ -6,6 +6,7 @@ import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/core/theme/app_breakpoints.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/core/widgets/app_empty_state.dart';
+import 'package:moviescout/core/widgets/horizontal_chip_rail.dart';
 import 'package:moviescout/features/settings/services/preferences_service.dart';
 import 'package:moviescout/features/titles/services/tmdb_title_list_service.dart';
 import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
@@ -416,20 +417,17 @@ class _ItemListState extends SearchableListState<ItemList> {
               ),
             ),
             if (_isPinnedSectionExpanded)
-              SizedBox(
-                height: PinnedTitleChip.cardHeight,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                  itemCount: service.pinnedTitles.length,
-                  itemBuilder: (context, index) {
-                    return PinnedTitleChip(
-                      title: service.pinnedTitles[index],
-                      listService: service,
-                    );
-                  },
-                ),
+              HorizontalChipRail(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                spacing: AppSpacing.sm,
+                children: service.pinnedTitles
+                    .map(
+                      (title) => PinnedTitleChip(
+                        title: title,
+                        listService: service,
+                      ),
+                    )
+                    .toList(),
               ),
             const SizedBox(height: AppSpacing.sm),
             Divider(

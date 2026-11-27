@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/core/theme/app_breakpoints.dart';
+import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/features/auth/models/user_profile.dart';
 import 'package:moviescout/features/titles/models/tmdb_title.dart';
 import 'package:moviescout/core/navigation/app_navigator.dart';
@@ -10,7 +11,7 @@ import 'package:moviescout/core/services/cloud_database_service.dart';
 import 'package:moviescout/features/watchlist/services/user_following_service.dart';
 import 'package:moviescout/features/watchlist/services/watchlist_service.dart';
 import 'package:moviescout/features/watchlist/widgets/user_title_chip.dart';
-import 'package:moviescout/features/titles/widgets/title_chip.dart';
+import 'package:moviescout/core/widgets/horizontal_chip_rail.dart';
 import 'package:moviescout/core/widgets/app_poster_image.dart';
 import 'package:provider/provider.dart';
 
@@ -330,21 +331,17 @@ class _UserDetailsState extends State<UserDetails> {
             ),
           )
         else
-          SizedBox(
-            height: CARD_HEIGHT + 10,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12.0),
-              itemCount: _pinnedTitles.length,
-              itemBuilder: (context, index) {
-                final watchlistService =
-                    Provider.of<WatchlistService>(context, listen: false);
-                return UserTitleChip(
-                  title: _pinnedTitles[index],
-                  tmdbListService: watchlistService,
-                );
-              },
-            ),
+          HorizontalChipRail(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            children: _pinnedTitles
+                .map(
+                  (title) => UserTitleChip(
+                    title: title,
+                    tmdbListService:
+                        Provider.of<WatchlistService>(context, listen: false),
+                  ),
+                )
+                .toList(),
           ),
         const SizedBox(height: 8),
       ],
@@ -397,23 +394,18 @@ class _UserDetailsState extends State<UserDetails> {
             ),
           )
         else
-          SizedBox(
-            height: CARD_HEIGHT + 10,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12.0),
-              itemCount: _latestRatedTitles.length,
-              itemBuilder: (context, index) {
-                final watchlistService =
-                    Provider.of<WatchlistService>(context, listen: false);
-                final title = _latestRatedTitles[index];
-                return UserTitleChip(
-                  title: title,
-                  tmdbListService: watchlistService,
-                  userRating: title.rating,
-                );
-              },
-            ),
+          HorizontalChipRail(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            children: _latestRatedTitles
+                .map(
+                  (title) => UserTitleChip(
+                    title: title,
+                    tmdbListService:
+                        Provider.of<WatchlistService>(context, listen: false),
+                    userRating: title.rating,
+                  ),
+                )
+                .toList(),
           ),
       ],
     );

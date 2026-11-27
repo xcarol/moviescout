@@ -171,40 +171,35 @@ class TitleMediaListsSection extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 336.0,
-          child: Consumer<RateslistService>(
-            builder: (context, ratesService, child) {
-              return FutureBuilder<List<double>>(
-                future: Future.wait(
-                  title.recommendations.map(
-                    (recTitle) => ratesService.getRatingAsync(
-                        recTitle.tmdbId, recTitle.mediaType),
-                  ),
+        Consumer<RateslistService>(
+          builder: (context, ratesService, child) {
+            return FutureBuilder<List<double>>(
+              future: Future.wait(
+                title.recommendations.map(
+                  (recTitle) => ratesService.getRatingAsync(
+                      recTitle.tmdbId, recTitle.mediaType),
                 ),
-                builder: (context, snapshot) {
-                  final ratings = snapshot.data;
-                  return ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: title.recommendations.length,
-                    itemBuilder: (context, index) {
-                      final recTitle = title.recommendations[index];
-                      final isRated =
-                          (ratings != null && ratings.length > index)
-                              ? ratings[index] > 0.0
-                              : false;
+              ),
+              builder: (context, snapshot) {
+                final ratings = snapshot.data;
+                return HorizontalChipRail(
+                  children: List.generate(title.recommendations.length, (index) {
+                    final recTitle = title.recommendations[index];
+                    final isRated =
+                        (ratings != null && ratings.length > index)
+                            ? ratings[index] > 0.0
+                            : false;
 
-                      return TitleChip(
-                        title: recTitle,
-                        tmdbListService: tmdbListService,
-                        isDimmed: isRated,
-                      );
-                    },
-                  );
-                },
-              );
-            },
-          ),
+                    return TitleChip(
+                      title: recTitle,
+                      tmdbListService: tmdbListService,
+                      isDimmed: isRated,
+                    );
+                  }),
+                );
+              },
+            );
+          },
         ),
       ],
     );

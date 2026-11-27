@@ -29,7 +29,7 @@ class PinnedTitleChip extends StatelessWidget {
       height: cardHeight,
       child: Card(
         color: Theme.of(context).extension<CustomColors>()!.chipCardBackground,
-        margin: const EdgeInsets.symmetric(horizontal: 4.0),
+        margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.chip,

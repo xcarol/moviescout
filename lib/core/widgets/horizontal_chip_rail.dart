@@ -5,11 +5,13 @@ import 'package:moviescout/core/utils/ui_utils.dart';
 class HorizontalChipRail extends StatelessWidget {
   final List<Widget> children;
   final double spacing;
+  final EdgeInsetsGeometry? padding;
 
   const HorizontalChipRail({
     super.key,
     required this.children,
     this.spacing = AppSpacing.md,
+    this.padding,
   });
 
   @override
@@ -25,6 +27,7 @@ class HorizontalChipRail extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        padding: padding,
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,

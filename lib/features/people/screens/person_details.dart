@@ -16,6 +16,7 @@ import 'package:moviescout/features/watchlist/services/rateslist_service.dart';
 import 'package:moviescout/core/services/error_service.dart';
 import 'package:moviescout/features/people/widgets/person_title_chip.dart';
 import 'package:moviescout/core/widgets/expandable_description.dart';
+import 'package:moviescout/core/widgets/horizontal_chip_rail.dart';
 import 'package:moviescout/core/navigation/app_navigator.dart';
 import 'package:moviescout/features/seasons/models/tmdb_season.dart';
 import 'package:moviescout/features/seasons/models/tmdb_episode.dart';
@@ -544,18 +545,16 @@ class _PersonDetailsState extends State<PersonDetails> {
           ],
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 336.0,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: uniqueCast.length > 10 ? 10 : uniqueCast.length,
-            itemBuilder: (context, index) {
-              return PersonTitleChip(
-                title: uniqueCast[index],
-                tmdbListService: widget._tmdbListService,
-              );
-            },
-          ),
+        HorizontalChipRail(
+          children: uniqueCast
+              .take(10)
+              .map(
+                (title) => PersonTitleChip(
+                  title: title,
+                  tmdbListService: widget._tmdbListService,
+                ),
+              )
+              .toList(),
         ),
       ],
     );
@@ -601,19 +600,17 @@ class _PersonDetailsState extends State<PersonDetails> {
           ],
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 336.0,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: uniqueCrew.length > 10 ? 10 : uniqueCrew.length,
-            itemBuilder: (context, index) {
-              return PersonTitleChip(
-                title: uniqueCrew[index],
-                tmdbListService: widget._tmdbListService,
-                role: PersonTitleRole.crew,
-              );
-            },
-          ),
+        HorizontalChipRail(
+          children: uniqueCrew
+              .take(10)
+              .map(
+                (title) => PersonTitleChip(
+                  title: title,
+                  tmdbListService: widget._tmdbListService,
+                  role: PersonTitleRole.crew,
+                ),
+              )
+              .toList(),
         ),
       ],
     );
@@ -665,18 +662,15 @@ class _PersonDetailsState extends State<PersonDetails> {
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 336.0,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: userRatedTitles.length,
-            itemBuilder: (context, index) {
-              return PersonTitleChip(
-                title: userRatedTitles[index],
-                tmdbListService: widget._tmdbListService,
-              );
-            },
-          ),
+        HorizontalChipRail(
+          children: userRatedTitles
+              .map(
+                (title) => PersonTitleChip(
+                  title: title,
+                  tmdbListService: widget._tmdbListService,
+                ),
+              )
+              .toList(),
         ),
       ],
     );
