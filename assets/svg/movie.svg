@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750" viewBox="0 0 500 750">
+  <defs>
+    <linearGradient id="bg-surface" x1="0" y1="0" x2="0" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#262626"/>
+      <stop offset="100%" stop-color="#1E1E1E"/>
+    </linearGradient>
+    <radialGradient id="ambient-glow" cx="250" cy="337.5" r="195" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.10"/>
+      <stop offset="60%" stop-color="#2DD4BF" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.92"/>
+      <stop offset="42%" stop-color="#9E9E9E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="bevel-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5F5F5" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="emerald-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="emerald-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="occlusion-top" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="occlusion-down" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="occlusion-right" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="occlusion-neck" cx="250" cy="343.5" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.50"/>
+      <stop offset="60%" stop-color="#121212" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="drop-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#121212" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <defs>
+    <clipPath id="clip-reel-1"><circle cx="186.0" cy="269.5" r="52.0"/></clipPath>
+    <clipPath id="clip-reel-2"><circle cx="288.0" cy="277.5" r="44.0"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="500" height="750" fill="url(#bg-surface)"/>
+  <circle cx="250" cy="337.5" r="195" fill="url(#ambient-glow)"/>
+  <rect x="1" y="1" width="498" height="748" fill="none" stroke="#404040" stroke-opacity="0.85" stroke-width="2"/>
+  <g filter="url(#drop-shadow)">
+    <!-- Left Film Reel -->
+    <g>
+      <circle cx="186.0" cy="269.5" r="52.0" fill="url(#metallic-v)"/>
+      <circle cx="186.0" cy="269.5" r="51.2" fill="none" stroke="url(#bevel-v)" stroke-width="1.6"/>
+      <circle cx="186.0" cy="269.5" r="9.36" fill="#262626"/>
+      <circle cx="206.59" cy="290.09" r="10.92" fill="#262626"/>
+      <circle cx="165.41" cy="290.09" r="10.92" fill="#262626"/>
+      <circle cx="165.41" cy="248.91" r="10.92" fill="#262626"/>
+      <circle cx="206.59" cy="248.91" r="10.92" fill="#262626"/>
+      <rect x="134.0" y="313.5" width="104.0" height="16" fill="url(#occlusion-top)" clip-path="url(#clip-reel-1)"/>
+    </g>
+    <!-- Right Film Reel -->
+    <g>
+      <circle cx="288.0" cy="277.5" r="44.0" fill="url(#metallic-v)"/>
+      <circle cx="288.0" cy="277.5" r="43.2" fill="none" stroke="url(#bevel-v)" stroke-width="1.6"/>
+      <circle cx="288.0" cy="277.5" r="7.92" fill="#262626"/>
+      <circle cx="305.42" cy="294.92" r="9.24" fill="#262626"/>
+      <circle cx="270.58" cy="294.92" r="9.24" fill="#262626"/>
+      <circle cx="270.58" cy="260.08" r="9.24" fill="#262626"/>
+      <circle cx="305.42" cy="260.08" r="9.24" fill="#262626"/>
+      <rect x="244.0" y="313.5" width="88.0" height="16" fill="url(#occlusion-top)" clip-path="url(#clip-reel-2)"/>
+    </g>
+    <!-- Rear Viewfinder -->
+    <polygon points="152.0,350.5 124.0,340.5 124.0,372.5 152.0,364.5" fill="url(#metallic-v)" stroke="url(#bevel-v)" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Front Lens Barrel & Optical Hood -->
+    <rect x="312.0" y="366.5" width="22" height="36" rx="4" fill="#8E8E8E" fill-opacity="0.95"/>
+    <rect x="318.0" y="366.5" width="12" height="36" fill="url(#occlusion-right)"/>
+    <polygon points="330.0,364.5 372.0,346.5 372.0,422.5 330.0,404.5" fill="url(#metallic-v)" stroke="url(#bevel-v)" stroke-width="1.8" stroke-linejoin="round"/>
+    <line x1="373.0" y1="350.5" x2="373.0" y2="418.5" stroke="url(#emerald-v)" stroke-width="5.5" stroke-linecap="round"/>
+    <!-- Main Camera Chassis -->
+    <rect x="154.0" y="327.5" width="164.0" height="114.0" rx="20" fill="url(#metallic-v)" stroke="url(#bevel-v)" stroke-width="2"/>
+    <!-- Optical Dial -->
+    <circle cx="208.0" cy="384.5" r="25" fill="#1E1E1E"/>
+    <circle cx="208.0" cy="384.5" r="15" fill="none" stroke="url(#emerald-accent)" stroke-width="5.5"/>
+    <circle cx="208.0" cy="384.5" r="5.5" fill="#F5F5F5" fill-opacity="0.95"/>
+    <!-- Horizontal Vent Slots -->
+    <rect x="252.0" y="363.5" width="46" height="12" rx="6" fill="#1E1E1E" fill-opacity="0.96"/>
+    <rect x="252.0" y="389.5" width="46" height="12" rx="6" fill="#1E1E1E" fill-opacity="0.96"/>
+  </g>
+</svg>

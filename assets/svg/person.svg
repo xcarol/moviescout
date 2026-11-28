@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750" viewBox="0 0 500 750">
+  <defs>
+    <linearGradient id="bg-surface" x1="0" y1="0" x2="0" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#262626"/>
+      <stop offset="100%" stop-color="#1E1E1E"/>
+    </linearGradient>
+    <radialGradient id="ambient-glow" cx="250" cy="337.5" r="195" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.10"/>
+      <stop offset="60%" stop-color="#2DD4BF" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.92"/>
+      <stop offset="42%" stop-color="#9E9E9E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="bevel-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5F5F5" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="emerald-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="emerald-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="occlusion-top" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="occlusion-down" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="occlusion-right" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="occlusion-neck" cx="250" cy="343.5" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.50"/>
+      <stop offset="60%" stop-color="#121212" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="drop-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#121212" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <defs>
+    <clipPath id="clip-bust"><path d="M 214.0 349.5 L 286.0 349.5 A 58.0 58.0 0 0 1 344.0 407.5 L 344.0 421.5 A 22.0 22.0 0 0 1 322.0 443.5 L 178.0 443.5 A 22.0 22.0 0 0 1 156.0 421.5 L 156.0 407.5 A 58.0 58.0 0 0 1 214.0 349.5 Z"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="500" height="750" fill="url(#bg-surface)"/>
+  <circle cx="250" cy="337.5" r="195" fill="url(#ambient-glow)"/>
+  <rect x="1" y="1" width="498" height="748" fill="none" stroke="#404040" stroke-opacity="0.85" stroke-width="2"/>
+  <g filter="url(#drop-shadow)">
+    <!-- Sculptural Shoulders / Bust -->
+    <path d="M 214.0 349.5 L 286.0 349.5 A 58.0 58.0 0 0 1 344.0 407.5 L 344.0 421.5 A 22.0 22.0 0 0 1 322.0 443.5 L 178.0 443.5 A 22.0 22.0 0 0 1 156.0 421.5 L 156.0 407.5 A 58.0 58.0 0 0 1 214.0 349.5 Z" fill="url(#metallic-v)" stroke="url(#bevel-v)" stroke-width="2"/>
+    <circle cx="250.0" cy="343.5" r="56" fill="url(#occlusion-neck)" clip-path="url(#clip-bust)"/>
+    <!-- Sculptural Head -->
+    <circle cx="250.0" cy="285.5" r="46.0" fill="url(#metallic-v)" stroke="url(#bevel-v)" stroke-width="2"/>
+    <!-- Restrained Emerald Focus Accent Plinth -->
+    <line x1="222.0" y1="465.5" x2="278.0" y2="465.5" stroke="url(#emerald-accent)" stroke-width="5.5" stroke-linecap="round"/>
+  </g>
+</svg>
