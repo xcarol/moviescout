@@ -83,7 +83,7 @@
 		<div class="hero-backdrop">
 			<MediaCarousel
 				images={heroImages}
-				fallbackType="backdrop"
+				fallbackType={isMovie ? 'movie-backdrop' : 'tvshow-backdrop'}
 				alt={details.title}
 				aspectRatio="16 / 9"
 				size={TMDB_IMAGE_SIZE.w780}
@@ -97,7 +97,7 @@
 				<div class="poster-col">
 					<PosterImage
 						path={details.posterPath}
-						fallbackType={isMovie ? 'movie-poster' : 'tvshow-poster'}
+						fallbackType={isMovie ? 'movie' : 'tvshow'}
 						alt={details.title}
 						size={TMDB_IMAGE_SIZE.w500}
 						aspectRatio="2 / 3"

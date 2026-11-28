@@ -172,7 +172,7 @@ class TitleMediaListsSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 336.0,
+          height: CARD_HEIGHT,
           child: Consumer<RateslistService>(
             builder: (context, ratesService, child) {
               return FutureBuilder<List<double>>(

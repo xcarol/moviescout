@@ -93,7 +93,7 @@
 		<div class="poster-col">
 			<MediaCarousel
 				images={seasonPosters}
-				fallbackType="tvshow-poster"
+				fallbackType="tvshow"
 				alt={season.name}
 				aspectRatio="2 / 3"
 				size={TMDB_IMAGE_SIZE.w500}
@@ -166,7 +166,7 @@
 							<div class="episode-still">
 								<PosterImage
 									path={ep.stillPath}
-									fallbackType="tvshow"
+									fallbackType="tvshow-backdrop"
 									alt={ep.name}
 									size={TMDB_IMAGE_SIZE.w500}
 									aspectRatio="16 / 9"

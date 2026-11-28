@@ -4,18 +4,18 @@
 
 	export type PosterFallbackType =
 		| 'movie'
-		| 'movie-poster'
+		| 'movie-backdrop'
 		| 'tvshow'
-		| 'tvshow-poster'
+		| 'tvshow-backdrop'
 		| 'person'
 		| 'backdrop'
 		| 'provider';
 
 	const FALLBACK_ASSETS: Record<PosterFallbackType, string> = {
 		movie: '/assets/movie.png',
-		'movie-poster': '/assets/movie-poster.png',
+		'movie-backdrop': '/assets/movie-backdrop.png',
 		tvshow: '/assets/tvshow.png',
-		'tvshow-poster': '/assets/tvshow-poster.png',
+		'tvshow-backdrop': '/assets/tvshow-backdrop.png',
 		person: '/assets/person.png',
 		backdrop: '/assets/backdrop-placeholder.png',
 		provider: '/assets/provider-placeholder.png'

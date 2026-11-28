@@ -47,7 +47,7 @@ class TitleHeaderSection extends StatelessWidget {
                   isLoading: isUpdating,
                 ),
                 Container(
-                  constraints: const BoxConstraints(minHeight: 150),
+                  constraints: const BoxConstraints(minHeight: 160),
                   padding: const EdgeInsets.only(
                     left: 144,
                     right: 5,
@@ -108,7 +108,7 @@ class TitleHeaderSection extends StatelessWidget {
                   ),
                   child: SizedBox(
                     width: 120,
-                    height: 170,
+                    height: 180,
                     child: AppPosterImage(
                       imageUrl: title.posterPath.isNotEmpty
                           ? UrlConstants.tmdbImageW500Template
@@ -117,14 +117,11 @@ class TitleHeaderSection extends StatelessWidget {
                       fallbackType: title.isMovie
                           ? PosterFallbackType.movie
                           : PosterFallbackType.tvShow,
-                      customFallbackAsset: title.isMovie
-                          ? 'assets/movie-poster.png'
-                          : 'assets/tvshow-poster.png',
                       aspectRatio: null,
                       fit: BoxFit.cover,
-                      fallbackFit: BoxFit.cover,
+                      fallbackFit: BoxFit.contain,
                       memCacheWidth: 240,
-                      memCacheHeight: 340,
+                      memCacheHeight: 360,
                     ),
                   ),
                 ),

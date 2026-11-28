@@ -545,7 +545,7 @@ class _PersonDetailsState extends State<PersonDetails> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 336.0,
+          height: PersonTitleChip.cardHeight,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: uniqueCast.length > 10 ? 10 : uniqueCast.length,
@@ -602,7 +602,7 @@ class _PersonDetailsState extends State<PersonDetails> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 336.0,
+          height: PersonTitleChip.cardHeight,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: uniqueCrew.length > 10 ? 10 : uniqueCrew.length,
@@ -666,7 +666,7 @@ class _PersonDetailsState extends State<PersonDetails> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 336.0,
+          height: PersonTitleChip.cardHeight,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: userRatedTitles.length,

@@ -88,7 +88,7 @@ class EpisodeCard extends StatelessWidget {
     return AppPosterImage(
       imageUrl: stillPath,
       aspectRatio: 16 / 9,
-      fallbackType: PosterFallbackType.tvShow,
+      fallbackType: PosterFallbackType.tvShowBackdrop,
       memCacheWidth: isCompact ? 640 : 320,
       memCacheHeight: isCompact ? 360 : 180,
       fit: BoxFit.cover,

@@ -9,6 +9,8 @@ enum PosterFallbackType {
   user,
   account,
   backdrop,
+  movieBackdrop,
+  tvShowBackdrop,
   provider,
 }
 
@@ -53,6 +55,10 @@ class AppPosterImage extends StatelessWidget {
         return 'assets/account.png';
       case PosterFallbackType.backdrop:
         return 'assets/backdrop-placeholder.png';
+      case PosterFallbackType.movieBackdrop:
+        return 'assets/movie-backdrop.png';
+      case PosterFallbackType.tvShowBackdrop:
+        return 'assets/tvshow-backdrop.png';
       case PosterFallbackType.provider:
         return 'assets/provider-placeholder.png';
     }

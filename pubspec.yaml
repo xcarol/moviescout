@@ -111,7 +111,7 @@ flutter:
     - assets/instagram.png
     - assets/logo-icon.png
     - assets/metacritic-logo.png
-    - assets/movie-poster.png
+    - assets/movie-backdrop.png
     - assets/movie.png
     - assets/person.png
     - assets/provider-placeholder.png
@@ -119,7 +119,7 @@ flutter:
     - assets/tiktok.png
     - assets/tmdb-logo.png
     - assets/tvdb.png
-    - assets/tvshow-poster.png
+    - assets/tvshow-backdrop.png
     - assets/tvshow.png
     - assets/user.png
     - assets/wikidata.png
