@@ -80,15 +80,21 @@ class TmdbTitleListService extends TmdbBaseListService<TmdbTitle> {
     resetServiceStateAfterClear();
   }
 
+  bool _hasUnfilteredItems = false;
+
   Future<void> clearList() async {
     await _clearLocalList();
+    _hasUnfilteredItems = false;
+    selectedItemCount.value = 0;
+    anyFilterApplied = true;
+    notifyListeners();
   }
 
   bool get listIsEmpty {
     return anyFilterApplied &&
         !isDbLoading &&
-        !hasActiveFilter &&
-        selectedItemCount.value == 0;
+        selectedItemCount.value == 0 &&
+        !_hasUnfilteredItems;
   }
 
   bool get listIsNotEmpty {
@@ -122,6 +128,7 @@ class TmdbTitleListService extends TmdbBaseListService<TmdbTitle> {
     if (resetCount) {
       selectedItemCount.value = null;
     }
+    _hasUnfilteredItems = false;
     anyFilterApplied = false;
     hasMoreVal = true;
     pageVal = 0;
@@ -369,8 +376,15 @@ class TmdbTitleListService extends TmdbBaseListService<TmdbTitle> {
       filterRating: filterRating,
       pinned: listNameVal == AppConstants.watchlist ? false : null,
     );
-    return count +
+    final totalFiltered = count +
         (listNameVal == AppConstants.watchlist ? pinnedTitlesVal.length : 0);
+    if (totalFiltered > 0) {
+      _hasUnfilteredItems = true;
+    } else {
+      _hasUnfilteredItems =
+          await repository.hasTitlesFiltered(listName: listNameVal);
+    }
+    return totalFiltered;
   }
 
   @override
