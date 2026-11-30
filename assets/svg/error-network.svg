@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <defs>
+    <linearGradient id="back-card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#333333" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#2B2B2B" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="glass-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B2B2B" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.92"/>
+      <stop offset="45%" stop-color="#9E9E9E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="red-diag" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#FF5252"/>
+    </linearGradient>
+    <radialGradient id="inner-red-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clip-med"><circle cx="250" cy="248" r="114"/></clipPath>
+    <filter id="shadow-back" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#121212" flood-opacity="0.50"/>
+    </filter>
+    <filter id="shadow-fg" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#121212" flood-opacity="0.60"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow-back)">
+    <g transform="translate(168 248) rotate(-10.31)">
+      <rect x="-100" y="-143" width="200" height="286" rx="28" fill="url(#back-card-grad)" stroke="#8E8E8E" stroke-opacity="0.70" stroke-width="2.2"/>
+      <rect x="-70" y="62" width="100" height="11" rx="5.5" fill="#8E8E8E" fill-opacity="0.55"/>
+      <rect x="-70" y="84" width="64" height="9" rx="4.5" fill="#404040" fill-opacity="0.90"/>
+    </g>
+    <g transform="translate(332 254) rotate(9.17)">
+      <rect x="-100" y="-143" width="200" height="286" rx="28" fill="url(#back-card-grad)" stroke="#8E8E8E" stroke-opacity="0.70" stroke-width="2.2"/>
+    </g>
+  </g>
+  <g filter="url(#shadow-fg)">
+    <circle cx="250" cy="248" r="114" fill="url(#glass-v)"/>
+    <g clip-path="url(#clip-med)">
+      <circle cx="250" cy="248" r="114" fill="url(#inner-red-glow)"/>
+    </g>
+    <circle cx="250" cy="248" r="114" fill="none" stroke="url(#metallic-v)" stroke-width="16"/>
+    <!-- Signal Arcs -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M 194.60 239.97 A 76.0 76.0 0 0 1 305.40 239.97" stroke="#9E9E9E" stroke-opacity="0.85" stroke-width="11"/>
+      <path d="M 214.64 256.64 A 50.0 50.0 0 0 1 285.36 256.64" stroke="#E5E5E5" stroke-opacity="0.92" stroke-width="11"/>
+      <path d="M 232.89 273.78 A 25.0 25.0 0 0 1 267.11 273.78" stroke="#E5E5E5" stroke-opacity="0.95" stroke-width="10"/>
+    </g>
+    <circle cx="250" cy="290.0" r="9.5" fill="#F5F5F5" fill-opacity="0.96"/>
+    <!-- Offline Diagonal Slash -->
+    <line x1="196" y1="194" x2="304" y2="302" stroke="#1E1E1E" stroke-opacity="0.95" stroke-width="22" stroke-linecap="round"/>
+    <line x1="196" y1="194" x2="304" y2="302" stroke="url(#red-diag)" stroke-width="10.5" stroke-linecap="round"/>
+    <!-- Floating Alert Badge -->
+    <circle cx="338" cy="328" r="47" fill="#1E1E1E"/>
+    <circle cx="338" cy="328" r="40" fill="url(#red-diag)"/>
+    <line x1="338" y1="311" x2="338" y2="330" stroke="#F5F5F5" stroke-opacity="0.98" stroke-width="8.5" stroke-linecap="round"/>
+    <circle cx="338" cy="344" r="4.8" fill="#F5F5F5" fill-opacity="0.98"/>
+  </g>
+</svg>
