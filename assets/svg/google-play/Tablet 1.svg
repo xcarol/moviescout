@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="bg-h" x1="0" y1="0" x2="1920" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121212"/>
+      <stop offset="55%" stop-color="#1E1E1E"/>
+      <stop offset="100%" stop-color="#121212"/>
+    </linearGradient>
+    <radialGradient id="ambient-glow" cx="1240" cy="540" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.23"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pill-grad" x1="88" y1="316" x2="168" y2="316" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="bezel-grad" x1="640" y1="112" x2="1840" y2="968" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#333333"/>
+      <stop offset="45%" stop-color="#262626"/>
+      <stop offset="100%" stop-color="#1E1E1E"/>
+    </linearGradient>
+    <linearGradient id="rim-grad" x1="640" y1="112" x2="1840" y2="968" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.48"/>
+      <stop offset="40%" stop-color="#8E8E8E" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#404040" stop-opacity="0.65"/>
+    </linearGradient>
+    <mask id="screen-cutout">
+      <rect x="0" y="0" width="1920" height="1080" fill="#FFFFFF"/>
+      <rect x="670" y="142" width="1140" height="796" rx="32" fill="#000000"/>
+    </mask>
+    <clipPath id="screen-viewport">
+      <rect x="670" y="142" width="1140" height="796" rx="32"/>
+    </clipPath>
+    <filter id="device-shadow" x="-10%" y="-15%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#121212" flood-opacity="0.78"/>
+    </filter>
+  </defs>
+  <!-- Left Safe Zone (x=88..580) reserved for localized Headline & Subtitle -->
+  <g mask="url(#screen-cutout)">
+    <rect x="0" y="0" width="1920" height="1080" fill="url(#bg-h)"/>
+    <circle cx="1240" cy="540" r="620" fill="url(#ambient-glow)"/>
+    <g>
+    <path d="M560 1080 C900 680 1480 420 1920 180" fill="none" stroke="#10B981" stroke-opacity="0.20" stroke-width="3.5"/>
+    </g>
+    <rect x="88" y="312" width="80" height="7" rx="3.5" fill="url(#pill-grad)"/>
+    <!-- Landscape Tablet Frame (Drop raw screenshot into screen-viewport: x=670, y=142, w=1140, h=796, rx=32) -->
+    <g filter="url(#device-shadow)">
+      <rect x="790" y="107" width="76" height="7" rx="3" fill="#404040"/>
+      <rect x="894" y="107" width="110" height="7" rx="3" fill="#404040"/>
+      <rect x="640" y="112" width="1200" height="856" rx="52" fill="url(#bezel-grad)" stroke="url(#rim-grad)" stroke-width="3.5"/>
+      <rect x="668" y="140" width="1144" height="800" rx="34" fill="#121212"/>
+      <circle cx="1240.0" cy="127" r="5" fill="#121212" fill-opacity="0.90" stroke="#404040" stroke-opacity="0.70" stroke-width="1.2"/>
+    </g>
+  </g>
+</svg>
