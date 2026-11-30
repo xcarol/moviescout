@@ -5,6 +5,7 @@ firebase.json
 .cxx
 .kotlin
 coverage/
+temp/
 
 
 # Miscellaneous
