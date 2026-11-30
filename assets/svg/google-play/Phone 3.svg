@@ -14,28 +14,27 @@
       <stop offset="0%" stop-color="#10B981"/>
       <stop offset="100%" stop-color="#2DD4BF"/>
     </linearGradient>
-    <linearGradient id="bezel-grad" x1="128" y1="408" x2="952" y2="1892" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bezel-grad" x1="179" y1="406" x2="901" y2="1896" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#333333"/>
       <stop offset="45%" stop-color="#262626"/>
       <stop offset="100%" stop-color="#1E1E1E"/>
     </linearGradient>
-    <linearGradient id="rim-grad" x1="128" y1="408" x2="952" y2="1892" gradientUnits="userSpaceOnUse">
+    <linearGradient id="rim-grad" x1="179" y1="406" x2="901" y2="1896" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.48"/>
       <stop offset="40%" stop-color="#8E8E8E" stop-opacity="0.35"/>
       <stop offset="100%" stop-color="#404040" stop-opacity="0.65"/>
     </linearGradient>
     <mask id="screen-cutout">
       <rect x="0" y="0" width="1080" height="1920" fill="#FFFFFF"/>
-      <rect x="152" y="432" width="776" height="1436" rx="48" fill="#000000"/>
+      <rect x="201" y="428" width="678" height="1446" rx="44" fill="#000000"/>
     </mask>
     <clipPath id="screen-viewport">
-      <rect x="152" y="432" width="776" height="1436" rx="48"/>
+      <rect x="201" y="428" width="678" height="1446" rx="44"/>
     </clipPath>
     <filter id="device-shadow" x="-15%" y="-10%" width="130%" height="120%">
       <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#121212" flood-opacity="0.78"/>
     </filter>
   </defs>
-  <!-- Top Safe Zone (y=0..380) reserved for localized Headline & Subtitle -->
   <g mask="url(#screen-cutout)">
     <rect x="0" y="0" width="1080" height="1920" fill="url(#bg-v)"/>
     <circle cx="540" cy="740" r="560" fill="url(#ambient-glow)"/>
@@ -45,13 +44,12 @@
     <circle cx="540" cy="920" r="640" fill="none" stroke="#404040" stroke-opacity="0.18" stroke-width="2"/>
     </g>
     <rect x="504" y="68" width="72" height="7" rx="3.5" fill="url(#pill-grad)"/>
-    <!-- Phone Frame (Drop raw screenshot into screen-viewport: x=152, y=432, w=776, h=1436, rx=48) -->
     <g filter="url(#device-shadow)">
-      <rect x="950" y="658" width="7" height="96" rx="3" fill="#404040"/>
-      <rect x="950" y="798" width="7" height="148" rx="3" fill="#404040"/>
-      <rect x="128" y="408" width="824" height="1484" rx="68" fill="url(#bezel-grad)" stroke="url(#rim-grad)" stroke-width="3.5"/>
-      <rect x="150" y="430" width="780" height="1440" rx="50" fill="#121212"/>
-      <rect x="498" y="417" width="84" height="6" rx="3" fill="#121212" fill-opacity="0.85"/>
+      <rect x="899" y="656" width="7" height="96" rx="3" fill="#404040"/>
+      <rect x="899" y="796" width="7" height="148" rx="3" fill="#404040"/>
+      <rect x="179" y="406" width="722" height="1490" rx="62" fill="url(#bezel-grad)" stroke="url(#rim-grad)" stroke-width="3.5"/>
+      <rect x="199" y="426" width="682" height="1450" rx="46" fill="#121212"/>
+      <rect x="498" y="415" width="84" height="6" rx="3" fill="#121212" fill-opacity="0.85"/>
     </g>
   </g>
 </svg>
