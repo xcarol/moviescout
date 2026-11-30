@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <defs>
+    <linearGradient id="back-card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#333333" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#2B2B2B" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="glass-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B2B2B" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.92"/>
+      <stop offset="45%" stop-color="#9E9E9E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="emerald-diag" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <radialGradient id="inner-emerald-glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="inner-gold-glow" cx="50%" cy="44%" r="52%">
+      <stop offset="0%" stop-color="#E5BA73" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="occlusion-dot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow-back" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#121212" flood-opacity="0.50"/>
+    </filter>
+    <filter id="shadow-fg" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#121212" flood-opacity="0.60"/>
+    </filter>
+  </defs>
+  <defs><clipPath id="clip-lens"><circle cx="228.0" cy="222.0" r="106.0"/></clipPath></defs>
+  <g filter="url(#shadow-back)">
+    <g transform="translate(168 248) rotate(-10.31)">
+      <rect x="-100" y="-143" width="200" height="286" rx="28" fill="url(#back-card-grad)" stroke="#8E8E8E" stroke-opacity="0.70" stroke-width="2.2"/>
+      <rect x="-70" y="62" width="100" height="11" rx="5.5" fill="#8E8E8E" fill-opacity="0.55"/>
+      <rect x="-70" y="84" width="64" height="9" rx="4.5" fill="#404040" fill-opacity="0.90"/>
+    </g>
+    <g transform="translate(332 254) rotate(9.17)">
+      <rect x="-100" y="-143" width="200" height="286" rx="28" fill="url(#back-card-grad)" stroke="#8E8E8E" stroke-opacity="0.70" stroke-width="2.2"/>
+    </g>
+  </g>
+  <g filter="url(#shadow-fg)">
+    <line x1="304.4" y1="298.4" x2="365.2" y2="359.2" stroke="url(#metallic-v)" stroke-width="30" stroke-linecap="round"/>
+    <circle cx="308.4" cy="302.4" r="34" fill="url(#occlusion-dot)"/>
+    <circle cx="228.0" cy="222.0" r="106.0" fill="url(#glass-v)"/>
+    <g clip-path="url(#clip-lens)">
+      <circle cx="228.0" cy="222.0" r="108" fill="url(#inner-emerald-glow)"/>
+      <path d="M 157.08 176.99 A 84.0 84.0 0 0 1 222.73 138.17" fill="none" stroke="#F5F5F5" stroke-opacity="0.14" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <circle cx="228.0" cy="222.0" r="106.0" fill="none" stroke="url(#emerald-diag)" stroke-width="16"/>
+    <circle cx="228.0" cy="222.0" r="46" fill="#10B981" fill-opacity="0.16" stroke="#2DD4BF" stroke-opacity="0.55" stroke-width="2.4" stroke-dasharray="9 8" stroke-linecap="round"/>
+    <line x1="208.0" y1="222.0" x2="248.0" y2="222.0" stroke="#F5F5F5" stroke-opacity="0.96" stroke-width="9.5" stroke-linecap="round"/>
+  </g>
+</svg>
