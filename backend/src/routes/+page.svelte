@@ -2,7 +2,11 @@
 	import GooglePlayIcon from '$lib/components/core/GooglePlayIcon.svelte';
 	import SeoHead from '$lib/components/core/SeoHead.svelte';
 	import { APP_NAME } from '$lib/constants/app';
-	import { GITHUB_REPO_URL, GOOGLE_PLAY_URL } from '$lib/constants/urls';
+	import {
+		featureGraphicAssetPath,
+		GITHUB_REPO_URL,
+		GOOGLE_PLAY_URL
+	} from '$lib/constants/urls';
 	import { tw } from '$lib/i18n';
 	import type { PageData } from './$types';
 
@@ -44,7 +48,7 @@
 <section class="landing content-container">
 	<div class="hero-card">
 		<img
-			src="/imatge-destacada.png"
+			src={featureGraphicAssetPath(data.locale)}
 			alt={APP_NAME}
 			class="hero-image"
 			fetchpriority="high"

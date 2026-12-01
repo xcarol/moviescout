@@ -73,7 +73,7 @@ For UI rules, colors, spacing, radii, and fallback assets, see [STYLE_GUIDE.md](
 
 - Discovers all locales from `../assets/l10n/countries_*.json` and reads matching `../lib/l10n/app_*.arb` files → generates `src/lib/i18n/generated/messages/<locale>.json`, `keys.ts`, and `registry.ts`.
 - Copies `../assets/l10n/{countries,genres,languages,person_jobs,status}_*.json` → `src/lib/i18n/generated/metadata/`.
-- Copies all root `*.png` assets from `../assets/` → `static/assets/`.
+- Copies all root `*.png` assets from `../assets/` → `static/assets/`, plus localized feature graphics from `../assets/google-play/<lang>/imatge-destacada.png` → `static/assets/imatge-destacada-<lang>.png` (generating `src/lib/i18n/generated/feature-graphics.ts`).
 
 When **adding a new language**, `sync-shared-assets.mjs` picks up its `.arb` and metadata tables automatically; you only need to register the locale in `src/lib/i18n/locales.ts` and add its web-only strings in `src/lib/i18n/web-messages.ts` (enforced by TypeScript).
 
