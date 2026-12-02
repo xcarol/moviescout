@@ -185,7 +185,7 @@ class UserFollowingService with ChangeNotifier {
         stackTrace: stackTrace,
         userMessage: 'Error searching users',
       );
-      return [];
+      rethrow;
     }
   }
 

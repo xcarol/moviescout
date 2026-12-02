@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="bg-surface" x1="0" y1="0" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#262626"/>
+      <stop offset="100%" stop-color="#1E1E1E"/>
+    </linearGradient>
+    <radialGradient id="ambient-glow" cx="150" cy="150" r="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.14"/>
+      <stop offset="60%" stop-color="#2DD4BF" stop-opacity="0.042"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.92"/>
+      <stop offset="42%" stop-color="#9E9E9E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="bevel-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5F5F5" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="emerald-diag" x1="20" y1="20" x2="280" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <radialGradient id="occlusion-neck" cx="150" cy="163" r="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.52"/>
+      <stop offset="60%" stop-color="#121212" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clip-inner"><circle cx="150" cy="150" r="122"/></clipPath>
+    <clipPath id="clip-shoulders"><ellipse cx="150" cy="240" rx="78" ry="72"/></clipPath>
+    <filter id="drop-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#121212" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="300" height="300" fill="url(#bg-surface)"/>
+  <circle cx="150" cy="150" r="138" fill="url(#ambient-glow)"/>
+  <circle cx="150" cy="150" r="126" fill="#1E1E1E" fill-opacity="0.92"/>
+  <g filter="url(#drop-shadow)">
+    <g clip-path="url(#clip-inner)">
+      <ellipse cx="150" cy="240" rx="78" ry="72" fill="url(#metallic-v)" stroke="url(#bevel-v)" stroke-width="2"/>
+      <circle cx="150" cy="163" r="44" fill="url(#occlusion-neck)" clip-path="url(#clip-shoulders)"/>
+    </g>
+    <circle cx="150" cy="114" r="36" fill="url(#metallic-v)" stroke="url(#bevel-v)" stroke-width="2"/>
+  </g>
+  <circle cx="150" cy="150" r="146" fill="none" stroke="#404040" stroke-opacity="0.85" stroke-width="2.5"/>
+  <circle cx="150" cy="150" r="131" fill="none" stroke="#404040" stroke-opacity="0.90" stroke-width="7.5" stroke-dasharray="16 14" stroke-linecap="round"/>
+  <path d="M 39.39 79.81 A 131 131 0 1 1 220.19 260.61" fill="none" stroke="url(#emerald-diag)" stroke-width="8.5" stroke-linecap="round"/>
+</svg>

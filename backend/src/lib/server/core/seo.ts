@@ -1,6 +1,6 @@
 import { APP_NAME } from '$lib/constants/app';
 import {
-	DEFAULT_OG_IMAGE_URL,
+	featureGraphicUrl,
 	GOOGLE_PLAY_URL,
 	SITE_URL,
 	TMDB_IMAGE_SIZE,
@@ -11,9 +11,10 @@ import { tw, type SupportedLocale } from '$lib/i18n';
 
 export function resolveOgImage(
 	path?: string | null,
-	size: TmdbImageSize = TMDB_IMAGE_SIZE.w780
+	size: TmdbImageSize = TMDB_IMAGE_SIZE.w780,
+	locale?: SupportedLocale
 ): string {
-	return path ? tmdbImageUrl(path, size) : DEFAULT_OG_IMAGE_URL;
+	return path ? tmdbImageUrl(path, size) : featureGraphicUrl(locale);
 }
 
 export function buildAggregateRating(voteAverage: number, voteCount: number) {
@@ -30,12 +31,13 @@ export function buildAggregateRating(voteAverage: number, voteCount: number) {
 export function buildLandingSeo(locale: SupportedLocale) {
 	const title = `${APP_NAME} — ${tw(locale, 'landingMotto')}`;
 	const description = tw(locale, 'landingSubtitle');
+	const ogImage = featureGraphicUrl(locale);
 
 	return {
 		title,
 		description,
 		canonicalPath: '/',
-		ogImage: DEFAULT_OG_IMAGE_URL,
+		ogImage,
 		jsonLd: {
 			'@context': 'https://schema.org',
 			'@type': 'SoftwareApplication',
@@ -44,7 +46,7 @@ export function buildLandingSeo(locale: SupportedLocale) {
 			operatingSystem: 'Android',
 			url: SITE_URL,
 			downloadUrl: GOOGLE_PLAY_URL,
-			image: DEFAULT_OG_IMAGE_URL,
+			image: ogImage,
 			description
 		}
 	};

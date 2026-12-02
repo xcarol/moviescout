@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg-surface" x1="0" y1="0" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#262626"/>
+      <stop offset="100%" stop-color="#1E1E1E"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="640" cy="360" r="780" fx="691.2" fy="345.6" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0"/>
+      <stop offset="65%" stop-color="#121212" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.48"/>
+    </radialGradient>
+    <radialGradient id="ambient-glow" cx="691.2" cy="345.6" r="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.13"/>
+      <stop offset="55%" stop-color="#2DD4BF" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.92"/>
+      <stop offset="42%" stop-color="#9E9E9E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="sub-metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#404040" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#333333" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#2B2B2B" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="bevel-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5F5F5" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="emerald-h" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="occlusion-stack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="screen-glare" x1="529.2" y1="282.6" x2="707.4" y2="401.1" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F5F5" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="clip-card3"><rect x="555.2" y="210.6" width="272.0" height="170.0" rx="18"/></clipPath>
+    <clipPath id="clip-card2"><rect x="533.2" y="236.6" width="316.0" height="192.0" rx="20"/></clipPath>
+    <filter id="drop-shadow" x="-20%" y="-25%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#121212" flood-opacity="0.60"/>
+    </filter>
+  </defs>
+  <!-- Background & Ambient Broadcast Horizon -->
+  <rect x="0" y="0" width="1280" height="720" fill="url(#bg-surface)"/>
+  <rect x="0" y="0" width="1280" height="720" fill="url(#vignette)"/>
+  <circle cx="691.2" cy="345.6" r="340" fill="url(#ambient-glow)"/>
+  <path d="M28 52 V28 H52 M1228 28 H1252 V52 M1228 692 H1252 V668" fill="none" stroke="#404040" stroke-opacity="0.65" stroke-width="2"/>
+  <g fill="none">
+    <line x1="0" y1="190.6" x2="1280" y2="190.6" stroke="#333333" stroke-opacity="0.35" stroke-width="1.5"/>
+    <line x1="0" y1="345.6" x2="1280" y2="345.6" stroke="#333333" stroke-opacity="0.50" stroke-width="1.5"/>
+    <line x1="0" y1="500.6" x2="1280" y2="500.6" stroke="#333333" stroke-opacity="0.35" stroke-width="1.5"/>
+    <path d="M 899.24 173.50 A 270 270 0 0 1 899.24 517.70" stroke="#404040" stroke-opacity="0.32" stroke-width="1.5"/>
+    <path d="M 483.16 517.70 A 270 270 0 0 1 483.16 173.50" stroke="#404040" stroke-opacity="0.32" stroke-width="1.5"/>
+    <path d="M 953.17 128.88 A 340 340 0 0 1 953.17 562.32" stroke="#404040" stroke-opacity="0.22" stroke-width="1.5"/>
+    <path d="M 429.23 562.32 A 340 340 0 0 1 429.23 128.88" stroke="#404040" stroke-opacity="0.22" stroke-width="1.5"/>
+    <path d="M 1007.11 84.26 A 410 410 0 0 1 1007.11 606.94" stroke="#404040" stroke-opacity="0.14" stroke-width="1.5"/>
+    <path d="M 375.29 606.94 A 410 410 0 0 1 375.29 84.26" stroke="#404040" stroke-opacity="0.14" stroke-width="1.5"/>
+  </g>
+  <!-- Cascading Back Episode Layers -->
+  <g filter="url(#drop-shadow)">
+    <rect x="555.2" y="210.6" width="272.0" height="170.0" rx="18" fill="#2B2B2B" fill-opacity="0.96" stroke="#404040" stroke-opacity="0.90" stroke-width="1.8"/>
+    <rect x="555.2" y="220.6" width="272.0" height="20" fill="url(#occlusion-stack)" clip-path="url(#clip-card3)"/>
+    <rect x="533.2" y="236.6" width="316.0" height="192.0" rx="20" fill="url(#sub-metallic-v)" stroke="url(#bevel-v)" stroke-width="2"/>
+    <rect x="533.2" y="246.6" width="316.0" height="22" fill="url(#occlusion-stack)" clip-path="url(#clip-card2)"/>
+  </g>
+  <!-- Foreground Sculptural Metallic Episode Card -->
+  <g filter="url(#drop-shadow)">
+    <rect x="511.2" y="264.6" width="360.0" height="214.0" rx="22" fill="url(#metallic-v)" stroke="url(#bevel-v)" stroke-width="2.2"/>
+    <rect x="529.2" y="282.6" width="324.0" height="158.0" rx="14" fill="#1E1E1E"/>
+    <rect x="529.2" y="282.6" width="324.0" height="158.0" rx="14" fill="url(#screen-glare)"/>
+    <!-- Sequential Episode Frames -->
+    <rect x="577.2" y="330.6" width="64.0" height="42.0" rx="8" fill="#262626" stroke="url(#emerald-h)" stroke-width="3.8"/>
+    <circle cx="609.2" cy="351.6" r="5.5" fill="#F5F5F5" fill-opacity="0.95"/>
+    <rect x="659.2" y="330.6" width="64.0" height="42.0" rx="8" fill="#262626" fill-opacity="0.9" stroke="#404040" stroke-opacity="0.95" stroke-width="2.5"/>
+    <rect x="675.2" y="348.6" width="32.0" height="6" rx="3" fill="#404040" fill-opacity="0.85"/>
+    <rect x="741.2" y="330.6" width="64.0" height="42.0" rx="8" fill="#262626" fill-opacity="0.9" stroke="#404040" stroke-opacity="0.95" stroke-width="2.5"/>
+    <rect x="757.2" y="348.6" width="32.0" height="6" rx="3" fill="#404040" fill-opacity="0.85"/>
+    <!-- Season Timeline Rail -->
+    <rect x="577.2" y="396.6" width="228.0" height="6" rx="3" fill="#333333"/>
+    <rect x="577.2" y="396.6" width="80.0" height="6" rx="3" fill="url(#emerald-h)"/>
+    <!-- Bottom Bezel Details -->
+    <rect x="533.2" y="456.6" width="76" height="8" rx="4" fill="#1E1E1E" fill-opacity="0.95"/>
+    <circle cx="841.2" cy="460.6" r="4" fill="#1E1E1E" fill-opacity="0.95"/>
+    <circle cx="823.2" cy="460.6" r="4" fill="#1E1E1E" fill-opacity="0.95"/>
+    <circle cx="805.2" cy="460.6" r="4" fill="#1E1E1E" fill-opacity="0.95"/>
+  </g>
+  <rect x="1" y="1" width="1278" height="718" fill="none" stroke="#404040" stroke-opacity="0.85" stroke-width="2"/>
+</svg>

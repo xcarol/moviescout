@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <defs>
+    <linearGradient id="back-card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#333333" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#2B2B2B" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="glass-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B2B2B" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.92"/>
+      <stop offset="45%" stop-color="#9E9E9E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="emerald-diag" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <radialGradient id="inner-emerald-glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="inner-gold-glow" cx="50%" cy="44%" r="52%">
+      <stop offset="0%" stop-color="#E5BA73" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="occlusion-dot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow-back" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#121212" flood-opacity="0.50"/>
+    </filter>
+    <filter id="shadow-fg" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#121212" flood-opacity="0.60"/>
+    </filter>
+  </defs>
+  <defs>
+    <clipPath id="clip-rcard"><rect x="138.0" y="114.0" width="224.0" height="272.0" rx="36"/></clipPath>
+    <linearGradient id="gold-star" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F3D59B"/>
+      <stop offset="50%" stop-color="#E5BA73"/>
+      <stop offset="100%" stop-color="#C89B52"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#shadow-back)">
+    <g transform="translate(168 248) rotate(-10.31)">
+      <rect x="-100" y="-143" width="200" height="286" rx="28" fill="url(#back-card-grad)" stroke="#8E8E8E" stroke-opacity="0.70" stroke-width="2.2"/>
+      <rect x="-70" y="62" width="100" height="11" rx="5.5" fill="#8E8E8E" fill-opacity="0.55"/>
+      <rect x="-70" y="84" width="64" height="9" rx="4.5" fill="#404040" fill-opacity="0.90"/>
+    </g>
+    <g transform="translate(332 254) rotate(9.17)">
+      <rect x="-100" y="-143" width="200" height="286" rx="28" fill="url(#back-card-grad)" stroke="#8E8E8E" stroke-opacity="0.70" stroke-width="2.2"/>
+    </g>
+  </g>
+  <g filter="url(#shadow-fg)">
+    <rect x="138.0" y="114.0" width="224.0" height="272.0" rx="36" fill="url(#glass-v)"/>
+    <g clip-path="url(#clip-rcard)">
+      <circle cx="250" cy="228" r="120" fill="url(#inner-gold-glow)"/>
+      <line x1="128.0" y1="322.0" x2="372.0" y2="322.0" stroke="#9E9E9E" stroke-opacity="0.55" stroke-width="14"/>
+      <circle cx="146.0" cy="322.0" r="28" fill="url(#occlusion-dot)"/>
+      <circle cx="354.0" cy="322.0" r="28" fill="url(#occlusion-dot)"/>
+    </g>
+    <rect x="138.0" y="114.0" width="224.0" height="272.0" rx="36" fill="none" stroke="url(#emerald-diag)" stroke-width="16"/>
+    <circle cx="250" cy="226" r="56" fill="#3D321F" fill-opacity="0.92" stroke="#E5BA73" stroke-opacity="0.65" stroke-width="2.5"/>
+    <polygon points="250.00,194.00 258.52,216.27 282.34,217.49 263.79,232.48 269.98,255.51 250.00,242.50 230.02,255.51 236.21,232.48 217.66,217.49 241.48,216.27" fill="url(#gold-star)"/>
+    <circle cx="206.0" cy="354.0" r="5.5" fill="#E5BA73" fill-opacity="0.85"/>
+    <circle cx="228.0" cy="354.0" r="5.5" fill="#404040" fill-opacity="0.95"/>
+    <circle cx="250.0" cy="354.0" r="5.5" fill="#404040" fill-opacity="0.95"/>
+    <circle cx="272.0" cy="354.0" r="5.5" fill="#404040" fill-opacity="0.95"/>
+    <circle cx="294.0" cy="354.0" r="5.5" fill="#404040" fill-opacity="0.95"/>
+  </g>
+</svg>

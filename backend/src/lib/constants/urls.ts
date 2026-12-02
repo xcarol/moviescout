@@ -1,3 +1,5 @@
+import { FEATURE_GRAPHIC_LANGS } from '$lib/i18n/generated/feature-graphics';
+
 export type TmdbImageSize = 'w45' | 'w185' | 'w300' | 'w500' | 'w780' | 'original';
 
 export const TMDB_IMAGE_SIZE = {
@@ -11,6 +13,20 @@ export const TMDB_IMAGE_SIZE = {
 
 export const SITE_URL = 'https://moviescout.xicra.com';
 export const DEFAULT_OG_IMAGE_URL = `${SITE_URL}/imatge-destacada.png`;
+
+const FEATURE_GRAPHIC_LANG_SET = new Set<string>(FEATURE_GRAPHIC_LANGS);
+
+export function featureGraphicAssetPath(locale?: string | null): string {
+	const baseLang = locale?.trim().split(/[-_]/)[0]?.toLowerCase();
+	if (baseLang && FEATURE_GRAPHIC_LANG_SET.has(baseLang)) {
+		return `/assets/imatge-destacada-${baseLang}.png`;
+	}
+	return '/imatge-destacada.png';
+}
+
+export function featureGraphicUrl(locale?: string | null): string {
+	return `${SITE_URL}${featureGraphicAssetPath(locale)}`;
+}
 
 export const GOOGLE_PLAY_URL =
 	'https://play.google.com/store/apps/details?id=com.xicra.moviescout';

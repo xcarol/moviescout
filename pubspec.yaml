@@ -43,7 +43,6 @@ dependencies:
   flutter_dotenv: ^6.0.0
   google_sign_in: ^7.2.0
   google_sign_in_web: ^1.1.0
-  flutter_svg: ^2.0.17
   provider: ^6.1.2
   url_launcher: ^6.3.1
   shared_preferences: ^2.5.2
@@ -106,12 +105,12 @@ flutter:
     - assets/empty-watchlist.png
     - assets/error-network.png
     - assets/facebook.png
-    - assets/google-logo.svg
+    - assets/google-logo.png
     - assets/imdb-logo.png
     - assets/instagram.png
     - assets/logo-icon.png
     - assets/metacritic-logo.png
-    - assets/movie-poster.png
+    - assets/movie-backdrop.png
     - assets/movie.png
     - assets/person.png
     - assets/provider-placeholder.png
@@ -119,7 +118,7 @@ flutter:
     - assets/tiktok.png
     - assets/tmdb-logo.png
     - assets/tvdb.png
-    - assets/tvshow-poster.png
+    - assets/tvshow-backdrop.png
     - assets/tvshow.png
     - assets/user.png
     - assets/wikidata.png

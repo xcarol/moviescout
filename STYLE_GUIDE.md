@@ -123,7 +123,7 @@ AppPosterImage(
 // Episodes (16/9 aspect ratio)
 AppPosterImage(
   imageUrl: episode.stillPath,
-  fallbackType: PosterFallbackType.tvShow,
+  fallbackType: PosterFallbackType.tvShowBackdrop,
   aspectRatio: 16 / 9,
 )
 
@@ -150,14 +150,14 @@ AppPosterImage(
 ```
 
 #### Brand Fallback Assets Map:
-- `assets/movie.png`: Fallback for movies (cards and lists).
-- `assets/tvshow.png`: Fallback for TV shows (cards and lists).
-- `assets/movie-poster.png`: Full 2:3 vertical poster fallback for large carousels/hero headers.
-- `assets/tvshow-poster.png`: Full 2:3 vertical poster fallback for large carousels/hero headers.
+- `assets/movie.png`: Fallback for 2:3 movie posters (cards, chips, lists, and detail views).
+- `assets/tvshow.png`: Fallback for 2:3 TV show posters (cards, chips, lists, seasons, and detail views).
+- `assets/movie-backdrop.png`: Full 16:9 horizontal fallback for movie and collection detail banners.
+- `assets/tvshow-backdrop.png`: Full 16:9 horizontal fallback for TV show banners, episode carousels, and episode cards.
 - `assets/person.png`: Fallback for actors, directors, and crew members.
 - `assets/user.png`: Fallback for 3rd-person community user profiles.
 - `assets/account.png`: Fallback for the 1st-person logged-in user account.
-- `assets/backdrop-placeholder.png`: Fallback for 16:9 widescreen backdrops and media stills.
+- `assets/backdrop-placeholder.png`: Generic 16:9 widescreen fallback (e.g. person galleries).
 - `assets/provider-placeholder.png`: Fallback for 1:1 square streaming provider logos.
 
 ### 3.2 Empty States: [`AppEmptyState`](lib/core/widgets/app_empty_state.dart)

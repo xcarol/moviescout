@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <linearGradient id="bg-studio" x1="0" y1="0" x2="1024" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121212"/>
+      <stop offset="52%" stop-color="#1E1E1E"/>
+      <stop offset="100%" stop-color="#121212"/>
+    </linearGradient>
+    <radialGradient id="glow-emerald" cx="745" cy="245" r="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#2DD4BF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-gold" cx="885" cy="130" r="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5BA73" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade-left" x1="455" y1="0" x2="580" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1E1E" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rail-grad" x1="500" y1="0" x2="1024" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#333333" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#333333" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#333333" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="emerald-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="emerald-diag" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="card-back" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#333333" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#262626" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="card-hero" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B2B2B" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.92"/>
+      <stop offset="42%" stop-color="#9E9E9E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.92"/>
+    </linearGradient>
+    <filter id="shadow-card" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#121212" flood-opacity="0.68"/>
+    </filter>
+  </defs>
+  <!-- Background & Safe Zone (Left x=64..490 reserved for Logo + Localized Tagline) -->
+  <rect x="0" y="0" width="1024" height="500" fill="url(#bg-studio)"/>
+  <circle cx="745" cy="245" r="320" fill="url(#glow-emerald)"/>
+  <circle cx="885" cy="130" r="140" fill="url(#glow-gold)"/>
+  <!-- Ambient 35mm Filmstrip Horizon (Right Half) -->
+  <g>
+    <rect x="460" y="152" width="564" height="196" fill="#2B2B2B" fill-opacity="0.35"/>
+    <rect x="455" y="148" width="130" height="204" fill="url(#fade-left)"/>
+    <line x1="500" y1="152" x2="1024" y2="152" stroke="url(#rail-grad)" stroke-width="1.5"/>
+    <line x1="500" y1="348" x2="1024" y2="348" stroke="url(#rail-grad)" stroke-width="1.5"/>
+    <rect x="538" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.11"/>
+    <rect x="538" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.11"/>
+    <rect x="584" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.29"/>
+    <rect x="584" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.29"/>
+    <rect x="630" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.47"/>
+    <rect x="630" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.47"/>
+    <rect x="676" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="676" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="722" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="722" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="768" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="768" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="814" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="814" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="860" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="860" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="906" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="906" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="952" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="952" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="998" y="162.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+    <rect x="998" y="326.0" width="22" height="12" rx="3.5" fill="#121212" fill-opacity="0.55"/>
+  </g>
+  <!-- Left Safe Zone Accent Line & Framing Brackets -->
+  <line x1="64" y1="168" x2="64" y2="332" stroke="url(#emerald-v)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M28 46 V28 H46 M978 28 H996 V46 M28 454 V472 H46 M978 472 H996 V454" fill="none" stroke="#404040" stroke-opacity="0.55" stroke-width="1.6"/>
+  <!-- Fanned Back Catalog Cards -->
+  <g filter="url(#shadow-card)">
+    <g transform="translate(632 266) rotate(-8.02)">
+      <rect x="-78" y="-114" width="156" height="228" rx="20" fill="url(#card-back)" stroke="#404040" stroke-width="2"/>
+      <rect x="-56" y="-86" width="112" height="116" rx="12" fill="#1E1E1E" fill-opacity="0.9"/>
+      <circle cx="0" cy="-28" r="5" fill="#F5F5F5" fill-opacity="0.9"/>
+      <rect x="-56" y="48" width="84" height="9" rx="4.5" fill="#8E8E8E" fill-opacity="0.65"/>
+      <rect x="-56" y="66" width="54" height="7" rx="3.5" fill="#404040"/>
+    </g>
+    <g transform="translate(866 272) rotate(8.02)">
+      <rect x="-78" y="-114" width="156" height="228" rx="20" fill="url(#card-back)" stroke="#404040" stroke-width="2"/>
+      <rect x="-56" y="-86" width="112" height="116" rx="12" fill="#1E1E1E" fill-opacity="0.9"/>
+      <rect x="-40" y="-64" width="76" height="12" rx="6" fill="#10B981" fill-opacity="0.85"/>
+      <rect x="-40" y="-38" width="56" height="12" rx="6" fill="#404040" fill-opacity="0.85"/>
+      <rect x="-40" y="-12" width="68" height="12" rx="6" fill="#404040" fill-opacity="0.85"/>
+      <rect x="-56" y="48" width="88" height="9" rx="4.5" fill="#8E8E8E" fill-opacity="0.65"/>
+      <rect x="-56" y="66" width="52" height="7" rx="3.5" fill="#404040"/>
+    </g>
+  </g>
+  <!-- Center Hero Card + Cinema Emblem + Gold Star Badge -->
+  <g filter="url(#shadow-card)">
+    <rect x="650" y="109" width="196" height="286" rx="26" fill="url(#card-hero)" stroke="url(#emerald-diag)" stroke-width="6"/>
+    <g transform="translate(748 228) scale(0.56)">
+      <circle cx="-64" cy="-68" r="52" fill="url(#metallic-v)"/>
+      <circle cx="38" cy="-60" r="44" fill="url(#metallic-v)"/>
+      <polygon points="80,27 122,9 122,85 80,67" fill="url(#metallic-v)"/>
+      <line x1="123" y1="13" x2="123" y2="81" stroke="url(#emerald-v)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="-96" y="-10" width="164" height="114" rx="20" fill="url(#metallic-v)"/>
+      <circle cx="-42" cy="47" r="25" fill="#1E1E1E"/>
+      <circle cx="-42" cy="47" r="15" fill="none" stroke="url(#emerald-diag)" stroke-width="6"/>
+      <circle cx="-42" cy="47" r="5.5" fill="#F5F5F5"/>
+      <rect x="2" y="26" width="46" height="12" rx="6" fill="#1E1E1E"/>
+      <rect x="2" y="52" width="46" height="12" rx="6" fill="#1E1E1E"/>
+    </g>
+    <rect x="674" y="327" width="110" height="10" rx="5" fill="#E5E5E5" fill-opacity="0.85"/>
+    <rect x="674" y="347" width="68" height="8" rx="4" fill="#8E8E8E" fill-opacity="0.65"/>
+    <circle cx="818" cy="351" r="6.5" fill="#10B981"/>
+    <circle cx="798" cy="351" r="6.5" fill="#2DD4BF"/>
+    <circle cx="778" cy="351" r="6.5" fill="#E5BA73"/>
+    <!-- Floating Warm Gold Rating Star Badge -->
+    <circle cx="850" cy="129" r="38" fill="#1E1E1E"/>
+    <circle cx="850" cy="129" r="32" fill="#3D321F" stroke="#E5BA73" stroke-opacity="0.85" stroke-width="3"/>
+    <polygon points="850.00,112.00 854.58,123.69 867.12,124.44 857.42,132.41 860.58,144.56 850.00,137.80 839.42,144.56 842.58,132.41 832.88,124.44 845.42,123.69" fill="#E5BA73"/>
+  </g>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <defs>
+    <linearGradient id="back-card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#333333" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#2B2B2B" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="glass-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B2B2B" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="metallic-v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.92"/>
+      <stop offset="45%" stop-color="#9E9E9E" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="emerald-diag" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <radialGradient id="inner-emerald-glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="inner-gold-glow" cx="50%" cy="44%" r="52%">
+      <stop offset="0%" stop-color="#E5BA73" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#1E1E1E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="occlusion-dot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow-back" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#121212" flood-opacity="0.50"/>
+    </filter>
+    <filter id="shadow-fg" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#121212" flood-opacity="0.60"/>
+    </filter>
+  </defs>
+  <defs>
+    <clipPath id="clip-left-av"><circle cx="120" cy="232" r="72"/></clipPath>
+    <clipPath id="clip-right-av"><circle cx="380" cy="232" r="72"/></clipPath>
+    <clipPath id="clip-main-med"><circle cx="250" cy="246" r="114"/></clipPath>
+    <radialGradient id="neck-occ" cx="250" cy="264" r="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121212" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g fill="none" stroke="#8E8E8E" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="10 10" stroke-linecap="round">
+    <path d="M 97.44 195.79 A 198 198 0 0 1 402.56 195.79"/>
+    <path d="M 402.56 304.21 A 198 198 0 0 1 97.44 304.21"/>
+  </g>
+  <g filter="url(#shadow-back)">
+    <g>
+      <circle cx="120" cy="232" r="74" fill="url(#back-card-grad)" stroke="#8E8E8E" stroke-opacity="0.70" stroke-width="2.2"/>
+      <g clip-path="url(#clip-left-av)" fill="#8E8E8E" fill-opacity="0.45">
+        <circle cx="120" cy="218" r="20"/>
+        <ellipse cx="120" cy="290" rx="48" ry="44"/>
+      </g>
+    </g>
+    <g>
+      <circle cx="380" cy="232" r="74" fill="url(#back-card-grad)" stroke="#8E8E8E" stroke-opacity="0.70" stroke-width="2.2"/>
+      <g clip-path="url(#clip-right-av)" fill="#8E8E8E" fill-opacity="0.45">
+        <circle cx="380" cy="218" r="20"/>
+        <ellipse cx="380" cy="290" rx="48" ry="44"/>
+      </g>
+    </g>
+  </g>
+  <g filter="url(#shadow-fg)">
+    <circle cx="250" cy="246" r="114" fill="url(#glass-v)"/>
+    <g clip-path="url(#clip-main-med)">
+      <circle cx="250" cy="236" r="114" fill="url(#inner-emerald-glow)"/>
+      <ellipse cx="250" cy="334" rx="72" ry="66" fill="url(#metallic-v)"/>
+      <circle cx="250" cy="264" r="36" fill="url(#neck-occ)"/>
+      <circle cx="250" cy="220" r="32" fill="url(#metallic-v)"/>
+    </g>
+    <circle cx="250" cy="246" r="114" fill="none" stroke="url(#emerald-diag)" stroke-width="16"/>
+    <circle cx="338" cy="326" r="49" fill="#1E1E1E"/>
+    <circle cx="338" cy="326" r="42" fill="url(#emerald-diag)"/>
+    <path d="M321 326 H355 M338 309 V343" fill="none" stroke="#F5F5F5" stroke-opacity="0.98" stroke-width="8.5" stroke-linecap="round"/>
+  </g>
+</svg>

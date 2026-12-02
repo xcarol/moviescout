@@ -35,6 +35,7 @@ class EpisodeCard extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.hardEdge,
+        elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.card),
         child: InkWell(
           onTap: () {
@@ -58,7 +59,7 @@ class EpisodeCard extends StatelessWidget {
                   children: [
                     _episodeThumbnail(_episode.stillPath, isCompact: true),
                     Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.md),
                       child: _episodeDetails(context, _episode),
                     ),
                   ],
@@ -88,7 +89,7 @@ class EpisodeCard extends StatelessWidget {
     return AppPosterImage(
       imageUrl: stillPath,
       aspectRatio: 16 / 9,
-      fallbackType: PosterFallbackType.tvShow,
+      fallbackType: PosterFallbackType.tvShowBackdrop,
       memCacheWidth: isCompact ? 640 : 320,
       memCacheHeight: isCompact ? 360 : 180,
       fit: BoxFit.cover,

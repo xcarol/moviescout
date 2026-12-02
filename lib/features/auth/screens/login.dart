@@ -2,7 +2,6 @@ import "package:moviescout/features/auth/services/supabase_auth_service.dart";
 import 'package:flutter/gestures.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
@@ -86,8 +85,8 @@ class _LoginState extends State<Login> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : SvgPicture.asset(
-                            'assets/google-logo.svg',
+                        : Image.asset(
+                            'assets/google-logo.png',
                             width: 18,
                             height: 18,
                           ),

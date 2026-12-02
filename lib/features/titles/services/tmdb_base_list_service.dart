@@ -68,7 +68,7 @@ abstract class TmdbBaseListService<T> extends TmdbBaseService
       filterMediaType.isNotEmpty ||
       filterGenres.isNotEmpty ||
       filterByProviders ||
-      filterRating != defaultRatingFilter;
+      (filterRating != RatingFilter.all && filterRating != defaultRatingFilter);
 
   String get defaultSort => selectedSort;
   bool get defaultSortAsc => isSortAsc;

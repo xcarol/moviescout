@@ -137,17 +137,28 @@ class _MediaCarouselState extends State<MediaCarousel> {
   }
 
   Widget _buildPlaceholder(String mediaType) {
-    if (mediaType == ApiConstants.person) {
-      return Image.asset(
-        'assets/person.png',
-        fit: BoxFit.contain,
-      );
+    final String asset;
+    if (widget.aspectRatio > 1.0) {
+      if (mediaType == ApiConstants.movie) {
+        asset = 'assets/movie-backdrop.png';
+      } else if (mediaType == ApiConstants.tv) {
+        asset = 'assets/tvshow-backdrop.png';
+      } else {
+        asset = 'assets/backdrop-placeholder.png';
+      }
+    } else {
+      if (mediaType == ApiConstants.person) {
+        asset = 'assets/person.png';
+      } else if (mediaType == ApiConstants.movie) {
+        asset = 'assets/movie.png';
+      } else {
+        asset = 'assets/tvshow.png';
+      }
     }
+
     return Image.asset(
-      mediaType == ApiConstants.movie
-          ? 'assets/movie-poster.png'
-          : 'assets/tvshow-poster.png',
-      fit: BoxFit.fitWidth,
+      asset,
+      fit: BoxFit.contain,
     );
   }
 
@@ -177,10 +188,8 @@ class _MediaCarouselState extends State<MediaCarousel> {
           placeholder: (context, url) => Container(
             color: colorScheme.surface.withValues(alpha: 0.1),
           ),
-          errorWidget: (context, url, error) => Image.asset(
-            'assets/backdrop-placeholder.png',
-            fit: BoxFit.contain,
-          ),
+          errorWidget: (context, url, error) =>
+              _buildPlaceholder(widget.mediaType),
         ),
       ],
     );

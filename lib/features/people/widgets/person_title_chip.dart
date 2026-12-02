@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:moviescout/core/theme/app_radius.dart';
+import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/features/titles/models/tmdb_title.dart';
 import 'package:moviescout/features/people/models/tmdb_person.dart';
@@ -36,6 +37,8 @@ extension TmdbTitleRoleTranslation on TmdbTitle {
 }
 
 class PersonTitleChip extends TitleCard {
+  static const double cardHeight = 304.0;
+
   final TmdbTitle _title;
   final PersonTitleRole role;
 
@@ -57,7 +60,7 @@ class PersonTitleChip extends TitleCard {
         data: mediaQuery.copyWith(textScaler: TextScaler.linear(clampedScale)),
         child: RepaintBoundary(
           child: SizedBox(
-            height: CARD_HEIGHT,
+            height: cardHeight,
             width: CARD_WIDTH,
             child: Card(
               color: Theme.of(context)
@@ -72,35 +75,19 @@ class PersonTitleChip extends TitleCard {
                 onTap: () async {
                   await context.toTitleDetails(_title, tmdbListService);
                 },
-                child: Stack(
-                  fit: StackFit.expand,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: titlePoster(
-                        _title.posterPath,
-                        fallbackType: _title.isMovie
-                            ? PosterFallbackType.movie
-                            : PosterFallbackType.tvShow,
-                      ),
+                    titlePoster(
+                      _title.posterPath,
+                      fallbackType: _title.isMovie
+                          ? PosterFallbackType.movie
+                          : PosterFallbackType.tvShow,
                     ),
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: ClipRRect(
-                        borderRadius: const BorderRadius.only(
-                          bottomLeft: Radius.circular(12),
-                          bottomRight: Radius.circular(12),
-                        ),
-                        child: Container(
-                          color: Theme.of(context)
-                              .extension<CustomColors>()!
-                              .chipCardBackground
-                              .withValues(alpha: 0.95),
-                          padding: const EdgeInsets.all(8.0),
-                          child: _personTitleDetails(context, _title),
-                        ),
+                    Expanded(
+                      child: Padding(
+                        padding: AppSpacing.edgeInsetsAllSm,
+                        child: _personTitleDetails(context, _title),
                       ),
                     ),
                   ],

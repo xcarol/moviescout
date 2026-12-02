@@ -158,7 +158,9 @@ class _ItemListState extends SearchableListState<ItemList> {
         final service = widget.listService;
         final bool showEmptyMessage = !service.isDataLoading &&
             service.loadedItemCount == 0 &&
-            (service is TmdbDiscoverlistService || service.hasActiveFilter);
+            (service is TmdbDiscoverlistService ||
+                service.hasActiveFilter ||
+                (service is TmdbTitleListService && !service.listIsEmpty));
 
         Widget listView;
         if (showEmptyMessage) {

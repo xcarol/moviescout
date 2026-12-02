@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="bg-v" x1="0" y1="0" x2="0" y2="1920" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121212"/>
+      <stop offset="45%" stop-color="#1E1E1E"/>
+      <stop offset="100%" stop-color="#121212"/>
+    </linearGradient>
+    <radialGradient id="ambient-glow" cx="540" cy="660" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5BA73" stop-opacity="0.25"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#121212" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pill-grad" x1="504" y1="72" x2="576" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5BA73"/>
+      <stop offset="100%" stop-color="#E5BA73"/>
+    </linearGradient>
+    <linearGradient id="bezel-grad" x1="179" y1="406" x2="901" y2="1896" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#333333"/>
+      <stop offset="45%" stop-color="#262626"/>
+      <stop offset="100%" stop-color="#1E1E1E"/>
+    </linearGradient>
+    <linearGradient id="rim-grad" x1="179" y1="406" x2="901" y2="1896" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5E5E5" stop-opacity="0.48"/>
+      <stop offset="40%" stop-color="#8E8E8E" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#404040" stop-opacity="0.65"/>
+    </linearGradient>
+    <mask id="screen-cutout">
+      <rect x="0" y="0" width="1080" height="1920" fill="#FFFFFF"/>
+      <rect x="201" y="428" width="678" height="1446" rx="44" fill="#000000"/>
+    </mask>
+    <clipPath id="screen-viewport">
+      <rect x="201" y="428" width="678" height="1446" rx="44"/>
+    </clipPath>
+    <filter id="device-shadow" x="-15%" y="-10%" width="130%" height="120%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#121212" flood-opacity="0.78"/>
+    </filter>
+  </defs>
+  <g mask="url(#screen-cutout)">
+    <rect x="0" y="0" width="1080" height="1920" fill="url(#bg-v)"/>
+    <circle cx="540" cy="660" r="560" fill="url(#ambient-glow)"/>
+    <g>
+    <circle cx="540" cy="860" r="460" fill="none" stroke="#E5BA73" stroke-opacity="0.24" stroke-width="2" stroke-dasharray="12 14"/>
+    <circle cx="540" cy="860" r="580" fill="none" stroke="#E5BA73" stroke-opacity="0.14" stroke-width="2" stroke-dasharray="12 14"/>
+    </g>
+    <rect x="504" y="68" width="72" height="7" rx="3.5" fill="url(#pill-grad)"/>
+    <g filter="url(#device-shadow)">
+      <rect x="899" y="656" width="7" height="96" rx="3" fill="#404040"/>
+      <rect x="899" y="796" width="7" height="148" rx="3" fill="#404040"/>
+      <rect x="179" y="406" width="722" height="1490" rx="62" fill="url(#bezel-grad)" stroke="url(#rim-grad)" stroke-width="3.5"/>
+      <rect x="199" y="426" width="682" height="1450" rx="46" fill="#121212"/>
+      <rect x="498" y="415" width="84" height="6" rx="3" fill="#121212" fill-opacity="0.85"/>
+    </g>
+  </g>
+</svg>

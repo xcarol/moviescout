@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { APP_NAME } from '$lib/constants/app';
-	import { DEFAULT_OG_IMAGE_URL, SITE_URL } from '$lib/constants/urls';
+	import { featureGraphicUrl, SITE_URL } from '$lib/constants/urls';
 	import { LOCALE_OG_MAP, type SupportedLocale } from '$lib/i18n';
 
 	interface Props {
@@ -26,7 +26,7 @@
 	}: Props = $props();
 
 	const canonicalUrl = $derived(`${SITE_URL}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`);
-	const resolvedImage = $derived(ogImage && ogImage.trim() ? ogImage : DEFAULT_OG_IMAGE_URL);
+	const resolvedImage = $derived(ogImage && ogImage.trim() ? ogImage : featureGraphicUrl(locale));
 	const ogLocale = $derived(LOCALE_OG_MAP[locale] ?? 'en_US');
 	const serializedJsonLd = $derived(
 		jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : ''

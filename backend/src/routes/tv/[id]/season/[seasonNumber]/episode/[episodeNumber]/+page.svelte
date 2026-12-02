@@ -47,7 +47,7 @@
 	<div class="hero-still">
 		<MediaCarousel
 			images={episodeStills}
-			fallbackType="tvshow"
+			fallbackType="tvshow-backdrop"
 			alt={ep.name}
 			aspectRatio="16 / 9"
 			size={TMDB_IMAGE_SIZE.w780}

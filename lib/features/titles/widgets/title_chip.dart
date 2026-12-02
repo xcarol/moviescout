@@ -14,7 +14,7 @@ import 'package:moviescout/core/utils/app_constants.dart';
 import 'package:moviescout/core/services/error_service.dart';
 
 // ignore: constant_identifier_names
-const double CARD_HEIGHT = 336.0;
+const double CARD_HEIGHT = 368.0;
 // ignore: constant_identifier_names
 const double CARD_WIDTH = 160.0;
 
@@ -194,11 +194,11 @@ class TitleChipContent extends TitleCard {
               await context.toTitleDetails(_title, tmdbListService);
               onReturnFromDetails?.call();
             },
-            child: Stack(
-              fit: StackFit.expand,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ClipRRect(
-                  borderRadius: AppRadius.chip,
+                AspectRatio(
+                  aspectRatio: 2 / 3,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -209,40 +209,27 @@ class TitleChipContent extends TitleCard {
                             : PosterFallbackType.tvShow,
                       ),
                       posterOverlay(context),
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(2.0),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            borderRadius: const BorderRadius.only(
+                              bottomLeft: AppRadius.radiusSm,
+                            ),
+                          ),
+                          child: watchlistButton(context, _title),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(2.0),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: AppRadius.radiusSm,
-                      ),
-                    ),
-                    child: watchlistButton(context, _title),
-                  ),
-                ),
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: AppRadius.radiusMd,
-                      bottomRight: AppRadius.radiusMd,
-                    ),
-                    child: Container(
-                      color: Theme.of(context)
-                          .extension<CustomColors>()!
-                          .chipCardBackground
-                          .withValues(alpha: 0.95),
-                      padding: AppSpacing.edgeInsetsAllSm,
-                      child: titleDetails(context, _title),
-                    ),
+                Expanded(
+                  child: Padding(
+                    padding: AppSpacing.edgeInsetsAllSm,
+                    child: titleDetails(context, _title),
                   ),
                 ),
               ],

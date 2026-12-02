@@ -16,6 +16,16 @@
       ]
     },
     {
+      "name": "Emulador (Release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "args": [
+        "--device-id", "emulator-5554"
+      ]
+    },
+    {
       "name": "Tests watchlist logic",
       "type": "dart",
       "request": "launch",
