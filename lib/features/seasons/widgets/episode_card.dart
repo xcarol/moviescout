@@ -35,6 +35,7 @@ class EpisodeCard extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.hardEdge,
+        elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.card),
         child: InkWell(
           onTap: () {
@@ -58,7 +59,7 @@ class EpisodeCard extends StatelessWidget {
                   children: [
                     _episodeThumbnail(_episode.stillPath, isCompact: true),
                     Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.md),
                       child: _episodeDetails(context, _episode),
                     ),
                   ],
