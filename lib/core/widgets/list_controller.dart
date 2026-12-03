@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/features/titles/models/tmdb_title.dart';
 import 'package:moviescout/features/settings/services/preferences_service.dart';
-import 'package:moviescout/features/discovery/services/discover_promotion_manager.dart';
 import 'package:moviescout/features/titles/services/tmdb_base_list_service.dart';
 import 'package:moviescout/features/discovery/services/search_service.dart';
 import 'package:moviescout/features/watchlist/services/rateslist_service.dart';
@@ -276,13 +275,7 @@ class ListController with ChangeNotifier {
     final prefs = PreferencesService().prefs;
     textFilterController.text =
         prefs.getString(_textFilterPreferencesName) ?? '';
-    if (DiscoverPromotionManager.shouldAutoExpandFilters(
-        listService.listName)) {
-      _showFilters = true;
-      prefs.setBool(_showFiltersPreferencesName, true);
-    } else {
-      _showFilters = prefs.getBool(_showFiltersPreferencesName) ?? false;
-    }
+    _showFilters = prefs.getBool(_showFiltersPreferencesName) ?? false;
     _selectedType = prefs.getString(_selectedTypePreferencesName) ?? '';
     _selectedGenres = prefs.getStringList(_selectedGenresPreferencesName) ?? [];
     _excludeGenres = prefs.getBool(_excludeGenresPreferencesName) ?? false;

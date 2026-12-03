@@ -3,8 +3,6 @@ import 'package:moviescout/l10n/app_localizations.dart';
 import "package:moviescout/features/auth/services/supabase_auth_service.dart";
 import 'package:moviescout/core/navigation/app_navigator.dart';
 import 'package:moviescout/features/watchlist/services/watchlist_service.dart';
-import 'package:moviescout/features/discovery/services/discover_promotion_manager.dart';
-import 'package:moviescout/features/discovery/widgets/discover_promo_card.dart';
 import 'package:moviescout/core/widgets/app_empty_state.dart';
 import 'package:moviescout/core/widgets/item_list.dart';
 import 'package:moviescout/core/widgets/custom_refresh_builder.dart';
@@ -24,17 +22,11 @@ class _WatchListState extends State<WatchList> {
   late Future<void> _init;
   late WatchlistService _watchlistService;
   late Widget _watchlistWidget;
-  bool get _showPromoCard => DiscoverPromotionManager.shouldShowPromoCard;
 
   @override
   void initState() {
     super.initState();
     _init = _loadData();
-  }
-
-  void _dismissPromo() {
-    DiscoverPromotionManager.dismissPromoCard();
-    setState(() {});
   }
 
   Future<void> _loadData() async {
@@ -72,20 +64,6 @@ class _WatchListState extends State<WatchList> {
           shouldRebuild: (prev, next) => prev != next,
           builder: (context, isEmpty, child) {
             final content = isEmpty ? emptyBody() : watchlistBody();
-            if (_showPromoCard) {
-              return Column(
-                children: [
-                  DiscoverPromoCard(
-                    onExplore: () {
-                      _dismissPromo();
-                      widget.onExploreDiscover?.call();
-                    },
-                    onDismiss: _dismissPromo,
-                  ),
-                  Expanded(child: content),
-                ],
-              );
-            }
             return content;
           },
         );
