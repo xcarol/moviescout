@@ -59,7 +59,8 @@ class EpisodeCard extends StatelessWidget {
                   children: [
                     _episodeThumbnail(_episode.stillPath, isCompact: true),
                     Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.md),
+                      padding: const EdgeInsets.only(
+                          top: AppSpacing.sm, bottom: AppSpacing.md),
                       child: _episodeDetails(context, _episode),
                     ),
                   ],

@@ -273,12 +273,14 @@ class _SeasonDetailsState extends State<SeasonDetails> {
               _creditsInfo(season),
               AppSpacing.gapMd,
               Divider(
-                  color:
-                      Theme.of(context).extension<CustomColors>()!.dividerColor),
+                  color: Theme.of(context)
+                      .extension<CustomColors>()!
+                      .dividerColor),
               _externalLinks(),
               Divider(
-                  color:
-                      Theme.of(context).extension<CustomColors>()!.dividerColor),
+                  color: Theme.of(context)
+                      .extension<CustomColors>()!
+                      .dividerColor),
               AppSpacing.gapMd,
               _episodesList(season),
             ],
@@ -527,8 +529,7 @@ class _SeasonDetailsState extends State<SeasonDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (creatorsWidget != null) creatorsWidget,
-          if (creatorsWidget != null && writersWidget != null)
-            AppSpacing.gapSm,
+          if (creatorsWidget != null && writersWidget != null) AppSpacing.gapSm,
           if (writersWidget != null) writersWidget,
         ],
       ),

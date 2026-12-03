@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import "package:moviescout/features/auth/services/supabase_auth_service.dart";
 import 'package:moviescout/core/services/app_service.dart';
-import 'package:moviescout/features/discovery/services/discover_promotion_manager.dart';
 import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/core/theme/app_breakpoints.dart';
 import 'package:moviescout/features/discovery/screens/discover_list.dart';
@@ -34,24 +33,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
-  bool _showDiscoverBadge = false;
-
   bool? _wasLoggedIn;
-
-  @override
-  void initState() {
-    super.initState();
-    _showDiscoverBadge = DiscoverPromotionManager.shouldShowTabBadge;
-  }
-
-  void _clearDiscoverBadge() {
-    if (_showDiscoverBadge) {
-      setState(() {
-        _showDiscoverBadge = false;
-      });
-    }
-    DiscoverPromotionManager.markDiscoverTabVisited();
-  }
 
   List<_NavTab> _getActiveTabs(bool showCommunity) {
     return [
@@ -88,10 +70,6 @@ class _MainScreenState extends State<MainScreen> {
       _currentIndex = _getDefaultIndex(activeTabs);
     } else if (_currentIndex >= activeTabs.length) {
       _currentIndex = activeTabs.length - 1;
-    }
-
-    if (activeTabs[_currentIndex] == _NavTab.discover) {
-      _clearDiscoverBadge();
     }
   }
 
@@ -148,12 +126,6 @@ class _MainScreenState extends State<MainScreen> {
     setState(() {
       _currentIndex = newIndex;
     });
-    final activeTabs = _getActiveTabs(
-        Provider.of<AppService>(context, listen: false).showCommunityTab);
-    if (newIndex < activeTabs.length &&
-        activeTabs[newIndex] == _NavTab.discover) {
-      _clearDiscoverBadge();
-    }
   }
 
   AppBar _buildAppBar(
@@ -310,12 +282,7 @@ class _MainScreenState extends State<MainScreen> {
         );
       case _NavTab.discover:
         return BottomNavigationBarItem(
-          icon: Badge(
-            isLabelVisible: _showDiscoverBadge,
-            backgroundColor: customColors.badgeColor,
-            smallSize: 8,
-            child: const Icon(Symbols.wand_stars),
-          ),
+          icon: const Icon(Symbols.wand_stars),
           label: '',
           tooltip: title,
           backgroundColor: customColors.bottomNavigationBarBackground,
@@ -356,12 +323,7 @@ class _MainScreenState extends State<MainScreen> {
         );
       case _NavTab.discover:
         return NavigationRailDestination(
-          icon: Badge(
-            isLabelVisible: _showDiscoverBadge,
-            backgroundColor: customColors.badgeColor,
-            smallSize: 8,
-            child: const Icon(Symbols.wand_stars),
-          ),
+          icon: const Icon(Symbols.wand_stars),
           label: Text(title),
         );
       case _NavTab.following:
