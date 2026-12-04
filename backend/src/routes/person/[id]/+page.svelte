@@ -115,8 +115,16 @@
 	</section>
 
 	{#if person.castCredits.length > 0}
+		{#snippet seeAllPersonCast()}
+			<a class="see-all-link" href={`/person/${person.id}/credits?role=cast`}>
+				{t(data.locale, 'seeThemAll')}<span class="visually-hidden"> — {t(data.locale, 'cast')}</span>
+			</a>
+		{/snippet}
 		<section class="section-block">
-			<HorizontalRail title={`${t(data.locale, 'cast')} (${person.castCredits.length})`}>
+			<HorizontalRail
+				title={`${t(data.locale, 'cast')} (${person.castCredits.length})`}
+				action={seeAllPersonCast}
+			>
 				{#each person.castCredits.slice(0, 24) as credit (`cast-${credit.mediaType}-${credit.id}`)}
 					<TitleChip item={credit} subtitle={credit.role} />
 				{/each}
@@ -125,8 +133,16 @@
 	{/if}
 
 	{#if person.crewCredits.length > 0}
+		{#snippet seeAllPersonCrew()}
+			<a class="see-all-link" href={`/person/${person.id}/credits?role=crew`}>
+				{t(data.locale, 'seeThemAll')}<span class="visually-hidden"> — {t(data.locale, 'crew')}</span>
+			</a>
+		{/snippet}
 		<section class="section-block">
-			<HorizontalRail title={`${t(data.locale, 'crew')} (${person.crewCredits.length})`}>
+			<HorizontalRail
+				title={`${t(data.locale, 'crew')} (${person.crewCredits.length})`}
+				action={seeAllPersonCrew}
+			>
 				{#each person.crewCredits.slice(0, 24) as credit (`crew-${credit.mediaType}-${credit.id}`)}
 					<TitleChip
 						item={credit}
@@ -231,5 +247,16 @@
 		font-size: var(--text-title-md);
 		font-weight: 700;
 		margin-block-end: var(--space-md);
+	}
+
+	.see-all-link {
+		font-size: var(--text-body-sm);
+		font-weight: 600;
+		color: var(--color-primary);
+		white-space: nowrap;
+	}
+
+	.see-all-link:hover {
+		text-decoration: underline;
 	}
 </style>

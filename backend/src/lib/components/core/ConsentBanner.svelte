@@ -4,6 +4,7 @@
 	import {
 		acceptAnalytics,
 		declineAnalytics,
+		hasAnalyticsConfigured,
 		isConsentBannerOpen
 	} from '$lib/utils/analytics.svelte';
 
@@ -14,7 +15,7 @@
 	let { locale }: Props = $props();
 </script>
 
-{#if isConsentBannerOpen()}
+{#if hasAnalyticsConfigured() && isConsentBannerOpen()}
 	<aside class="consent-wrap" aria-labelledby="consent-message">
 		<div class="consent-bar">
 			<p id="consent-message" class="consent-text">

@@ -73,9 +73,21 @@
 		padding-inline: var(--space-lg);
 	}
 
+	.list-container {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: var(--max-list-width);
+		margin-inline: auto;
+		padding-inline: var(--space-lg);
+	}
+
 	@media (max-width: 600px) {
 		.content-container {
 			padding-inline: var(--space-md);
+		}
+
+		.list-container {
+			padding-inline: 0;
 		}
 	}
 

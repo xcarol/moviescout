@@ -1,5 +1,6 @@
 import { APP_NAME } from '$lib/constants/app';
 import { SITE_URL, TMDB_IMAGE_SIZE, tmdbImageUrl } from '$lib/constants/urls';
+import { t, type SupportedLocale } from '$lib/i18n';
 import type { TitleDetails } from '$lib/types/tmdb';
 import { buildAggregateRating, resolveOgImage } from '../core/seo';
 
@@ -45,5 +46,37 @@ export function buildTitleSeo(details: TitleDetails) {
 		ogType: details.mediaType === 'movie' ? ('video.movie' as const) : ('video.tv_show' as const),
 		ogImage,
 		jsonLd
+	};
+}
+
+export function buildTitleCreditsSeo(
+	details: TitleDetails,
+	locale: SupportedLocale,
+	role: 'cast' | 'crew'
+) {
+	const roleLabel = role === 'crew' ? t(locale, 'crew') : t(locale, 'cast');
+	const title = `${details.title} — ${roleLabel} — ${APP_NAME}`;
+	const description = details.overview || `${details.title} · ${roleLabel}`;
+	const canonicalPath = `/${details.mediaType}/${details.id}/credits`;
+	const ogImage = details.backdropPath
+		? resolveOgImage(details.backdropPath, TMDB_IMAGE_SIZE.w780, locale)
+		: resolveOgImage(details.posterPath, TMDB_IMAGE_SIZE.w500, locale);
+
+	return {
+		title,
+		description,
+		canonicalPath,
+		ogImage,
+		jsonLd: {
+			'@context': 'https://schema.org',
+			'@type': 'CollectionPage',
+			name: title,
+			url: `${SITE_URL}${canonicalPath}`,
+			about: {
+				'@type': details.mediaType === 'movie' ? 'Movie' : 'TVSeries',
+				name: details.title,
+				url: `${SITE_URL}/${details.mediaType}/${details.id}`
+			}
+		}
 	};
 }

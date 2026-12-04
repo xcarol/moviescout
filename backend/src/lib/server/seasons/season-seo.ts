@@ -1,5 +1,6 @@
 import { APP_NAME } from '$lib/constants/app';
 import { SITE_URL, TMDB_IMAGE_SIZE, tmdbImageUrl } from '$lib/constants/urls';
+import { t, type SupportedLocale } from '$lib/i18n';
 import type { EpisodeDetails, SeasonDetails } from '$lib/types/tmdb';
 import { buildAggregateRating, resolveOgImage } from '../core/seo';
 
@@ -69,4 +70,35 @@ export function buildEpisodeSeo(episode: EpisodeDetails) {
 	}
 
 	return { title, description, canonicalPath, ogImage, jsonLd };
+}
+
+export function buildEpisodeCreditsSeo(
+	episode: EpisodeDetails,
+	locale: SupportedLocale,
+	role: 'cast' | 'crew'
+) {
+	const code = `S${String(episode.seasonNumber).padStart(2, '0')}E${String(episode.episodeNumber).padStart(2, '0')}`;
+	const roleLabel = role === 'crew' ? t(locale, 'crew') : t(locale, 'cast');
+	const title = `${episode.seriesName} ${code}: ${episode.name} — ${roleLabel} — ${APP_NAME}`;
+	const description = episode.overview || `${episode.seriesName} ${code} · ${roleLabel}`;
+	const canonicalPath = `/tv/${episode.tvId}/season/${episode.seasonNumber}/episode/${episode.episodeNumber}/credits`;
+	const ogImage = resolveOgImage(episode.stillPath, TMDB_IMAGE_SIZE.w780, locale);
+
+	return {
+		title,
+		description,
+		canonicalPath,
+		ogImage,
+		jsonLd: {
+			'@context': 'https://schema.org',
+			'@type': 'CollectionPage',
+			name: title,
+			url: `${SITE_URL}${canonicalPath}`,
+			about: {
+				'@type': 'TVEpisode',
+				name: episode.name,
+				url: `${SITE_URL}/tv/${episode.tvId}/season/${episode.seasonNumber}/episode/${episode.episodeNumber}`
+			}
+		}
+	};
 }

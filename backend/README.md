@@ -5,13 +5,23 @@ This directory contains the **SvelteKit (Svelte 5) + TypeScript** web companion 
 ## Responsibilities
 
 1. **Public SSR Pages (SEO, OpenGraph & JSON-LD)**:
-   - `/` — Multi-language landing page (11 languages)
-   - `/movie/[id]` and `/tv/[id]` — Movie and TV series detail pages (supports slugs like `/movie/550-fight-club` with canonical URLs and 302 redirects for extra sub-paths)
-   - `/tv/[id]/season/[seasonNumber]` and `/tv/[id]/season/[seasonNumber]/episode/[episodeNumber]` — Season and episode pages
-   - `/person/[id]` — Person biography, credits, and gallery
+   - `/` — Multi-language landing page (11 languages) with quick search and catalog discovery CTA
+   - `/discover` — Catalog discovery (17 themes, 4 modes, 6 eras, 5 durations, regional provider filtering, URL + `ms_discover` cookie sync, and infinite scroll)
+   - `/search` — Parallel global search across movies, TV series, people, and collections, with recent search history (`localStorage`), genre/provider/text filters, and infinite scroll
+   - `/movie/[id]` and `/tv/[id]` — Movie and TV series detail pages (supports slugs like `/movie/550-fight-club` with canonical URLs and 302 redirects for unknown sub-paths)
+   - `/movie/[id]/credits` and `/tv/[id]/credits` — Full cast & crew lists with sorting, text filter, and Card ↔ Chip grid view toggle
+   - `/tv/[id]/season/[seasonNumber]` and `/tv/[id]/season/[seasonNumber]/episode/[episodeNumber]` (plus `/credits`) — Season, episode, and episode credits pages
+   - `/person/[id]` and `/person/[id]/credits` — Person biography, gallery, and full filterable filmography
    - `/collection/[id]` — Movie collection page ordered chronologically
 
-2. **Static Assets & Preserved Contracts (`static/`)**:
+2. **Server API Endpoints (`src/routes/api/`)**:
+   - `POST /api/preferences` — Persists first-party user preferences (`ms_lang`, `ms_region`, multi-region `ms_providers`, and `ms_discover`)
+   - `GET /api/providers` — Returns the deduplicated regional streaming provider catalog and active enabled IDs for the current region
+   - `GET /api/discover` — Paginated discovery batches for infinite scroll
+   - `GET /api/search` — Debounced parallel TMDB search (`movie`, `tv`, `person`, `collection`) keeping `TMDB_API_RAT` server-only
+   - `POST /api/titles/light` — Batched lightweight metadata enrichment (up to 20 titles per call, 6 h server cache) for card runtimes, season counts, and 30×30 streamable provider logos
+
+3. **Static Assets & Preserved Contracts (`static/`)**:
    - **Android App Links (`static/.well-known/assetlinks.json`)**: Digital Asset Links verification for Android deep linking (`Content-Type: application/json` via `vercel.json`).
    - **Legal & Verification**: `privacy.html`, `terms.html`, and `google5da2fd1c2b04afea.html`.
    - **Remote Config JSONs**: `ai-models.json`, `ai-prompts.json`, and `tmdb-edit-selectors.json` (served with `Access-Control-Allow-Origin: *` and `Cache-Control: public, max-age=0, must-revalidate`).
@@ -23,20 +33,21 @@ Following the Flutter app's **feature-first** organization (see [DEVELOP.md](../
 ```text
 src/lib/
 ├── components/
-│   ├── core/        # Shared UI components (AppHeader, AppFooter, PosterImage, MediaCarousel, ClickableNames, ConsentBanner, ...)
-│   ├── titles/      # Movie & TV UI (TitleDetailView, TitleChip, RatingBadges, TrailerModal, WatchProviders)
-│   └── people/      # Person UI (PersonChip)
+│   ├── core/        # Shared UI components (AppHeader, AppFooter, PosterImage, ListInfoBar, ListFilterPanel, GenresDialog, ProvidersDialog, AdaptiveCardGrid, AppEmptyState, AppErrorView, InfiniteScrollSentinel, ...)
+│   ├── titles/      # Movie & TV UI (TitleDetailView, TitleCard, TitleChip, RatingBadges, TrailerModal, WatchProviders)
+│   ├── people/      # Person UI (PersonCard, PersonChip, TitleCreditsView)
+│   └── discovery/   # Discovery & search UI (DiscoveryControlPanel, CollectionCard)
 ├── server/
 │   ├── core/        # Shared server utilities (cache, omdb, tmdb-client, routing, base seo)
-│   ├── titles/      # Movie & TV loaders, TMDB client, and SEO (tmdb-titles, title-loader, title-seo)
+│   ├── titles/      # Movie & TV loaders, light enrichment, TMDB client, and SEO (tmdb-titles, tmdb-title-light, title-loader, title-seo)
 │   ├── seasons/     # Season & episode TMDB client and SEO (tmdb-seasons, season-seo)
 │   ├── people/      # Person TMDB client and SEO (tmdb-people, person-seo)
-│   └── discovery/   # Collection TMDB client and SEO (tmdb-collections, collection-seo)
-├── constants/       # Shared URLs, image sizes, and app constants
+│   └── discovery/   # Discovery, search, providers, collections, and SEO (tmdb-discover, tmdb-search, tmdb-providers, tmdb-collections, discover-seo, search-seo, collection-seo)
+├── constants/       # Shared URLs, image sizes, discovery definitions, and app constants
 ├── i18n/            # Locale/region resolution, metadata helpers, and synced Flutter translations
 ├── styles/          # Dark-mode CSS tokens (aligned with STYLE_GUIDE.md) and global styles
 ├── types/           # TypeScript domain contracts
-└── utils/           # Pure shared helpers (credits filtering, date formatting, GA4 consent & pageviews)
+└── utils/           # Pure shared helpers (credits filtering, date formatting, light enrichment, search history, GA4 consent & pageviews)
 ```
 
 For UI rules, colors, spacing, radii, and fallback assets, see [STYLE_GUIDE.md](../STYLE_GUIDE.md).
@@ -94,6 +105,20 @@ When **adding a new language**, `sync-shared-assets.mjs` picks up its `.arb` and
    cd backend
    npx -y vercel --prod
    ```
+
+## Preferences, Cookies & Browser Storage
+
+First-party cookies are reserved strictly for preferences that SSR needs on the server (`SameSite=Lax`, 1-year TTL), while purely client-side UI preferences live in `localStorage`:
+
+- **Cookies (SSR-readable):**
+  - `ms_lang` — Explicit display language override (`SupportedLocale`).
+  - `ms_region` — Explicit streaming region override (ISO 3166-1 alpha-2 country code).
+  - `ms_providers` — Global comma-separated list of enabled TMDB provider IDs (same format as `profiles.providers_string` in Supabase). Updating providers in a region (e.g. `ES`) via `POST /api/preferences` merges against that region's catalog (`mergeRegionalProviders`) so IDs selected in other regions (e.g. `US`) are never overwritten or lost.
+  - `ms_discover` — Last selected Discovery filter combination (`theme`, `mode`, `epoch`, `duration`, `filterByProviders`). URL query params on `/discover` take precedence when present; visiting `/discover` without query params restores `ms_discover`.
+- **`localStorage` (client-only):**
+  - `ms_search_history` — Recent search queries (up to 40 items).
+  - `person_list_is_grid_view` — Card (`PersonCard`) vs Chip grid (`PersonChip`) preference on credits pages.
+  - `ms_analytics_consent` — Optional GA4 consent choice (`granted` | `denied`).
 
 ## Google Analytics 4 & Cookie Consent
 

@@ -7,7 +7,7 @@
 		GITHUB_REPO_URL,
 		GOOGLE_PLAY_URL
 	} from '$lib/constants/urls';
-	import { tw } from '$lib/i18n';
+	import { t, tw } from '$lib/i18n';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -15,6 +15,8 @@
 	}
 
 	let { data }: Props = $props();
+
+	const quickSearchId = $props.id();
 
 	const features = $derived([
 		{
@@ -59,9 +61,63 @@
 		<h1 class="motto">{tw(data.locale, 'landingMotto')}</h1>
 		<p class="subtitle">{tw(data.locale, 'landingSubtitle')}</p>
 
+		<search class="hero-search">
+			<form action="/search" method="GET" class="quick-search-form">
+				<label for={quickSearchId} class="visually-hidden">
+					{t(data.locale, 'searchTitle')}
+				</label>
+				<input
+					id={quickSearchId}
+					type="search"
+					name="q"
+					class="quick-search-input"
+					placeholder={t(data.locale, 'searchBarHint')}
+					autocorrect="off"
+					autocapitalize="none"
+					spellcheck="false"
+					enterkeyhint="search"
+				/>
+				<button type="submit" class="quick-search-submit">
+					<svg
+						viewBox="0 0 24 24"
+						width="18"
+						height="18"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<circle cx="11" cy="11" r="8" />
+						<path d="m21 21-4.3-4.3" />
+					</svg>
+					<span>{t(data.locale, 'searchTitle')}</span>
+				</button>
+			</form>
+		</search>
+
 		<div class="cta-row">
+			<a class="btn-primary" href="/discover">
+				<svg
+					viewBox="0 0 24 24"
+					width="20"
+					height="20"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<circle cx="12" cy="12" r="10" />
+					<polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+				</svg>
+				<span>{tw(data.locale, 'exploreCatalogCta')}</span>
+			</a>
+
 			<a
-				class="btn-primary"
+				class="btn-secondary"
 				href={GOOGLE_PLAY_URL}
 				target="_blank"
 				rel="noopener noreferrer"
@@ -144,6 +200,60 @@
 		line-height: 1.6;
 	}
 
+	.hero-search {
+		width: 100%;
+		max-width: 580px;
+	}
+
+	.quick-search-form {
+		display: flex;
+		align-items: stretch;
+		gap: var(--space-sm);
+		width: 100%;
+	}
+
+	.quick-search-input {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		min-height: 46px;
+		padding: var(--space-sm) var(--space-lg);
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-outline);
+		background-color: var(--color-surface);
+		color: var(--color-text);
+		font-size: max(1rem, var(--text-body-md));
+	}
+
+	.quick-search-input::placeholder {
+		color: var(--color-text-muted);
+	}
+
+	.quick-search-input:hover {
+		border-color: var(--color-primary);
+	}
+
+	.quick-search-submit {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-xs);
+		min-height: 46px;
+		padding: var(--space-sm) var(--space-lg);
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-primary);
+		background-color: var(--color-primary);
+		color: var(--color-on-primary);
+		font-weight: 700;
+		font-size: var(--text-body-md);
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+
+	.quick-search-submit:hover {
+		background-color: var(--color-primary-hover);
+		border-color: var(--color-primary-hover);
+	}
+
 	.cta-row {
 		display: flex;
 		flex-wrap: wrap;
@@ -224,5 +334,15 @@
 		font-size: var(--text-body-sm);
 		color: var(--color-text-muted);
 		line-height: 1.5;
+	}
+
+	@media (max-width: 480px) {
+		.quick-search-submit span {
+			display: none;
+		}
+
+		.quick-search-submit {
+			padding-inline: var(--space-md);
+		}
 	}
 </style>

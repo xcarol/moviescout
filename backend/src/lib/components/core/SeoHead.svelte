@@ -12,6 +12,7 @@
 		ogImage?: string | null;
 		jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 		noindex?: boolean;
+		robots?: string;
 	}
 
 	let {
@@ -22,12 +23,14 @@
 		ogType = 'website',
 		ogImage = null,
 		jsonLd,
-		noindex = false
+		noindex = false,
+		robots
 	}: Props = $props();
 
 	const canonicalUrl = $derived(`${SITE_URL}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`);
 	const resolvedImage = $derived(ogImage && ogImage.trim() ? ogImage : featureGraphicUrl(locale));
 	const ogLocale = $derived(LOCALE_OG_MAP[locale] ?? 'en_US');
+	const effectiveRobots = $derived(robots ?? (noindex ? 'noindex, nofollow' : ''));
 	const serializedJsonLd = $derived(
 		jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : ''
 	);
@@ -37,8 +40,8 @@
 	<title>{title}</title>
 	<meta name="description" content={description} />
 	<link rel="canonical" href={canonicalUrl} />
-	{#if noindex}
-		<meta name="robots" content="noindex, nofollow" />
+	{#if effectiveRobots}
+		<meta name="robots" content={effectiveRobots} />
 	{/if}
 
 	<meta property="og:site_name" content={APP_NAME} />

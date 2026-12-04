@@ -55,9 +55,13 @@
 	--radius-xl: 24px;
 	--radius-full: 999px;
 
-	/* Layout (AppBreakpoints) */
+	/* Layout & Lists (AppBreakpoints / TitleListTheme) */
+	--color-info-bar-bg: #121212;
+	--color-control-panel-bg: #333333;
 	--max-content-width: 800px;
+	--max-list-width: 1200px;
 	--max-grid-extent: 480px;
+	--max-card-grid-extent: 480px;
 
 	/* Typography */
 	--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
