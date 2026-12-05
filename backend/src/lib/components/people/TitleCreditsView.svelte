@@ -406,16 +406,17 @@
 		min-width: 34px;
 		min-height: 34px;
 		padding: var(--space-xs);
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-outline);
-		background-color: var(--color-surface);
+		border-radius: var(--radius-full);
+		border: none;
+		background-color: transparent;
 		color: var(--color-text);
 		cursor: pointer;
 		flex-shrink: 0;
+		transition: background-color 150ms ease;
 	}
 
 	.view-toggle-btn:hover {
-		border-color: var(--color-primary);
+		background-color: var(--color-surface);
 	}
 
 	.person-filter-panel {

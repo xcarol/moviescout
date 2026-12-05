@@ -1,11 +1,11 @@
+<script lang="ts" module>
+	export type { SelectOption } from './AppSelect.svelte';
+</script>
+
 <script lang="ts">
 	import { t, tw, type SupportedLocale } from '$lib/i18n';
 	import type { Snippet } from 'svelte';
-
-	export interface SelectOption {
-		value: string;
-		label: string;
-	}
+	import AppSelect, { type SelectOption } from './AppSelect.svelte';
 
 	interface Props {
 		locale: SupportedLocale;
@@ -46,25 +46,30 @@
 	const uid = $props.id();
 	const typeSelectId = `${uid}-type`;
 	const sortSelectId = `${uid}-sort`;
+
+	const hasTypeSelector = $derived(typeOptions.length > 0 && Boolean(onTypeChange));
+	const isTypeActive = $derived(hasTypeSelector && selectedType !== '');
+	const showCount = $derived(count > 0 || !loading);
 </script>
 
 <div class="info-bar">
 	<div class="info-leading">
-		{#if typeOptions.length > 0 && onTypeChange}
-			<label for={typeSelectId} class="visually-hidden">{t(locale, 'allTypes')}</label>
-			<select
-				id={typeSelectId}
-				class="info-select type-select"
-				value={selectedType}
-				onchange={(e) => onTypeChange(e.currentTarget.value)}
-			>
-				{#each typeOptions as opt (opt.value)}
-					<option value={opt.value}>{opt.label}</option>
-				{/each}
-			</select>
+		{#if showCount}
+			<span class="item-count" class:is-active={isTypeActive}>{count}</span>
 		{/if}
 
-		<span class="item-count">{count}</span>
+		{#if hasTypeSelector && onTypeChange}
+			<label for={typeSelectId} class="visually-hidden">{t(locale, 'allTypes')}</label>
+			<AppSelect
+				id={typeSelectId}
+				name="type"
+				variant="flat"
+				active={isTypeActive}
+				value={selectedType}
+				options={typeOptions}
+				onChange={onTypeChange}
+			/>
+		{/if}
 
 		{#if loading}
 			<span class="mini-spinner" aria-hidden="true"></span>
@@ -74,16 +79,15 @@
 	<div class="info-trailing">
 		{#if sortOptions.length > 0}
 			<label for={sortSelectId} class="visually-hidden">{tw(locale, 'sortByLabel')}</label>
-			<select
+			<AppSelect
 				id={sortSelectId}
-				class="info-select sort-select"
+				name="sort"
+				variant="flat"
+				arrowDirection={sortAsc ? 'down' : 'up'}
 				value={selectedSort}
-				onchange={(e) => onSortChange(e.currentTarget.value)}
-			>
-				{#each sortOptions as opt (opt.value)}
-					<option value={opt.value}>{opt.label}</option>
-				{/each}
-			</select>
+				options={sortOptions}
+				onChange={onSortChange}
+			/>
 
 			<button
 				type="button"
@@ -94,28 +98,14 @@
 			>
 				<svg
 					viewBox="0 0 24 24"
-					width="18"
-					height="18"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
+					width="20"
+					height="20"
+					fill="currentColor"
 					aria-hidden="true"
 				>
-					{#if sortAsc}
-						<path d="m3 8 4-4 4 4" />
-						<path d="M7 4v16" />
-						<path d="M11 12h4" />
-						<path d="M11 16h7" />
-						<path d="M11 20h10" />
-					{:else}
-						<path d="m3 16 4 4 4-4" />
-						<path d="M7 20V4" />
-						<path d="M11 4h10" />
-						<path d="M11 8h7" />
-						<path d="M11 12h4" />
-					{/if}
+					<path
+						d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"
+					/>
 				</svg>
 			</button>
 		{/if}
@@ -136,32 +126,24 @@
 				{#if showFilters}
 					<svg
 						viewBox="0 0 24 24"
-						width="18"
-						height="18"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
+						width="20"
+						height="20"
+						fill="currentColor"
 						aria-hidden="true"
 					>
-						<path d="M13.013 3H2l8 9.46V19l4 2v-8.54l.9-1.055" />
-						<path d="m22 3-5 5" />
-						<path d="m17 3 5 5" />
+						<path
+							d="M10.83 8H21V6H8.83l2 2zm5 5H18v-2h-4.17l2 2zM14 16.83V18h-4v-2h3.17l-3-3H6v-2h2.17l-3-3H3V6h.17L1.39 4.22 2.8 2.81l18.38 18.38-1.41 1.41L14 16.83z"
+						/>
 					</svg>
 				{:else}
 					<svg
 						viewBox="0 0 24 24"
-						width="18"
-						height="18"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
+						width="20"
+						height="20"
+						fill="currentColor"
 						aria-hidden="true"
 					>
-						<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+						<path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z" />
 					</svg>
 				{/if}
 			</button>
@@ -175,8 +157,8 @@
 		align-items: safe center;
 		justify-content: space-between;
 		gap: var(--space-sm);
-		min-height: 46px;
-		padding: var(--space-xs) var(--space-sm);
+		min-height: 44px;
+		padding: var(--space-xxs) var(--space-sm);
 		background-color: var(--color-info-bar-bg);
 		border-block-end: 1px solid var(--color-border);
 		flex-wrap: wrap;
@@ -185,42 +167,27 @@
 	.info-leading {
 		display: flex;
 		align-items: center;
-		gap: var(--space-sm);
+		gap: var(--space-xs);
 		min-inline-size: 0;
 	}
 
 	.info-trailing {
 		display: flex;
 		align-items: center;
-		gap: var(--space-xs);
+		gap: var(--space-xxs);
 		margin-inline-start: auto;
 		min-inline-size: 0;
 	}
 
 	.item-count {
-		padding: var(--space-xxs) var(--space-sm);
-		border-radius: var(--radius-xs);
-		background-color: var(--color-surface);
+		padding-inline-start: var(--space-xs);
 		color: var(--color-text);
-		font-size: var(--text-body-md);
-		font-weight: 600;
+		font-size: var(--text-body-lg);
 		font-variant-numeric: tabular-nums;
 	}
 
-	.info-select {
-		min-height: 34px;
-		max-width: 180px;
-		padding: var(--space-xs) var(--space-sm);
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-outline);
-		background-color: var(--color-surface);
-		color: var(--color-text);
-		font-size: var(--text-body-sm);
-		cursor: pointer;
-	}
-
-	.info-select:hover {
-		border-color: var(--color-primary);
+	.item-count.is-active {
+		color: var(--color-primary);
 	}
 
 	.icon-btn {
@@ -230,26 +197,37 @@
 		min-width: 34px;
 		min-height: 34px;
 		padding: var(--space-xs);
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-outline);
-		background-color: var(--color-surface);
+		border-radius: var(--radius-full);
+		border: none;
+		background-color: transparent;
 		color: var(--color-text);
 		cursor: pointer;
 		flex-shrink: 0;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
 	}
 
 	.icon-btn:hover {
-		border-color: var(--color-primary);
+		background-color: var(--color-surface);
+	}
+
+	.filter-toggle {
+		background-color: var(--color-surface);
+	}
+
+	.filter-toggle:hover {
+		background-color: var(--color-surface-elevated);
 	}
 
 	.filter-toggle.has-active-filters {
 		color: var(--color-primary);
-		border-color: var(--color-primary);
 	}
 
 	.mini-spinner {
 		width: 16px;
 		height: 16px;
+		margin-inline-start: var(--space-xs);
 		border-radius: var(--radius-full);
 		border: 2px solid var(--color-outline);
 		border-block-start-color: var(--color-primary);
@@ -260,12 +238,6 @@
 	@keyframes spin {
 		to {
 			transform: rotate(360deg);
-		}
-	}
-
-	@media (max-width: 600px) {
-		.info-select {
-			max-width: 135px;
 		}
 	}
 </style>

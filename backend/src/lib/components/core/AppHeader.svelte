@@ -11,6 +11,7 @@
 		tw,
 		type SupportedLocale
 	} from '$lib/i18n';
+	import AppSelect, { type SelectOption } from './AppSelect.svelte';
 
 	interface Props {
 		locale: SupportedLocale;
@@ -19,8 +20,24 @@
 
 	let { locale, region }: Props = $props();
 
+	const uid = $props.id();
+	const langSelectId = `${uid}-lang`;
+	const regionSelectId = `${uid}-region`;
+
 	let saving = $state(false);
 	const countryOptions = $derived(getCountryOptions(locale));
+	const localeSelectOptions = $derived<SelectOption[]>(
+		SUPPORTED_LOCALES.map((code) => ({
+			value: code,
+			label: LOCALE_NATIVE_NAMES[code]
+		}))
+	);
+	const regionSelectOptions = $derived<SelectOption[]>(
+		countryOptions.map((option) => ({
+			value: option.code,
+			label: `${option.code} · ${option.name}`
+		}))
+	);
 	const pathname = $derived(page.url.pathname);
 	const isDiscoverActive = $derived(pathname === '/discover' || pathname.startsWith('/discover/'));
 	const isSearchActive = $derived(pathname === '/search' || pathname.startsWith('/search/'));
@@ -103,33 +120,31 @@
 		</div>
 
 		<div class="header-controls">
-			<label class="select-wrap">
-				<span class="visually-hidden">{tw(locale, 'languageLabel')}</span>
-				<select
-					aria-label={tw(locale, 'languageLabel')}
+			<div class="select-wrap">
+				<label for={langSelectId} class="visually-hidden">{tw(locale, 'languageLabel')}</label>
+				<AppSelect
+					id={langSelectId}
+					name="lang"
+					variant="outlined"
 					value={locale}
+					options={localeSelectOptions}
 					disabled={saving}
-					onchange={(e) => updatePreference({ lang: e.currentTarget.value })}
-				>
-					{#each SUPPORTED_LOCALES as code (code)}
-						<option value={code}>{LOCALE_NATIVE_NAMES[code]}</option>
-					{/each}
-				</select>
-			</label>
+					onChange={(val) => updatePreference({ lang: val })}
+				/>
+			</div>
 
-			<label class="select-wrap">
-				<span class="visually-hidden">{tw(locale, 'regionLabel')}</span>
-				<select
-					aria-label={tw(locale, 'regionLabel')}
+			<div class="select-wrap">
+				<label for={regionSelectId} class="visually-hidden">{tw(locale, 'regionLabel')}</label>
+				<AppSelect
+					id={regionSelectId}
+					name="region"
+					variant="outlined"
 					value={region}
+					options={regionSelectOptions}
 					disabled={saving}
-					onchange={(e) => updatePreference({ region: e.currentTarget.value })}
-				>
-					{#each countryOptions as option (option.code)}
-						<option value={option.code}>{option.code} · {option.name}</option>
-					{/each}
-				</select>
-			</label>
+					onChange={(val) => updatePreference({ region: val })}
+				/>
+			</div>
 		</div>
 	</div>
 </header>
@@ -219,27 +234,6 @@
 		align-items: center;
 	}
 
-	select {
-		min-height: 36px;
-		max-width: 170px;
-		padding: var(--space-xs) var(--space-sm);
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-outline);
-		background-color: var(--color-surface);
-		color: var(--color-text);
-		font-size: var(--text-body-sm);
-		cursor: pointer;
-	}
-
-	select:hover:not(:disabled) {
-		border-color: var(--color-primary);
-	}
-
-	select:disabled {
-		opacity: 0.6;
-		cursor: wait;
-	}
-
 	@media (max-width: 600px) {
 		.header-inner {
 			padding-inline: var(--space-md);
@@ -253,10 +247,6 @@
 		.nav-link {
 			padding: var(--space-xs) var(--space-sm);
 			font-size: var(--text-body-sm);
-		}
-
-		select {
-			max-width: 132px;
 		}
 	}
 </style>

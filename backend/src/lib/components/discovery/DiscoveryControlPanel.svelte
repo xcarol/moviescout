@@ -18,6 +18,7 @@
 		DiscoveryOptions,
 		DiscoveryTheme
 	} from '$lib/types/tmdb';
+	import AppSelect, { type SelectOption } from '../core/AppSelect.svelte';
 	import ProvidersDialog from '../core/ProvidersDialog.svelte';
 
 	interface Props {
@@ -52,6 +53,34 @@
 
 	const hasProviders = $derived(enabledProviderIds.length > 0);
 	const isProvidersActive = $derived(hasProviders && options.filterByProviders);
+
+	const themeSelectOptions = $derived<SelectOption[]>(
+		DISCOVERY_THEMES.map((theme) => {
+			const def = DISCOVERY_THEME_DEFINITIONS[theme];
+			return { value: theme, label: `${def.emoji} ${t(locale, def.labelKey)}` };
+		})
+	);
+
+	const modeSelectOptions = $derived<SelectOption[]>(
+		DISCOVERY_MODES.map((mode) => ({
+			value: mode,
+			label: t(locale, DISCOVERY_MODE_LABEL_KEYS[mode])
+		}))
+	);
+
+	const epochSelectOptions = $derived<SelectOption[]>(
+		DISCOVERY_EPOCHS.map((epoch) => ({
+			value: epoch,
+			label: t(locale, DISCOVERY_EPOCH_LABEL_KEYS[epoch])
+		}))
+	);
+
+	const durationSelectOptions = $derived<SelectOption[]>(
+		DISCOVERY_DURATIONS.map((duration) => ({
+			value: duration,
+			label: t(locale, DISCOVERY_DURATION_LABEL_KEYS[duration])
+		}))
+	);
 
 	function handleProviderToggle(checked: boolean) {
 		if (checked && !hasProviders) {
@@ -173,87 +202,80 @@
 			<label for={themeSelectId} class="visually-hidden">
 				{t(locale, 'discoveryThemeAny')}
 			</label>
-			<select
+			<AppSelect
 				id={themeSelectId}
-				class="discovery-select"
-				class:is-active={options.theme !== 'any'}
+				name="theme"
+				variant="control"
+				expanded
+				active={options.theme !== 'any'}
 				value={options.theme}
-				onchange={(e) =>
+				options={themeSelectOptions}
+				onChange={(val) =>
 					onOptionsChange({
 						...options,
-						theme: e.currentTarget.value as DiscoveryTheme
+						theme: val as DiscoveryTheme
 					})}
-			>
-				{#each DISCOVERY_THEMES as theme (theme)}
-					{@const def = DISCOVERY_THEME_DEFINITIONS[theme]}
-					<option value={theme}>{def.emoji} {t(locale, def.labelKey)}</option>
-				{/each}
-			</select>
+			/>
 		</div>
 
 		<div class="select-cell">
 			<label for={modeSelectId} class="visually-hidden">
 				{t(locale, 'discoveryModeForYou')}
 			</label>
-			<select
+			<AppSelect
 				id={modeSelectId}
-				class="discovery-select"
-				class:is-active={options.mode !== 'forYou'}
+				name="mode"
+				variant="control"
+				expanded
+				active={options.mode !== 'forYou'}
 				value={options.mode}
-				onchange={(e) =>
+				options={modeSelectOptions}
+				onChange={(val) =>
 					onOptionsChange({
 						...options,
-						mode: e.currentTarget.value as DiscoveryMode
+						mode: val as DiscoveryMode
 					})}
-			>
-				{#each DISCOVERY_MODES as mode (mode)}
-					<option value={mode}>{t(locale, DISCOVERY_MODE_LABEL_KEYS[mode])}</option>
-				{/each}
-			</select>
+			/>
 		</div>
 
 		<div class="select-cell">
 			<label for={epochSelectId} class="visually-hidden">
 				{t(locale, 'discoveryEpochAll')}
 			</label>
-			<select
+			<AppSelect
 				id={epochSelectId}
-				class="discovery-select"
-				class:is-active={options.epoch !== 'all'}
+				name="epoch"
+				variant="control"
+				expanded
+				active={options.epoch !== 'all'}
 				value={options.epoch}
-				onchange={(e) =>
+				options={epochSelectOptions}
+				onChange={(val) =>
 					onOptionsChange({
 						...options,
-						epoch: e.currentTarget.value as DiscoveryEpoch
+						epoch: val as DiscoveryEpoch
 					})}
-			>
-				{#each DISCOVERY_EPOCHS as epoch (epoch)}
-					<option value={epoch}>{t(locale, DISCOVERY_EPOCH_LABEL_KEYS[epoch])}</option>
-				{/each}
-			</select>
+			/>
 		</div>
 
 		<div class="select-cell">
 			<label for={durationSelectId} class="visually-hidden">
 				{t(locale, 'discoveryDurationAny')}
 			</label>
-			<select
+			<AppSelect
 				id={durationSelectId}
-				class="discovery-select"
-				class:is-active={options.duration !== 'any'}
+				name="duration"
+				variant="control"
+				expanded
+				active={options.duration !== 'any'}
 				value={options.duration}
-				onchange={(e) =>
+				options={durationSelectOptions}
+				onChange={(val) =>
 					onOptionsChange({
 						...options,
-						duration: e.currentTarget.value as DiscoveryDuration
+						duration: val as DiscoveryDuration
 					})}
-			>
-				{#each DISCOVERY_DURATIONS as duration (duration)}
-					<option value={duration}>
-						{t(locale, DISCOVERY_DURATION_LABEL_KEYS[duration])}
-					</option>
-				{/each}
-			</select>
+			/>
 		</div>
 	</div>
 </div>
@@ -351,32 +373,6 @@
 
 	.select-cell {
 		min-inline-size: 0;
-	}
-
-	.discovery-select {
-		box-sizing: border-box;
-		width: 100%;
-		min-height: 38px;
-		padding: var(--space-xs) var(--space-sm);
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-text);
-		background-color: var(--color-control-panel-bg);
-		color: var(--color-text);
-		font-size: var(--text-body-md);
-		cursor: pointer;
-	}
-
-	.discovery-select.is-active {
-		background-color: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-on-primary);
-		font-weight: 600;
-	}
-
-	.discovery-select option {
-		background-color: var(--color-surface);
-		color: var(--color-text);
-		font-weight: 400;
 	}
 
 	.ms-switch {
