@@ -66,7 +66,7 @@
 	let nextMoviePage = $state(untrack(() => data.batch.nextMoviePage));
 	let nextTvPage = $state(untrack(() => data.batch.nextTvPage));
 	let hasMore = $state(untrack(() => data.batch.hasMore));
-	let showFilters = $state(false);
+	let showFilters = $state(true);
 	let selectedType = $state('');
 	let selectedSort = $state<DiscoverSortKey>('addedOrder');
 	let sortAsc = $state(true);
@@ -113,7 +113,7 @@
 			validTypes: VALID_TYPES,
 			validSorts: VALID_SORTS,
 			defaults: {
-				showFilters: false,
+				showFilters: true,
 				selectedType: '',
 				selectedSort: 'addedOrder',
 				sortAsc: true,
