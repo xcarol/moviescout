@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { PERSON_GRID_VIEW_STORAGE_KEY } from '$lib/constants/app';
 	import {
 		t,
@@ -41,10 +42,14 @@
 
 	const searchInputId = $props.id();
 
+	function resolveRole(urlRole: string | null): 'cast' | 'crew' {
+		if (urlRole === 'crew') return 'crew';
+		if (urlRole === 'cast') return 'cast';
+		return initialRole === 'crew' || (cast.length === 0 && crew.length > 0) ? 'crew' : 'cast';
+	}
+
 	let activeRole = $state<'cast' | 'crew'>(
-		untrack(() =>
-			initialRole === 'crew' || (cast.length === 0 && crew.length > 0) ? 'crew' : 'cast'
-		)
+		untrack(() => resolveRole(page.url.searchParams.get('role')))
 	);
 	let selectedSort = $state<PersonSortKey>('original');
 	let sortAsc = $state(true);
@@ -55,11 +60,7 @@
 	let statusAnnouncement = $state('');
 
 	$effect(() => {
-		if (initialRole === 'crew' || (cast.length === 0 && crew.length > 0)) {
-			activeRole = 'crew';
-		} else {
-			activeRole = 'cast';
-		}
+		activeRole = resolveRole(page.url.searchParams.get('role'));
 	});
 
 	onMount(() => {
@@ -148,7 +149,11 @@
 			const url = new URL(window.location.href);
 			url.pathname = basePath;
 			url.searchParams.set('role', nextRole);
-			replaceState(url, {});
+			void goto(`${url.pathname}${url.search}`, {
+				replaceState: true,
+				keepFocus: true,
+				noScroll: true
+			});
 		}
 	}
 

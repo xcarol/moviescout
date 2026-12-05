@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import AdaptiveCardGrid from '$lib/components/core/AdaptiveCardGrid.svelte';
 	import AppEmptyState from '$lib/components/core/AppEmptyState.svelte';
 	import type { GenreOption } from '$lib/components/core/GenresDialog.svelte';
@@ -42,13 +43,17 @@
 
 	const enricher = createTitleLightEnricher();
 
-	let activeRole = $state<'cast' | 'crew'>(
-		untrack(() =>
-			data.initialRole === 'crew' ||
+	function resolveRole(urlRole: string | null): 'cast' | 'crew' {
+		if (urlRole === 'crew') return 'crew';
+		if (urlRole === 'cast') return 'cast';
+		return data.initialRole === 'crew' ||
 			(data.person.castCredits.length === 0 && data.person.crewCredits.length > 0)
-				? 'crew'
-				: 'cast'
-		)
+			? 'crew'
+			: 'cast';
+	}
+
+	let activeRole = $state<'cast' | 'crew'>(
+		untrack(() => resolveRole(page.url.searchParams.get('role')))
 	);
 	let enabledProviderIds = $state<number[]>(untrack(() => [...data.enabledProviderIds]));
 	let selectedType = $state('');
@@ -65,14 +70,7 @@
 	const personListKey = $derived(`person_titles_${person.id}`);
 
 	$effect(() => {
-		if (
-			data.initialRole === 'crew' ||
-			(person.castCredits.length === 0 && person.crewCredits.length > 0)
-		) {
-			activeRole = 'crew';
-		} else {
-			activeRole = 'cast';
-		}
+		activeRole = resolveRole(page.url.searchParams.get('role'));
 		enabledProviderIds = [...data.enabledProviderIds];
 		visibleLimit = PAGE_BATCH_SIZE;
 
@@ -256,7 +254,11 @@
 			const url = new URL(window.location.href);
 			url.pathname = `/person/${person.id}/credits`;
 			url.searchParams.set('role', nextRole);
-			replaceState(url, {});
+			void goto(`${url.pathname}${url.search}`, {
+				replaceState: true,
+				keepFocus: true,
+				noScroll: true
+			});
 		}
 	}
 

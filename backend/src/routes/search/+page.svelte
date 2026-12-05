@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import AdaptiveCardGrid from '$lib/components/core/AdaptiveCardGrid.svelte';
 	import AppEmptyState from '$lib/components/core/AppEmptyState.svelte';
 	import AppErrorView from '$lib/components/core/AppErrorView.svelte';
@@ -24,7 +25,12 @@
 		removeSearchHistoryTerm
 	} from '$lib/utils/search-history';
 	import { onDestroy, onMount, untrack } from 'svelte';
-	import type { PageData } from './$types';
+	import type { PageData, Snapshot } from './$types';
+
+	interface SearchSnapshot {
+		query: string;
+		visibleLimit: number;
+	}
 
 	type SearchSortKey = 'relevance' | 'alphabetically' | 'rating' | 'releaseDate' | 'runtime';
 
@@ -55,7 +61,7 @@
 	let history = $state<string[]>([]);
 	let isInputFocused = $state(false);
 	let loading = $state(false);
-	let fetchError = $state(false);
+	let fetchError = $state(untrack(() => Boolean(data.loadError)));
 
 	let selectedType = $state('');
 	let selectedSort = $state<SearchSortKey>('relevance');
@@ -70,13 +76,27 @@
 	let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 	let requestSeq = 0;
 
+	export const snapshot: Snapshot<SearchSnapshot> = {
+		capture: () => ({
+			query: activeQuery,
+			visibleLimit
+		}),
+		restore: (snap) => {
+			if (snap && snap.query === data.query && snap.visibleLimit > PAGE_BATCH_SIZE) {
+				visibleLimit = snap.visibleLimit;
+			}
+		}
+	};
+
 	$effect(() => {
-		inputText = data.query;
 		activeQuery = data.query;
 		results = [...data.items];
 		enabledProviderIds = [...data.enabledProviderIds];
+		fetchError = Boolean(data.loadError);
 		visibleLimit = PAGE_BATCH_SIZE;
-		fetchError = false;
+		if (!isInputFocused || data.query === '') {
+			inputText = data.query;
+		}
 	});
 
 	onMount(() => {
@@ -105,8 +125,8 @@
 		localFilterText = saved.localFilterText;
 
 		history = loadSearchHistory();
-		if (data.query) {
-			history = addSearchHistoryTerm(history, data.query);
+		if (activeQuery) {
+			history = addSearchHistoryTerm(history, activeQuery);
 		}
 	});
 
@@ -275,24 +295,22 @@
 		}
 	});
 
-	function updateSearchUrl(query: string) {
-		if (!browser) return;
-		const clean = query.trim();
-		const target = clean ? `/search?q=${encodeURIComponent(clean)}` : '/search';
-		if (`${window.location.pathname}${window.location.search}` !== target) {
-			replaceState(target, {});
-		}
-	}
-
 	async function executeSearch(rawTerm: string, saveHistory: boolean) {
+		if (!browser) return;
 		const term = rawTerm.trim();
+		const target = term ? `/search?q=${encodeURIComponent(term)}` : '/search';
+		const currentTarget = `${page.url.pathname}${page.url.search}`;
+
 		if (!term) {
 			requestSeq++;
 			activeQuery = '';
 			results = [];
+			visibleLimit = PAGE_BATCH_SIZE;
 			loading = false;
 			fetchError = false;
-			updateSearchUrl('');
+			if (currentTarget !== target) {
+				await goto(target, { replaceState: true, keepFocus: true, noScroll: true });
+			}
 			return;
 		}
 
@@ -301,21 +319,20 @@
 		fetchError = false;
 		activeQuery = term;
 		visibleLimit = PAGE_BATCH_SIZE;
-		updateSearchUrl(term);
 
 		if (saveHistory) {
 			history = addSearchHistoryTerm(history, term);
 		}
 
 		try {
-			const response = await fetch(`/api/search?q=${encodeURIComponent(term)}`);
-			if (!response.ok) {
-				throw new Error('Search request failed');
-			}
-			const payload = (await response.json()) as { items?: SearchItem[] };
+			await goto(target, {
+				replaceState: true,
+				keepFocus: true,
+				noScroll: true,
+				invalidateAll: currentTarget === target && Boolean(data.loadError)
+			});
 			if (seq !== requestSeq) return;
-			results = payload.items ?? [];
-			if (!saveHistory && results.length > 0) {
+			if (!saveHistory && data.items.length > 0) {
 				history = addSearchHistoryTerm(history, term);
 			}
 		} catch {

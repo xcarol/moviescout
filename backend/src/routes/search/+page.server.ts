@@ -1,3 +1,4 @@
+import { TmdbConfigError } from '$lib/server/core/tmdb-client';
 import {
 	getActiveRegionProviderIds,
 	getRegionProviders
@@ -9,13 +10,24 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	const query = url.searchParams.get('q')?.trim() ?? '';
+	let items: SearchItem[] = [];
+	let loadError = false;
 
-	const [items, regionProviders] = await Promise.all([
-		query ? searchAll(query, locals.locale) : Promise.resolve<SearchItem[]>([]),
+	const searchPromise = query
+		? searchAll(query, locals.locale).catch((err) => {
+				if (err instanceof TmdbConfigError) throw err;
+				loadError = true;
+				return [] as SearchItem[];
+			})
+		: Promise.resolve<SearchItem[]>([]);
+
+	const providersPromise =
 		locals.providerIds.length > 0
-			? getRegionProviders(locals.locale, locals.region)
-			: Promise.resolve([])
-	]);
+			? getRegionProviders(locals.locale, locals.region).catch(() => [])
+			: Promise.resolve([]);
+
+	const [resolvedItems, regionProviders] = await Promise.all([searchPromise, providersPromise]);
+	items = resolvedItems;
 
 	const enabledProviderIds =
 		locals.providerIds.length > 0
@@ -25,6 +37,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	return {
 		query,
 		items,
+		loadError,
 		enabledProviderIds,
 		seo: buildSearchSeo(locals.locale, query)
 	};

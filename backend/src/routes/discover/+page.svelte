@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import AdaptiveCardGrid from '$lib/components/core/AdaptiveCardGrid.svelte';
 	import AppEmptyState from '$lib/components/core/AppEmptyState.svelte';
 	import AppErrorView from '$lib/components/core/AppErrorView.svelte';
@@ -11,6 +12,7 @@
 	import TitleCard from '$lib/components/titles/TitleCard.svelte';
 	import {
 		DEFAULT_DISCOVERY_OPTIONS,
+		isDefaultDiscoveryOptions,
 		toDiscoverySearchParams
 	} from '$lib/constants/discovery';
 	import { t, tw } from '$lib/i18n';
@@ -18,7 +20,25 @@
 	import { createTitleLightEnricher } from '$lib/utils/light-enrichment.svelte';
 	import { loadListPrefs, saveListPrefs } from '$lib/utils/list-preferences';
 	import { onMount, untrack } from 'svelte';
-	import type { PageData } from './$types';
+	import type { PageData, Snapshot } from './$types';
+
+	interface DiscoverSnapshot {
+		options: DiscoveryOptions;
+		items: TitleCardItem[];
+		nextMoviePage: number;
+		nextTvPage: number;
+		hasMore: boolean;
+	}
+
+	function areOptionsEqual(a: DiscoveryOptions, b: DiscoveryOptions): boolean {
+		return (
+			a.theme === b.theme &&
+			a.mode === b.mode &&
+			a.epoch === b.epoch &&
+			a.duration === b.duration &&
+			a.filterByProviders === b.filterByProviders
+		);
+	}
 
 	type DiscoverSortKey = 'addedOrder' | 'alphabetically' | 'rating' | 'releaseDate' | 'runtime';
 
@@ -55,6 +75,28 @@
 	let fetchError = $state(false);
 	let activeRequestId = 0;
 
+	export const snapshot: Snapshot<DiscoverSnapshot> = {
+		capture: () => ({
+			options: { ...options },
+			items,
+			nextMoviePage,
+			nextTvPage,
+			hasMore
+		}),
+		restore: (snap) => {
+			if (
+				snap &&
+				areOptionsEqual(snap.options, data.options) &&
+				snap.items.length > data.batch.items.length
+			) {
+				items = snap.items;
+				nextMoviePage = snap.nextMoviePage;
+				nextTvPage = snap.nextTvPage;
+				hasMore = snap.hasMore;
+			}
+		}
+	};
+
 	$effect(() => {
 		options = { ...data.options };
 		enabledProviderIds = [...data.enabledProviderIds];
@@ -86,8 +128,16 @@
 		selectedSort = saved.selectedSort;
 		sortAsc = saved.sortAsc;
 
-		if (!data.hasUrlParams) {
-			syncUrlWithOptions(options);
+		if (!data.hasUrlParams && !isDefaultDiscoveryOptions(data.options)) {
+			const params = toDiscoverySearchParams(data.options);
+			const qs = params.toString();
+			if (qs) {
+				void goto(`/discover?${qs}`, {
+					replaceState: true,
+					keepFocus: true,
+					noScroll: true
+				});
+			}
 		}
 	});
 
@@ -170,16 +220,6 @@
 		}
 	});
 
-	function syncUrlWithOptions(nextOptions: DiscoveryOptions) {
-		if (!browser) return;
-		const params = toDiscoverySearchParams(nextOptions);
-		const qs = params.toString();
-		const target = qs ? `/discover?${qs}` : '/discover';
-		if (`${window.location.pathname}${window.location.search}` !== target) {
-			replaceState(target, {});
-		}
-	}
-
 	async function persistDiscoverOptions(nextOptions: DiscoveryOptions) {
 		try {
 			await fetch('/api/preferences', {
@@ -192,32 +232,30 @@
 		}
 	}
 
-	async function reloadFirstBatch(nextOptions: DiscoveryOptions) {
+	async function handleOptionsChange(nextOptions: DiscoveryOptions) {
+		if (!browser) return;
 		const reqId = ++activeRequestId;
+		options = nextOptions;
 		loadingBatch = true;
 		fetchError = false;
 
+		const params = toDiscoverySearchParams(nextOptions);
+		const qs = params.toString();
+		const target = qs ? `/discover?${qs}` : '/discover';
+		const currentTarget = `${page.url.pathname}${page.url.search}`;
+
 		try {
-			const params = toDiscoverySearchParams(nextOptions);
-			params.set('moviePage', '1');
-			params.set('tvPage', '1');
-
-			const response = await fetch(`/api/discover?${params.toString()}`);
-			if (!response.ok) {
-				throw new Error('Failed to load discovery');
+			if (!qs) {
+				await persistDiscoverOptions(nextOptions);
+			} else {
+				void persistDiscoverOptions(nextOptions);
 			}
-			const batch = (await response.json()) as {
-				items: TitleCardItem[];
-				nextMoviePage: number;
-				nextTvPage: number;
-				hasMore: boolean;
-			};
-			if (reqId !== activeRequestId) return;
-
-			items = batch.items;
-			nextMoviePage = batch.nextMoviePage;
-			nextTvPage = batch.nextTvPage;
-			hasMore = batch.hasMore;
+			await goto(target, {
+				replaceState: true,
+				keepFocus: true,
+				noScroll: true,
+				invalidateAll: currentTarget === target
+			});
 		} catch {
 			if (reqId === activeRequestId) {
 				fetchError = true;
@@ -227,13 +265,6 @@
 				loadingBatch = false;
 			}
 		}
-	}
-
-	function handleOptionsChange(nextOptions: DiscoveryOptions) {
-		options = nextOptions;
-		syncUrlWithOptions(nextOptions);
-		void persistDiscoverOptions(nextOptions);
-		void reloadFirstBatch(nextOptions);
 	}
 
 	async function loadMore() {
@@ -341,7 +372,7 @@
 			title={t(data.locale, 'errorMessageGeneric')}
 			message={t(data.locale, 'networkErrorMessage')}
 			retryLabel={tw(data.locale, 'retry')}
-			onRetry={() => reloadFirstBatch(options)}
+			onRetry={() => handleOptionsChange(options)}
 		/>
 	{:else if displayedItems.length === 0 && !loadingBatch}
 		<AppEmptyState
