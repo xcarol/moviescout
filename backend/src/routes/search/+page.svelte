@@ -15,6 +15,7 @@
 	import { t, translateDepartment, translateGenre, tw } from '$lib/i18n';
 	import type { SearchItem, TitleCardItem } from '$lib/types/tmdb';
 	import { createTitleLightEnricher } from '$lib/utils/light-enrichment.svelte';
+	import { loadListPrefs, saveListPrefs } from '$lib/utils/list-preferences';
 	import {
 		addSearchHistoryTerm,
 		clearSearchHistory,
@@ -28,6 +29,15 @@
 	type SearchSortKey = 'relevance' | 'alphabetically' | 'rating' | 'releaseDate' | 'runtime';
 
 	const PAGE_BATCH_SIZE = 24;
+	const SEARCH_LIST_NAME = 'searchlist';
+	const VALID_TYPES = ['', 'movie', 'tv', 'person', 'collection'] as const;
+	const VALID_SORTS: readonly SearchSortKey[] = [
+		'relevance',
+		'alphabetically',
+		'rating',
+		'releaseDate',
+		'runtime'
+	];
 
 	interface Props {
 		data: PageData;
@@ -70,6 +80,30 @@
 	});
 
 	onMount(() => {
+		const saved = loadListPrefs<SearchSortKey>({
+			listName: SEARCH_LIST_NAME,
+			validTypes: VALID_TYPES,
+			validSorts: VALID_SORTS,
+			defaults: {
+				showFilters: false,
+				selectedType: '',
+				selectedSort: 'relevance',
+				sortAsc: true,
+				selectedGenreIds: [],
+				excludeGenres: false,
+				filterByProviders: false,
+				localFilterText: ''
+			}
+		});
+		showFilters = saved.showFilters;
+		selectedType = saved.selectedType;
+		selectedSort = saved.selectedSort;
+		sortAsc = saved.sortAsc;
+		selectedGenreIds = saved.selectedGenreIds;
+		excludeGenres = saved.excludeGenres;
+		filterByProviders = saved.filterByProviders;
+		localFilterText = saved.localFilterText;
+
 		history = loadSearchHistory();
 		if (data.query) {
 			history = addSearchHistoryTerm(history, data.query);
@@ -482,6 +516,7 @@
 			onTypeChange={(val) => {
 				selectedType = val;
 				visibleLimit = PAGE_BATCH_SIZE;
+				saveListPrefs(SEARCH_LIST_NAME, { selectedType: val });
 			}}
 			{sortOptions}
 			{selectedSort}
@@ -489,15 +524,20 @@
 			onSortChange={(val) => {
 				selectedSort = val as SearchSortKey;
 				visibleLimit = PAGE_BATCH_SIZE;
+				saveListPrefs(SEARCH_LIST_NAME, { selectedSort: val });
 			}}
 			onToggleSortDirection={() => {
 				sortAsc = !sortAsc;
 				visibleLimit = PAGE_BATCH_SIZE;
+				saveListPrefs(SEARCH_LIST_NAME, { sortAsc });
 			}}
 			{loading}
 			{showFilters}
 			{anyFilterActive}
-			onToggleFilters={() => (showFilters = !showFilters)}
+			onToggleFilters={() => {
+				showFilters = !showFilters;
+				saveListPrefs(SEARCH_LIST_NAME, { showFilters });
+			}}
 		/>
 
 		{#if showFilters}
@@ -511,6 +551,10 @@
 					selectedGenreIds = gIds;
 					excludeGenres = excl;
 					visibleLimit = PAGE_BATCH_SIZE;
+					saveListPrefs(SEARCH_LIST_NAME, {
+						selectedGenreIds: gIds,
+						excludeGenres: excl
+					});
 				}}
 				{enabledProviderIds}
 				{filterByProviders}
@@ -518,11 +562,13 @@
 				onFilterByProvidersChange={(active) => {
 					filterByProviders = active;
 					visibleLimit = PAGE_BATCH_SIZE;
+					saveListPrefs(SEARCH_LIST_NAME, { filterByProviders: active });
 				}}
 				{localFilterText}
 				onLocalFilterTextChange={(txt) => {
 					localFilterText = txt;
 					visibleLimit = PAGE_BATCH_SIZE;
+					saveListPrefs(SEARCH_LIST_NAME, { localFilterText: txt });
 				}}
 			/>
 		{/if}

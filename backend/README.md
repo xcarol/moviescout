@@ -118,6 +118,7 @@ First-party cookies are reserved strictly for preferences that SSR needs on the 
 - **`localStorage` (client-only):**
   - `ms_search_history` — Recent search queries (up to 40 items).
   - `person_list_is_grid_view` — Card (`PersonCard`) vs Chip grid (`PersonChip`) preference on credits pages.
+  - `ms_list_prefs:*` — Per-list `ListInfoBar` and `ListFilterPanel` state (`showFilters`, `selectedType`, `selectedSort`, `sortAsc`, `selectedGenreIds`, `excludeGenres`, `filterByProviders`, `localFilterText`), mirroring Flutter's `ListController`.
   - `ms_analytics_consent` — Optional GA4 consent choice (`granted` | `denied`).
 
 ## Google Analytics 4 & Cookie Consent

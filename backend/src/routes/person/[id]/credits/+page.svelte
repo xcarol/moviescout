@@ -12,6 +12,7 @@
 	import { t, translateDepartment, translateGenre, translateJob, tw } from '$lib/i18n';
 	import type { PersonCredit } from '$lib/types/tmdb';
 	import { createTitleLightEnricher } from '$lib/utils/light-enrichment.svelte';
+	import { loadListPrefs, saveListPrefs } from '$lib/utils/list-preferences';
 	import { untrack } from 'svelte';
 	import type { PageData } from './$types';
 
@@ -23,6 +24,15 @@
 		| 'addedOrder';
 
 	const PAGE_BATCH_SIZE = 24;
+	const SHARED_PERSON_LIST_NAME = 'person_titles';
+	const VALID_TYPES = ['', 'movie', 'tv', 'miniseries'] as const;
+	const VALID_SORTS: readonly PersonTitlesSortKey[] = [
+		'releaseDate',
+		'alphabetically',
+		'rating',
+		'runtime',
+		'addedOrder'
+	];
 
 	interface Props {
 		data: PageData;
@@ -52,6 +62,7 @@
 	let visibleLimit = $state(PAGE_BATCH_SIZE);
 
 	const person = $derived(data.person);
+	const personListKey = $derived(`person_titles_${person.id}`);
 
 	$effect(() => {
 		if (
@@ -64,6 +75,38 @@
 		}
 		enabledProviderIds = [...data.enabledProviderIds];
 		visibleLimit = PAGE_BATCH_SIZE;
+
+		if (browser) {
+			const sharedSaved = loadListPrefs<PersonTitlesSortKey>({
+				listName: SHARED_PERSON_LIST_NAME,
+				validTypes: VALID_TYPES,
+				validSorts: VALID_SORTS,
+				defaults: {
+					showFilters: false,
+					selectedType: '',
+					selectedSort: 'releaseDate',
+					sortAsc: false,
+					selectedGenreIds: [],
+					excludeGenres: false,
+					filterByProviders: false,
+					localFilterText: ''
+				}
+			});
+			const personSaved = loadListPrefs<PersonTitlesSortKey>({
+				listName: personListKey,
+				validTypes: VALID_TYPES,
+				validSorts: VALID_SORTS,
+				defaults: sharedSaved
+			});
+			showFilters = personSaved.showFilters;
+			selectedType = personSaved.selectedType;
+			selectedSort = personSaved.selectedSort;
+			sortAsc = personSaved.sortAsc;
+			selectedGenreIds = personSaved.selectedGenreIds;
+			excludeGenres = personSaved.excludeGenres;
+			filterByProviders = personSaved.filterByProviders;
+			localFilterText = personSaved.localFilterText;
+		}
 	});
 
 	const sourceCredits = $derived<PersonCredit[]>(
@@ -273,6 +316,8 @@
 		onTypeChange={(val) => {
 			selectedType = val;
 			visibleLimit = PAGE_BATCH_SIZE;
+			saveListPrefs(SHARED_PERSON_LIST_NAME, { selectedType: val });
+			saveListPrefs(personListKey, { selectedType: val });
 		}}
 		{sortOptions}
 		{selectedSort}
@@ -280,14 +325,22 @@
 		onSortChange={(val) => {
 			selectedSort = val as PersonTitlesSortKey;
 			visibleLimit = PAGE_BATCH_SIZE;
+			saveListPrefs(SHARED_PERSON_LIST_NAME, { selectedSort: val });
+			saveListPrefs(personListKey, { selectedSort: val });
 		}}
 		onToggleSortDirection={() => {
 			sortAsc = !sortAsc;
 			visibleLimit = PAGE_BATCH_SIZE;
+			saveListPrefs(SHARED_PERSON_LIST_NAME, { sortAsc });
+			saveListPrefs(personListKey, { sortAsc });
 		}}
 		{showFilters}
 		{anyFilterActive}
-		onToggleFilters={() => (showFilters = !showFilters)}
+		onToggleFilters={() => {
+			showFilters = !showFilters;
+			saveListPrefs(SHARED_PERSON_LIST_NAME, { showFilters });
+			saveListPrefs(personListKey, { showFilters });
+		}}
 	/>
 
 	{#if showFilters}
@@ -301,6 +354,11 @@
 				selectedGenreIds = gIds;
 				excludeGenres = excl;
 				visibleLimit = PAGE_BATCH_SIZE;
+				saveListPrefs(SHARED_PERSON_LIST_NAME, { excludeGenres: excl });
+				saveListPrefs(personListKey, {
+					selectedGenreIds: gIds,
+					excludeGenres: excl
+				});
 			}}
 			{enabledProviderIds}
 			{filterByProviders}
@@ -308,11 +366,14 @@
 			onFilterByProvidersChange={(active) => {
 				filterByProviders = active;
 				visibleLimit = PAGE_BATCH_SIZE;
+				saveListPrefs(SHARED_PERSON_LIST_NAME, { filterByProviders: active });
+				saveListPrefs(personListKey, { filterByProviders: active });
 			}}
 			{localFilterText}
 			onLocalFilterTextChange={(txt) => {
 				localFilterText = txt;
 				visibleLimit = PAGE_BATCH_SIZE;
+				saveListPrefs(personListKey, { localFilterText: txt });
 			}}
 		/>
 	{/if}

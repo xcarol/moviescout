@@ -442,9 +442,21 @@
 
 	.chips-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
 		gap: var(--space-sm);
 		padding: var(--space-sm);
+	}
+
+	.chips-grid > :global(*) {
+		width: 100%;
+		max-width: var(--person-chip-max-extent);
+		justify-self: center;
+	}
+
+	@media (max-width: 600px) {
+		.chips-grid {
+			grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+		}
 	}
 
 	@media (min-width: 601px) {

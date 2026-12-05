@@ -8,6 +8,7 @@ export const PREFERENCE_COOKIE_MAX_AGE_SECONDS = 31_536_000;
 
 export const SEARCH_HISTORY_STORAGE_KEY = 'ms_search_history';
 export const PERSON_GRID_VIEW_STORAGE_KEY = 'person_list_is_grid_view';
+export const LIST_PREFS_STORAGE_PREFIX = 'ms_list_prefs';
 
 export const TMDB_CACHE_TTL_MS = 30 * 60 * 1000;
 export const TMDB_SEARCH_CACHE_TTL_MS = 15 * 60 * 1000;

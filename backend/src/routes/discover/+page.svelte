@@ -16,10 +16,21 @@
 	import { t, tw } from '$lib/i18n';
 	import type { DiscoveryOptions, TitleCardItem } from '$lib/types/tmdb';
 	import { createTitleLightEnricher } from '$lib/utils/light-enrichment.svelte';
+	import { loadListPrefs, saveListPrefs } from '$lib/utils/list-preferences';
 	import { onMount, untrack } from 'svelte';
 	import type { PageData } from './$types';
 
 	type DiscoverSortKey = 'addedOrder' | 'alphabetically' | 'rating' | 'releaseDate' | 'runtime';
+
+	const DISCOVER_LIST_NAME = 'discoverlist';
+	const VALID_TYPES = ['', 'movie', 'tv', 'miniseries'] as const;
+	const VALID_SORTS: readonly DiscoverSortKey[] = [
+		'addedOrder',
+		'alphabetically',
+		'rating',
+		'releaseDate',
+		'runtime'
+	];
 
 	interface Props {
 		data: PageData;
@@ -55,6 +66,26 @@
 	});
 
 	onMount(() => {
+		const saved = loadListPrefs<DiscoverSortKey>({
+			listName: DISCOVER_LIST_NAME,
+			validTypes: VALID_TYPES,
+			validSorts: VALID_SORTS,
+			defaults: {
+				showFilters: false,
+				selectedType: '',
+				selectedSort: 'addedOrder',
+				sortAsc: true,
+				selectedGenreIds: [],
+				excludeGenres: false,
+				filterByProviders: false,
+				localFilterText: ''
+			}
+		});
+		showFilters = saved.showFilters;
+		selectedType = saved.selectedType;
+		selectedSort = saved.selectedSort;
+		sortAsc = saved.sortAsc;
+
 		if (!data.hasUrlParams) {
 			syncUrlWithOptions(options);
 		}
@@ -71,7 +102,8 @@
 	const typeOptions = $derived<SelectOption[]>([
 		{ value: '', label: t(data.locale, 'allTypes') },
 		{ value: 'movie', label: t(data.locale, 'movies') },
-		{ value: 'tv', label: t(data.locale, 'tvshows') }
+		{ value: 'tv', label: t(data.locale, 'tvshows') },
+		{ value: 'miniseries', label: t(data.locale, 'miniseries') }
 	]);
 
 	const sortOptions = $derived<SelectOption[]>([
@@ -84,7 +116,13 @@
 
 	const displayedItems = $derived.by(() => {
 		let filtered = items;
-		if (selectedType === 'movie' || selectedType === 'tv') {
+		if (selectedType === 'miniseries') {
+			filtered = items.filter(
+				(item) =>
+					item.mediaType === 'tv' &&
+					enricher.metaByKey[`tv_${item.id}`]?.type === 'Miniseries'
+			);
+		} else if (selectedType === 'movie' || selectedType === 'tv') {
 			filtered = items.filter((item) => item.mediaType === selectedType);
 		}
 
@@ -124,8 +162,12 @@
 	});
 
 	$effect(() => {
-		if (!browser || displayedItems.length === 0) return;
-		enricher.enqueue(displayedItems, data.locale, data.region);
+		if (!browser) return;
+		const targets =
+			selectedType === 'miniseries' || selectedSort === 'runtime' ? items : displayedItems;
+		if (targets.length > 0) {
+			enricher.enqueue(targets, data.locale, data.region);
+		}
 	});
 
 	function syncUrlWithOptions(nextOptions: DiscoveryOptions) {
@@ -258,16 +300,28 @@
 		count={displayedItems.length}
 		{typeOptions}
 		{selectedType}
-		onTypeChange={(val) => (selectedType = val)}
+		onTypeChange={(val) => {
+			selectedType = val;
+			saveListPrefs(DISCOVER_LIST_NAME, { selectedType: val });
+		}}
 		{sortOptions}
 		{selectedSort}
 		{sortAsc}
-		onSortChange={(val) => (selectedSort = val as DiscoverSortKey)}
-		onToggleSortDirection={() => (sortAsc = !sortAsc)}
+		onSortChange={(val) => {
+			selectedSort = val as DiscoverSortKey;
+			saveListPrefs(DISCOVER_LIST_NAME, { selectedSort: val });
+		}}
+		onToggleSortDirection={() => {
+			sortAsc = !sortAsc;
+			saveListPrefs(DISCOVER_LIST_NAME, { sortAsc });
+		}}
 		loading={loadingBatch}
 		{showFilters}
 		{anyFilterActive}
-		onToggleFilters={() => (showFilters = !showFilters)}
+		onToggleFilters={() => {
+			showFilters = !showFilters;
+			saveListPrefs(DISCOVER_LIST_NAME, { showFilters });
+		}}
 	/>
 
 	{#if showFilters}
