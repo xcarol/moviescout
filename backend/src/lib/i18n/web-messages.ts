@@ -51,6 +51,14 @@ export type WebMessageKey =
 	| 'close'
 	| 'skipToContent'
 	| 'airDate'
+	| 'exploreCatalogCta'
+	| 'recentSearches'
+	| 'clearHistory'
+	| 'viewCards'
+	| 'viewChips'
+	| 'sortByLabel'
+	| 'toggleSortDirection'
+	| 'toggleFilters'
 	| 'analyticsConsentMessage'
 	| 'analyticsConsentAccept'
 	| 'analyticsConsentDecline'
@@ -116,10 +124,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Close',
 		skipToContent: 'Skip to content',
 		airDate: 'Air date',
+		exploreCatalogCta: 'Explore catalog',
+		recentSearches: 'Recent searches',
+		clearHistory: 'Clear history',
+		viewCards: 'Card view',
+		viewChips: 'Grid view',
+		sortByLabel: 'Sort by',
+		toggleSortDirection: 'Invert sort order',
+		toggleFilters: 'Toggle filters',
 		analyticsConsentMessage:
-			'We use Google Analytics cookies only with your consent to understand traffic and improve MovieScout.',
-		analyticsConsentAccept: 'Accept',
-		analyticsConsentDecline: 'Decline',
+			'We use storage to remember your preferences (language, region, and platforms) and, with your permission, analytics cookies to measure site usage.',
+		analyticsConsentAccept: 'Accept analytics',
+		analyticsConsentDecline: 'Necessary only',
 		cookieSettings: 'Cookie settings'
 	},
 	'ca-ES': {
@@ -179,10 +195,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Tancar',
 		skipToContent: 'Anar al contingut',
 		airDate: "Data d'emissió",
+		exploreCatalogCta: 'Explorar el catàleg',
+		recentSearches: 'Cerques recents',
+		clearHistory: 'Esborrar historial',
+		viewCards: 'Vista de targetes',
+		viewChips: 'Vista de graella',
+		sortByLabel: 'Ordenar per',
+		toggleSortDirection: "Invertir l'ordre",
+		toggleFilters: 'Mostrar o amagar filtres',
 		analyticsConsentMessage:
-			'Usem galetes de Google Analytics només amb el teu consentiment per analitzar les visites i millorar MovieScout.',
-		analyticsConsentAccept: 'Acceptar',
-		analyticsConsentDecline: 'Rebutjar',
+			"Utilitzem l'emmagatzematge per recordar les teves preferències (idioma, regió i plataformes) i, amb el teu permís, galetes analítiques per mesurar l'ús del web.",
+		analyticsConsentAccept: 'Acceptar analítiques',
+		analyticsConsentDecline: 'Només necessàries',
 		cookieSettings: 'Configuració de galetes'
 	},
 	'es-ES': {
@@ -242,10 +266,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Cerrar',
 		skipToContent: 'Ir al contenido',
 		airDate: 'Fecha de emisión',
+		exploreCatalogCta: 'Explorar el catálogo',
+		recentSearches: 'Búsquedas recientes',
+		clearHistory: 'Borrar historial',
+		viewCards: 'Vista de tarjetas',
+		viewChips: 'Vista de cuadrícula',
+		sortByLabel: 'Ordenar por',
+		toggleSortDirection: 'Invertir orden',
+		toggleFilters: 'Mostrar u ocultar filtros',
 		analyticsConsentMessage:
-			'Usamos cookies de Google Analytics solo con tu consentimiento para analizar el tráfico y mejorar MovieScout.',
-		analyticsConsentAccept: 'Aceptar',
-		analyticsConsentDecline: 'Rechazar',
+			'Utilizamos el almacenamiento para recordar tus preferencias (idioma, región y plataformas) y, con tu permiso, cookies analíticas para medir el uso de la web.',
+		analyticsConsentAccept: 'Aceptar analíticas',
+		analyticsConsentDecline: 'Solo necesarias',
 		cookieSettings: 'Configuración de cookies'
 	},
 	'es-419': {
@@ -305,10 +337,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Cerrar',
 		skipToContent: 'Ir al contenido',
 		airDate: 'Fecha de emisión',
+		exploreCatalogCta: 'Explorar el catálogo',
+		recentSearches: 'Búsquedas recientes',
+		clearHistory: 'Borrar historial',
+		viewCards: 'Vista de tarjetas',
+		viewChips: 'Vista de cuadrícula',
+		sortByLabel: 'Ordenar por',
+		toggleSortDirection: 'Invertir orden',
+		toggleFilters: 'Mostrar u ocultar filtros',
 		analyticsConsentMessage:
-			'Usamos cookies de Google Analytics solo con tu consentimiento para analizar el tráfico y mejorar MovieScout.',
-		analyticsConsentAccept: 'Aceptar',
-		analyticsConsentDecline: 'Rechazar',
+			'Utilizamos el almacenamiento para recordar tus preferencias (idioma, región y plataformas) y, con tu permiso, cookies analíticas para medir el uso de la web.',
+		analyticsConsentAccept: 'Aceptar analíticas',
+		analyticsConsentDecline: 'Solo necesarias',
 		cookieSettings: 'Configuración de cookies'
 	},
 	'eu-ES': {
@@ -368,10 +408,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Itxi',
 		skipToContent: 'Joan edukira',
 		airDate: 'Emisio data',
+		exploreCatalogCta: 'Arakatu katalogoa',
+		recentSearches: 'Azken bilaketak',
+		clearHistory: 'Garbitu historia',
+		viewCards: 'Txartel ikuspegia',
+		viewChips: 'Sareta ikuspegia',
+		sortByLabel: 'Ordenatu honen arabera',
+		toggleSortDirection: 'Alderantzizkatu ordena',
+		toggleFilters: 'Erakutsi edo ezkutatu iragazkiak',
 		analyticsConsentMessage:
-			'Google Analytics-eko cookieak zure baimenarekin soilik erabiltzen ditugu trafikoa ulertzeko eta MovieScout hobetzeko.',
-		analyticsConsentAccept: 'Onartu',
-		analyticsConsentDecline: 'Baztertu',
+			'Biltegiratzea erabiltzen dugu zure hobespenak (hizkuntza, eskualdea eta plataformak) gogoratzeko eta, zure baimenarekin, cookie analitikoak webgunearen erabilera neurtzeko.',
+		analyticsConsentAccept: 'Onartu analitikoak',
+		analyticsConsentDecline: 'Beharrezkoak soilik',
 		cookieSettings: 'Cookieen ezarpenak'
 	},
 	'gl-ES': {
@@ -431,10 +479,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Pechar',
 		skipToContent: 'Ir ao contido',
 		airDate: 'Data de emisión',
+		exploreCatalogCta: 'Explorar o catálogo',
+		recentSearches: 'Buscas recentes',
+		clearHistory: 'Borrar historial',
+		viewCards: 'Vista de tarxetas',
+		viewChips: 'Vista de grella',
+		sortByLabel: 'Ordenar por',
+		toggleSortDirection: 'Inverter orde',
+		toggleFilters: 'Mostrar ou ocultar filtros',
 		analyticsConsentMessage:
-			'Usamos cookies de Google Analytics só co teu consentimento para analizar o tráfico e mellorar MovieScout.',
-		analyticsConsentAccept: 'Aceptar',
-		analyticsConsentDecline: 'Rexeitar',
+			'Empregamos o almacenamento para lembrar as túas preferencias (idioma, rexión e plataformas) e, co teu permiso, cookies analíticas para medir o uso da web.',
+		analyticsConsentAccept: 'Aceptar analíticas',
+		analyticsConsentDecline: 'Só necesarias',
 		cookieSettings: 'Configuración de cookies'
 	},
 	'fr-FR': {
@@ -494,10 +550,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Fermer',
 		skipToContent: 'Aller au contenu',
 		airDate: 'Date de diffusion',
+		exploreCatalogCta: 'Explorer le catalogue',
+		recentSearches: 'Recherches récentes',
+		clearHistory: "Effacer l'historique",
+		viewCards: 'Vue en cartes',
+		viewChips: 'Vue en grille',
+		sortByLabel: 'Trier par',
+		toggleSortDirection: "Inverser l'ordre",
+		toggleFilters: 'Afficher ou masquer les filtres',
 		analyticsConsentMessage:
-			"Nous utilisons des cookies Google Analytics uniquement avec votre consentement pour mesurer l'audience et améliorer MovieScout.",
-		analyticsConsentAccept: 'Accepter',
-		analyticsConsentDecline: 'Refuser',
+			"Nous utilisons le stockage pour mémoriser vos préférences (langue, région et plateformes) et, avec votre accord, des cookies analytiques pour mesurer l'utilisation du site.",
+		analyticsConsentAccept: 'Accepter les analytiques',
+		analyticsConsentDecline: 'Nécessaires uniquement',
 		cookieSettings: 'Paramètres des cookies'
 	},
 	'de-DE': {
@@ -557,10 +621,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Schließen',
 		skipToContent: 'Zum Inhalt springen',
 		airDate: 'Ausstrahlungsdatum',
+		exploreCatalogCta: 'Katalog entdecken',
+		recentSearches: 'Letzte Suchanfragen',
+		clearHistory: 'Verlauf löschen',
+		viewCards: 'Kartenansicht',
+		viewChips: 'Rasteransicht',
+		sortByLabel: 'Sortieren nach',
+		toggleSortDirection: 'Sortierreihenfolge umkehren',
+		toggleFilters: 'Filter ein- oder ausblenden',
 		analyticsConsentMessage:
-			'Wir verwenden Google Analytics-Cookies nur mit deiner Zustimmung, um Zugriffe zu verstehen und MovieScout zu verbessern.',
-		analyticsConsentAccept: 'Akzeptieren',
-		analyticsConsentDecline: 'Ablehnen',
+			'Wir nutzen den Speicher, um deine Einstellungen (Sprache, Region und Plattformen) zu merken, und mit deiner Erlaubnis Analyse-Cookies zur Messung der Websitenutzung.',
+		analyticsConsentAccept: 'Analyse akzeptieren',
+		analyticsConsentDecline: 'Nur notwendige',
 		cookieSettings: 'Cookie-Einstellungen'
 	},
 	'it-IT': {
@@ -620,10 +692,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Chiudi',
 		skipToContent: 'Vai al contenuto',
 		airDate: 'Data di trasmissione',
+		exploreCatalogCta: 'Esplora il catalogo',
+		recentSearches: 'Ricerche recenti',
+		clearHistory: 'Cancella cronologia',
+		viewCards: 'Vista a schede',
+		viewChips: 'Vista a griglia',
+		sortByLabel: 'Ordina per',
+		toggleSortDirection: 'Inverti ordine',
+		toggleFilters: 'Mostra o nascondi filtri',
 		analyticsConsentMessage:
-			'Utilizziamo i cookie di Google Analytics solo con il tuo consenso per analizzare il traffico e migliorare MovieScout.',
-		analyticsConsentAccept: 'Accetta',
-		analyticsConsentDecline: 'Rifiuta',
+			"Utilizziamo l'archiviazione per ricordare le tue preferenze (lingua, regione e piattaforme) e, con il tuo permesso, cookie analitici per misurare l'uso del sito.",
+		analyticsConsentAccept: 'Accetta analitici',
+		analyticsConsentDecline: 'Solo necessari',
 		cookieSettings: 'Impostazioni cookie'
 	},
 	'pt-BR': {
@@ -683,10 +763,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Fechar',
 		skipToContent: 'Ir para o conteúdo',
 		airDate: 'Data de exibição',
+		exploreCatalogCta: 'Explorar o catálogo',
+		recentSearches: 'Buscas recentes',
+		clearHistory: 'Limpar histórico',
+		viewCards: 'Visualização em cartões',
+		viewChips: 'Visualização em grade',
+		sortByLabel: 'Ordenar por',
+		toggleSortDirection: 'Inverter ordem',
+		toggleFilters: 'Mostrar ou ocultar filtros',
 		analyticsConsentMessage:
-			'Usamos cookies do Google Analytics apenas com o seu consentimento para entender o tráfego e melhorar o MovieScout.',
-		analyticsConsentAccept: 'Aceitar',
-		analyticsConsentDecline: 'Recusar',
+			'Usamos o armazenamento para lembrar suas preferências (idioma, região e plataformas) e, com sua permissão, cookies analíticos para medir o uso do site.',
+		analyticsConsentAccept: 'Aceitar analíticos',
+		analyticsConsentDecline: 'Apenas necessários',
 		cookieSettings: 'Configurações de cookies'
 	},
 	'pt-PT': {
@@ -746,10 +834,18 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		close: 'Fechar',
 		skipToContent: 'Saltar para o conteúdo',
 		airDate: 'Data de transmissão',
+		exploreCatalogCta: 'Explorar o catálogo',
+		recentSearches: 'Pesquisas recentes',
+		clearHistory: 'Limpar histórico',
+		viewCards: 'Vista de cartões',
+		viewChips: 'Vista em grelha',
+		sortByLabel: 'Ordenar por',
+		toggleSortDirection: 'Inverter ordem',
+		toggleFilters: 'Mostrar ou ocultar filtros',
 		analyticsConsentMessage:
-			'Utilizamos cookies do Google Analytics apenas com o teu consentimento para compreender o tráfego e melhorar o MovieScout.',
-		analyticsConsentAccept: 'Aceitar',
-		analyticsConsentDecline: 'Recusar',
+			'Utilizamos o armazenamento para recordar as tuas preferências (idioma, região e plataformas) e, com a tua permissão, cookies analíticos para medir a utilização do site.',
+		analyticsConsentAccept: 'Aceitar analíticos',
+		analyticsConsentDecline: 'Apenas necessários',
 		cookieSettings: 'Definições de cookies'
 	}
 };

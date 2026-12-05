@@ -55,7 +55,7 @@
 
 <body>
   <h1>Privacy Policy – MovieScout</h1>
-  <p><em>Last updated: November 2026</em></p>
+  <p><em>Last updated: December 2026</em></p>
 
   <p><strong>MovieScout</strong> ("we", "our", or "the Service") is an application licensed under the PolyForm Noncommercial License 1.0.0 designed to help users discover, search for, and manage personal lists of movies and TV shows. We are committed to protecting your privacy and complying with applicable data protection laws, including the European General Data Protection Regulation (<strong>GDPR / RGPD</strong>, Regulation (EU) 2016/679).</p>
 
@@ -76,6 +76,32 @@
     <li><strong>Technical Logs (Local only):</strong> Debug logs are kept locally on your device or in development mode, unless explicitly submitted for diagnostics.</li>
   </ul>
   <p>We <strong>do not</strong> sell, rent, or trade your personal data with third parties for commercial or advertising purposes.</p>
+
+  <h3>2.1 Cookies and Browser Storage on the Web Companion</h3>
+  <p>The MovieScout web companion (<code>moviescout.xicra.com</code>) distinguishes strictly between functional first-party preferences requested by the user (exempt from prior consent under Art. 5(3) of the ePrivacy Directive) and optional analytics cookies:</p>
+  <ul>
+    <li><strong>First-Party Functional Cookies (1 year, <code>SameSite=Lax</code>):</strong>
+      <ul>
+        <li><code>ms_lang</code>: Stores your explicitly selected display language so server-rendered pages load in your chosen locale.</li>
+        <li><code>ms_region</code>: Stores your selected streaming region (country code) to display regional catalog availability.</li>
+        <li><code>ms_providers</code>: Stores the comma-separated list of streaming platform IDs you select across regions to filter catalog availability.</li>
+        <li><code>ms_discover</code>: Remembers your last selected Discovery filters (theme, mode, era, duration, and provider toggle) when revisiting <code>/discover</code>.</li>
+      </ul>
+    </li>
+    <li><strong>First-Party Functional Local Storage (<code>localStorage</code>):</strong>
+      <ul>
+        <li><code>ms_analytics_consent</code>: Records your analytics consent choice (<code>granted</code> or <code>denied</code>) when analytics is enabled.</li>
+        <li><code>ms_search_history</code>: Stores your recent search queries locally in your browser so you can quickly reuse or clear them.</li>
+        <li><code>person_list_is_grid_view</code>: Remembers whether you prefer viewing cast and crew lists as cards or as a chip grid.</li>
+        <li><code>ms_list_prefs:*</code>: Remembers your list toolbar and filter preferences (selected media type, sort order, sort direction, and filter panel state).</li>
+      </ul>
+    </li>
+    <li><strong>Optional Analytics Cookies (Google Analytics 4, Consent Required):</strong>
+      <ul>
+        <li><code>_ga</code> and <code>_ga_*</code>: Set <strong>only</strong> if analytics is configured on the deployment and you click <em>Accept analytics</em>. Used exclusively for aggregated traffic measurement; declining or revoking consent prevents loading <code>gtag.js</code> and deletes any existing <code>_ga*</code> cookies.</li>
+      </ul>
+    </li>
+  </ul>
 
   <h2>3. Legal Basis for Processing (GDPR / RGPD)</h2>
   <p>Under Article 6 of the GDPR, we process your personal data under the following legal bases:</p>

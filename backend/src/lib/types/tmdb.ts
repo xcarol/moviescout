@@ -208,3 +208,74 @@ export interface CollectionDetails {
 	images: string[];
 	parts: TitleSummary[];
 }
+
+export type DiscoveryTheme =
+	| 'any'
+	| 'space'
+	| 'timeTravel'
+	| 'dystopiaAi'
+	| 'heist'
+	| 'whodunit'
+	| 'psychologicalThriller'
+	| 'superhero'
+	| 'zombiesApocalypse'
+	| 'supernatural'
+	| 'medievalFantasy'
+	| 'war'
+	| 'adrenalineAction'
+	| 'comedy'
+	| 'tearjerkerDrama'
+	| 'survivalAdventure'
+	| 'filmNoirMafia';
+
+export type DiscoveryMode = 'forYou' | 'hiddenGems' | 'topRated' | 'newReleases';
+
+export type DiscoveryEpoch = 'all' | 'e2020s' | 'e2010s' | 'e2000s' | 'e80s90s' | 'classics';
+
+export type DiscoveryDuration = 'any' | 'shortFilm' | 'short' | 'standard' | 'epic';
+
+export interface DiscoveryOptions {
+	theme: DiscoveryTheme;
+	mode: DiscoveryMode;
+	epoch: DiscoveryEpoch;
+	duration: DiscoveryDuration;
+	filterByProviders: boolean;
+}
+
+export interface RegionProvider {
+	providerId: number;
+	providerName: string;
+	logoPath: string | null;
+}
+
+export interface TitleLightMeta {
+	id: number;
+	mediaType: MediaType;
+	runtime: number | null;
+	numberOfSeasons: number | null;
+	numberOfEpisodes: number | null;
+	status: string;
+	type: string;
+	lastAirDate: string;
+	providers: WatchProviderItem[];
+	providerIds: number[];
+}
+
+export interface TitleCardItem extends TitleSummary {
+	role?: string;
+	department?: string;
+	popularity?: number;
+}
+
+export interface CollectionCardItem {
+	id: number;
+	name: string;
+	overview: string;
+	posterPath: string | null;
+	backdropPath: string | null;
+}
+
+export type SearchItem =
+	| { kind: 'title'; item: TitleCardItem }
+	| { kind: 'person'; item: PersonSummary }
+	| { kind: 'collection'; item: CollectionCardItem };

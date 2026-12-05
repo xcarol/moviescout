@@ -297,8 +297,13 @@
 	{/if}
 
 	{#if details.cast.length > 0}
+		{#snippet seeAllCast()}
+			<a class="see-all-link" href={`/${details.mediaType}/${details.id}/credits?role=cast`}>
+				{t(locale, 'seeThemAll')}<span class="visually-hidden"> — {t(locale, 'cast')}</span>
+			</a>
+		{/snippet}
 		<section class="section-block">
-			<HorizontalRail title={t(locale, 'cast')}>
+			<HorizontalRail title={t(locale, 'cast')} action={seeAllCast}>
 				{#each details.cast.slice(0, 20) as person (person.id)}
 					<PersonChip {person} />
 				{/each}
@@ -317,8 +322,13 @@
 	{/if}
 
 	{#if details.crew.length > 0}
+		{#snippet seeAllCrew()}
+			<a class="see-all-link" href={`/${details.mediaType}/${details.id}/credits?role=crew`}>
+				{t(locale, 'seeThemAll')}<span class="visually-hidden"> — {t(locale, 'crew')}</span>
+			</a>
+		{/snippet}
 		<section class="section-block">
-			<HorizontalRail title={t(locale, 'crew')}>
+			<HorizontalRail title={t(locale, 'crew')} action={seeAllCrew}>
 				{#each details.crew.slice(0, 20) as person (person.id)}
 					<PersonChip {person} roleText={translateJob(person.role, locale)} />
 				{/each}
@@ -563,5 +573,16 @@
 	.season-meta {
 		font-size: var(--text-body-sm);
 		color: var(--color-text-muted);
+	}
+
+	.see-all-link {
+		font-size: var(--text-body-sm);
+		font-weight: 600;
+		color: var(--color-primary);
+		white-space: nowrap;
+	}
+
+	.see-all-link:hover {
+		text-decoration: underline;
 	}
 </style>

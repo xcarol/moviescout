@@ -1,5 +1,11 @@
 import type { Handle } from '@sveltejs/kit';
-import { LANG_COOKIE_NAME, REGION_COOKIE_NAME } from '$lib/constants/app';
+import {
+	DISCOVER_COOKIE_NAME,
+	LANG_COOKIE_NAME,
+	PROVIDERS_COOKIE_NAME,
+	REGION_COOKIE_NAME
+} from '$lib/constants/app';
+import { parseDiscoveryCookie, parseProvidersCookie } from '$lib/constants/discovery';
 import { resolveLocale, resolveRegion } from '$lib/i18n';
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -14,15 +20,25 @@ export const handle: Handle = async ({ event, resolve }) => {
 		regionOverride
 	);
 
+	const rawProvidersCookie = event.cookies.get(PROVIDERS_COOKIE_NAME);
+	const rawDiscoverCookie = event.cookies.get(DISCOVER_COOKIE_NAME);
+
+	const providerIds = parseProvidersCookie(rawProvidersCookie);
+	const discoverPrefs = parseDiscoveryCookie(rawDiscoverCookie);
+
 	const hasCustomPrefs = Boolean(
 		event.cookies.get(LANG_COOKIE_NAME) ||
 			event.cookies.get(REGION_COOKIE_NAME) ||
+			rawProvidersCookie ||
+			rawDiscoverCookie ||
 			event.url.searchParams.get('lang') ||
 			event.url.searchParams.get('region')
 	);
 
 	event.locals.locale = locale;
 	event.locals.region = region;
+	event.locals.providerIds = providerIds;
+	event.locals.discoverPrefs = discoverPrefs;
 	event.locals.hasCustomPrefs = hasCustomPrefs;
 
 	const response = await resolve(event, {

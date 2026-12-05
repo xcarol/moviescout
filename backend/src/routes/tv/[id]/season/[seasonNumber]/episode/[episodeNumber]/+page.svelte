@@ -118,8 +118,16 @@
 	</section>
 
 	{#if ep.cast.length > 0}
+		{#snippet seeAllEpisodeCast()}
+			<a
+				class="see-all-link"
+				href={`/tv/${ep.tvId}/season/${ep.seasonNumber}/episode/${ep.episodeNumber}/credits?role=cast`}
+			>
+				{t(data.locale, 'seeThemAll')}<span class="visually-hidden"> — {t(data.locale, 'cast')}</span>
+			</a>
+		{/snippet}
 		<section class="section-block">
-			<HorizontalRail title={t(data.locale, 'cast')}>
+			<HorizontalRail title={t(data.locale, 'cast')} action={seeAllEpisodeCast}>
 				{#each ep.cast.slice(0, 20) as person (person.id)}
 					<PersonChip {person} />
 				{/each}
@@ -128,8 +136,16 @@
 	{/if}
 
 	{#if ep.crew.length > 0}
+		{#snippet seeAllEpisodeCrew()}
+			<a
+				class="see-all-link"
+				href={`/tv/${ep.tvId}/season/${ep.seasonNumber}/episode/${ep.episodeNumber}/credits?role=crew`}
+			>
+				{t(data.locale, 'seeThemAll')}<span class="visually-hidden"> — {t(data.locale, 'crew')}</span>
+			</a>
+		{/snippet}
 		<section class="section-block">
-			<HorizontalRail title={t(data.locale, 'crew')}>
+			<HorizontalRail title={t(data.locale, 'crew')} action={seeAllEpisodeCrew}>
 				{#each ep.crew.slice(0, 20) as person (person.id)}
 					<PersonChip {person} roleText={translateJob(person.role, data.locale)} />
 				{/each}
@@ -218,5 +234,16 @@
 
 	.pager-link:hover {
 		border-color: var(--color-primary);
+	}
+
+	.see-all-link {
+		font-size: var(--text-body-sm);
+		font-weight: 600;
+		color: var(--color-primary);
+		white-space: nowrap;
+	}
+
+	.see-all-link:hover {
+		text-decoration: underline;
 	}
 </style>

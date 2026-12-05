@@ -35,7 +35,7 @@
 
 <style>
 	.person-chip {
-		flex: 0 0 132px;
+		flex: 0 0 var(--person-chip-width);
 		scroll-snap-align: start;
 		display: flex;
 		flex-direction: column;
@@ -60,8 +60,8 @@
 
 	.chip-name {
 		font-size: var(--text-title-sm);
-		font-weight: 600;
-		line-height: 1.3;
+		font-weight: 700;
+		line-height: 1.25;
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
@@ -71,6 +71,7 @@
 
 	.chip-role {
 		font-size: var(--text-body-sm);
+		line-height: 1.25;
 		color: var(--color-text-muted);
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
