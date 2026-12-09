@@ -11,6 +11,7 @@
 		tw,
 		type SupportedLocale
 	} from '$lib/i18n';
+	import { onMount } from 'svelte';
 	import AppSelect, { type SelectOption } from './AppSelect.svelte';
 
 	interface Props {
@@ -24,7 +25,24 @@
 	const langSelectId = `${uid}-lang`;
 	const regionSelectId = `${uid}-region`;
 
+	let headerEl: HTMLElement | undefined = $state();
 	let saving = $state(false);
+
+	onMount(() => {
+		if (!headerEl) return;
+		const syncHeight = () => {
+			if (headerEl) {
+				document.documentElement.style.setProperty(
+					'--site-header-height',
+					`${headerEl.offsetHeight}px`
+				);
+			}
+		};
+		syncHeight();
+		const observer = new ResizeObserver(syncHeight);
+		observer.observe(headerEl);
+		return () => observer.disconnect();
+	});
 	const countryOptions = $derived(getCountryOptions(locale));
 	const localeSelectOptions = $derived<SelectOption[]>(
 		SUPPORTED_LOCALES.map((code) => ({
@@ -62,7 +80,7 @@
 
 <a class="skip-link" href="#main-content">{tw(locale, 'skipToContent')}</a>
 
-<header class="site-header">
+<header class="site-header" bind:this={headerEl}>
 	<div class="list-container header-inner">
 		<div class="header-start">
 			<a class="brand" href="/">

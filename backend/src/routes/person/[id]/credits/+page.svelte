@@ -310,75 +310,79 @@
 		</div>
 	</header>
 
-	<ListInfoBar
-		locale={data.locale}
-		count={filteredCredits.length}
-		{typeOptions}
-		{selectedType}
-		onTypeChange={(val) => {
-			selectedType = val;
-			visibleLimit = PAGE_BATCH_SIZE;
-			saveListPrefs(SHARED_PERSON_LIST_NAME, { selectedType: val });
-			saveListPrefs(personListKey, { selectedType: val });
-		}}
-		{sortOptions}
-		{selectedSort}
-		{sortAsc}
-		onSortChange={(val) => {
-			selectedSort = val as PersonTitlesSortKey;
-			visibleLimit = PAGE_BATCH_SIZE;
-			saveListPrefs(SHARED_PERSON_LIST_NAME, { selectedSort: val });
-			saveListPrefs(personListKey, { selectedSort: val });
-		}}
-		onToggleSortDirection={() => {
-			sortAsc = !sortAsc;
-			visibleLimit = PAGE_BATCH_SIZE;
-			saveListPrefs(SHARED_PERSON_LIST_NAME, { sortAsc });
-			saveListPrefs(personListKey, { sortAsc });
-		}}
-		{showFilters}
-		{anyFilterActive}
-		onToggleFilters={() => {
-			showFilters = !showFilters;
-			saveListPrefs(SHARED_PERSON_LIST_NAME, { showFilters });
-			saveListPrefs(personListKey, { showFilters });
-		}}
-	/>
+	<div class="list-sticky-bars">
+		<div class="list-sticky-inner">
+			<ListInfoBar
+				locale={data.locale}
+				count={filteredCredits.length}
+				{typeOptions}
+				{selectedType}
+				onTypeChange={(val) => {
+					selectedType = val;
+					visibleLimit = PAGE_BATCH_SIZE;
+					saveListPrefs(SHARED_PERSON_LIST_NAME, { selectedType: val });
+					saveListPrefs(personListKey, { selectedType: val });
+				}}
+				{sortOptions}
+				{selectedSort}
+				{sortAsc}
+				onSortChange={(val) => {
+					selectedSort = val as PersonTitlesSortKey;
+					visibleLimit = PAGE_BATCH_SIZE;
+					saveListPrefs(SHARED_PERSON_LIST_NAME, { selectedSort: val });
+					saveListPrefs(personListKey, { selectedSort: val });
+				}}
+				onToggleSortDirection={() => {
+					sortAsc = !sortAsc;
+					visibleLimit = PAGE_BATCH_SIZE;
+					saveListPrefs(SHARED_PERSON_LIST_NAME, { sortAsc });
+					saveListPrefs(personListKey, { sortAsc });
+				}}
+				{showFilters}
+				{anyFilterActive}
+				onToggleFilters={() => {
+					showFilters = !showFilters;
+					saveListPrefs(SHARED_PERSON_LIST_NAME, { showFilters });
+					saveListPrefs(personListKey, { showFilters });
+				}}
+			/>
 
-	{#if showFilters}
-		<ListFilterPanel
-			locale={data.locale}
-			region={data.region}
-			genres={availableGenres}
-			{selectedGenreIds}
-			{excludeGenres}
-			onGenresChange={(gIds, excl) => {
-				selectedGenreIds = gIds;
-				excludeGenres = excl;
-				visibleLimit = PAGE_BATCH_SIZE;
-				saveListPrefs(SHARED_PERSON_LIST_NAME, { excludeGenres: excl });
-				saveListPrefs(personListKey, {
-					selectedGenreIds: gIds,
-					excludeGenres: excl
-				});
-			}}
-			{enabledProviderIds}
-			{filterByProviders}
-			onEnabledProvidersChange={(ids) => (enabledProviderIds = ids)}
-			onFilterByProvidersChange={(active) => {
-				filterByProviders = active;
-				visibleLimit = PAGE_BATCH_SIZE;
-				saveListPrefs(SHARED_PERSON_LIST_NAME, { filterByProviders: active });
-				saveListPrefs(personListKey, { filterByProviders: active });
-			}}
-			{localFilterText}
-			onLocalFilterTextChange={(txt) => {
-				localFilterText = txt;
-				visibleLimit = PAGE_BATCH_SIZE;
-				saveListPrefs(personListKey, { localFilterText: txt });
-			}}
-		/>
-	{/if}
+			{#if showFilters}
+				<ListFilterPanel
+					locale={data.locale}
+					region={data.region}
+					genres={availableGenres}
+					{selectedGenreIds}
+					{excludeGenres}
+					onGenresChange={(gIds, excl) => {
+						selectedGenreIds = gIds;
+						excludeGenres = excl;
+						visibleLimit = PAGE_BATCH_SIZE;
+						saveListPrefs(SHARED_PERSON_LIST_NAME, { excludeGenres: excl });
+						saveListPrefs(personListKey, {
+							selectedGenreIds: gIds,
+							excludeGenres: excl
+						});
+					}}
+					{enabledProviderIds}
+					{filterByProviders}
+					onEnabledProvidersChange={(ids) => (enabledProviderIds = ids)}
+					onFilterByProvidersChange={(active) => {
+						filterByProviders = active;
+						visibleLimit = PAGE_BATCH_SIZE;
+						saveListPrefs(SHARED_PERSON_LIST_NAME, { filterByProviders: active });
+						saveListPrefs(personListKey, { filterByProviders: active });
+					}}
+					{localFilterText}
+					onLocalFilterTextChange={(txt) => {
+						localFilterText = txt;
+						visibleLimit = PAGE_BATCH_SIZE;
+						saveListPrefs(personListKey, { localFilterText: txt });
+					}}
+				/>
+			{/if}
+		</div>
+	</div>
 
 	{#if filteredCredits.length === 0}
 		<AppEmptyState title={t(data.locale, 'emptyList')} />
@@ -405,6 +409,7 @@
 		display: flex;
 		flex-direction: column;
 		padding-block: var(--space-md) var(--space-xl);
+		overflow-anchor: none;
 	}
 
 	.credits-header {

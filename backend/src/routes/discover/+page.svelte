@@ -326,46 +326,50 @@
 <section class="discover-page list-container" aria-labelledby="discover-heading">
 	<h1 id="discover-heading" class="visually-hidden">{t(data.locale, 'discoverlistTitle')}</h1>
 
-	<ListInfoBar
-		locale={data.locale}
-		count={displayedItems.length}
-		{typeOptions}
-		{selectedType}
-		onTypeChange={(val) => {
-			selectedType = val;
-			saveListPrefs(DISCOVER_LIST_NAME, { selectedType: val });
-		}}
-		{sortOptions}
-		{selectedSort}
-		{sortAsc}
-		onSortChange={(val) => {
-			selectedSort = val as DiscoverSortKey;
-			saveListPrefs(DISCOVER_LIST_NAME, { selectedSort: val });
-		}}
-		onToggleSortDirection={() => {
-			sortAsc = !sortAsc;
-			saveListPrefs(DISCOVER_LIST_NAME, { sortAsc });
-		}}
-		loading={loadingBatch}
-		{showFilters}
-		{anyFilterActive}
-		onToggleFilters={() => {
-			showFilters = !showFilters;
-			saveListPrefs(DISCOVER_LIST_NAME, { showFilters });
-		}}
-	/>
+	<div class="list-sticky-bars">
+		<div class="list-sticky-inner">
+			<ListInfoBar
+				locale={data.locale}
+				count={displayedItems.length}
+				{typeOptions}
+				{selectedType}
+				onTypeChange={(val) => {
+					selectedType = val;
+					saveListPrefs(DISCOVER_LIST_NAME, { selectedType: val });
+				}}
+				{sortOptions}
+				{selectedSort}
+				{sortAsc}
+				onSortChange={(val) => {
+					selectedSort = val as DiscoverSortKey;
+					saveListPrefs(DISCOVER_LIST_NAME, { selectedSort: val });
+				}}
+				onToggleSortDirection={() => {
+					sortAsc = !sortAsc;
+					saveListPrefs(DISCOVER_LIST_NAME, { sortAsc });
+				}}
+				loading={loadingBatch}
+				{showFilters}
+				{anyFilterActive}
+				onToggleFilters={() => {
+					showFilters = !showFilters;
+					saveListPrefs(DISCOVER_LIST_NAME, { showFilters });
+				}}
+			/>
 
-	{#if showFilters}
-		<DiscoveryControlPanel
-			locale={data.locale}
-			region={data.region}
-			{options}
-			{enabledProviderIds}
-			{anyFilterActive}
-			onOptionsChange={handleOptionsChange}
-			onEnabledProvidersChange={(ids) => (enabledProviderIds = ids)}
-		/>
-	{/if}
+			{#if showFilters}
+				<DiscoveryControlPanel
+					locale={data.locale}
+					region={data.region}
+					{options}
+					{enabledProviderIds}
+					{anyFilterActive}
+					onOptionsChange={handleOptionsChange}
+					onEnabledProvidersChange={(ids) => (enabledProviderIds = ids)}
+				/>
+			{/if}
+		</div>
+	</div>
 
 	{#if fetchError && displayedItems.length === 0}
 		<AppErrorView
@@ -415,5 +419,6 @@
 		display: flex;
 		flex-direction: column;
 		padding-block-end: var(--space-xl);
+		overflow-anchor: none;
 	}
 </style>

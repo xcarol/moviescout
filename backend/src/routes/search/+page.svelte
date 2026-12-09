@@ -403,7 +403,9 @@
 <section class="search-page list-container" aria-labelledby="search-heading">
 	<h1 id="search-heading" class="visually-hidden">{t(data.locale, 'searchTitle')}</h1>
 
-	<search class="search-box-wrap">
+	<div class="list-sticky-bars">
+		<div class="list-sticky-inner">
+			<search class="search-box-wrap">
 		<form action="/search" method="GET" class="search-form" onsubmit={handleFormSubmit}>
 			<div class="input-wrapper">
 				<label for={searchInputId} class="visually-hidden">
@@ -524,72 +526,76 @@
 		</form>
 	</search>
 
+			{#if activeQuery}
+				<ListInfoBar
+					locale={data.locale}
+					count={filteredResults.length}
+					{typeOptions}
+					{selectedType}
+					onTypeChange={(val) => {
+						selectedType = val;
+						visibleLimit = PAGE_BATCH_SIZE;
+						saveListPrefs(SEARCH_LIST_NAME, { selectedType: val });
+					}}
+					{sortOptions}
+					{selectedSort}
+					{sortAsc}
+					onSortChange={(val) => {
+						selectedSort = val as SearchSortKey;
+						visibleLimit = PAGE_BATCH_SIZE;
+						saveListPrefs(SEARCH_LIST_NAME, { selectedSort: val });
+					}}
+					onToggleSortDirection={() => {
+						sortAsc = !sortAsc;
+						visibleLimit = PAGE_BATCH_SIZE;
+						saveListPrefs(SEARCH_LIST_NAME, { sortAsc });
+					}}
+					{loading}
+					{showFilters}
+					{anyFilterActive}
+					onToggleFilters={() => {
+						showFilters = !showFilters;
+						saveListPrefs(SEARCH_LIST_NAME, { showFilters });
+					}}
+				/>
+
+				{#if showFilters}
+					<ListFilterPanel
+						locale={data.locale}
+						region={data.region}
+						genres={availableGenres}
+						{selectedGenreIds}
+						{excludeGenres}
+						onGenresChange={(gIds, excl) => {
+							selectedGenreIds = gIds;
+							excludeGenres = excl;
+							visibleLimit = PAGE_BATCH_SIZE;
+							saveListPrefs(SEARCH_LIST_NAME, {
+								selectedGenreIds: gIds,
+								excludeGenres: excl
+							});
+						}}
+						{enabledProviderIds}
+						{filterByProviders}
+						onEnabledProvidersChange={(ids) => (enabledProviderIds = ids)}
+						onFilterByProvidersChange={(active) => {
+							filterByProviders = active;
+							visibleLimit = PAGE_BATCH_SIZE;
+							saveListPrefs(SEARCH_LIST_NAME, { filterByProviders: active });
+						}}
+						{localFilterText}
+						onLocalFilterTextChange={(txt) => {
+							localFilterText = txt;
+							visibleLimit = PAGE_BATCH_SIZE;
+							saveListPrefs(SEARCH_LIST_NAME, { localFilterText: txt });
+						}}
+					/>
+				{/if}
+			{/if}
+		</div>
+	</div>
+
 	{#if activeQuery}
-		<ListInfoBar
-			locale={data.locale}
-			count={filteredResults.length}
-			{typeOptions}
-			{selectedType}
-			onTypeChange={(val) => {
-				selectedType = val;
-				visibleLimit = PAGE_BATCH_SIZE;
-				saveListPrefs(SEARCH_LIST_NAME, { selectedType: val });
-			}}
-			{sortOptions}
-			{selectedSort}
-			{sortAsc}
-			onSortChange={(val) => {
-				selectedSort = val as SearchSortKey;
-				visibleLimit = PAGE_BATCH_SIZE;
-				saveListPrefs(SEARCH_LIST_NAME, { selectedSort: val });
-			}}
-			onToggleSortDirection={() => {
-				sortAsc = !sortAsc;
-				visibleLimit = PAGE_BATCH_SIZE;
-				saveListPrefs(SEARCH_LIST_NAME, { sortAsc });
-			}}
-			{loading}
-			{showFilters}
-			{anyFilterActive}
-			onToggleFilters={() => {
-				showFilters = !showFilters;
-				saveListPrefs(SEARCH_LIST_NAME, { showFilters });
-			}}
-		/>
-
-		{#if showFilters}
-			<ListFilterPanel
-				locale={data.locale}
-				region={data.region}
-				genres={availableGenres}
-				{selectedGenreIds}
-				{excludeGenres}
-				onGenresChange={(gIds, excl) => {
-					selectedGenreIds = gIds;
-					excludeGenres = excl;
-					visibleLimit = PAGE_BATCH_SIZE;
-					saveListPrefs(SEARCH_LIST_NAME, {
-						selectedGenreIds: gIds,
-						excludeGenres: excl
-					});
-				}}
-				{enabledProviderIds}
-				{filterByProviders}
-				onEnabledProvidersChange={(ids) => (enabledProviderIds = ids)}
-				onFilterByProvidersChange={(active) => {
-					filterByProviders = active;
-					visibleLimit = PAGE_BATCH_SIZE;
-					saveListPrefs(SEARCH_LIST_NAME, { filterByProviders: active });
-				}}
-				{localFilterText}
-				onLocalFilterTextChange={(txt) => {
-					localFilterText = txt;
-					visibleLimit = PAGE_BATCH_SIZE;
-					saveListPrefs(SEARCH_LIST_NAME, { localFilterText: txt });
-				}}
-			/>
-		{/if}
-
 		{#if fetchError}
 			<AppErrorView
 				title={t(data.locale, 'errorMessageGeneric')}
@@ -676,6 +682,7 @@
 		display: flex;
 		flex-direction: column;
 		padding-block-end: var(--space-xl);
+		overflow-anchor: none;
 	}
 
 	.search-box-wrap {

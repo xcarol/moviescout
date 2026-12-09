@@ -4,6 +4,7 @@
 	html {
 		box-sizing: border-box;
 		-webkit-text-size-adjust: 100%;
+		scroll-padding-top: calc(var(--site-header-height) + 48px);
 	}
 
 	body {
@@ -65,6 +66,25 @@
 }
 
 @layer components {
+	.list-sticky-bars {
+		position: sticky;
+		inset-block-start: var(--site-header-height);
+		z-index: 30;
+		background-color: var(--color-bg);
+	}
+
+	@supports (container-type: scroll-state) {
+		.list-sticky-bars {
+			container: list-toolbar / scroll-state;
+		}
+
+		@container list-toolbar scroll-state(stuck: top) {
+			.list-sticky-inner {
+				box-shadow: 0 6px 16px var(--color-overlay);
+			}
+		}
+	}
+
 	.ms-select-wrap {
 		position: relative;
 		display: inline-flex;

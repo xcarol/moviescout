@@ -17,7 +17,7 @@
 		item.voteAverage > 0
 			? item.voteAverage === 10
 				? '10'
-				: item.voteAverage.toFixed(1)
+				: item.voteAverage.toFixed(2)
 			: null
 	);
 	const href = $derived(`/${item.mediaType}/${item.id}`);
@@ -35,11 +35,6 @@
 			{priority}
 			{lazy}
 		/>
-		{#if score}
-			<span class="score-pill" aria-label={`TMDB ${score}`}>
-				&#9733; {score}
-			</span>
-		{/if}
 	</div>
 
 	<div class="chip-info">
@@ -48,6 +43,23 @@
 			<p class="chip-subtitle">{subtitle}</p>
 		{:else if year}
 			<p class="chip-subtitle">{year}</p>
+		{/if}
+		{#if score}
+			<div class="chip-rating" aria-label={`TMDB ${score}`}>
+				<svg
+					viewBox="0 0 24 24"
+					width="16"
+					height="16"
+					fill="currentColor"
+					class="star-icon"
+					aria-hidden="true"
+				>
+					<path
+						d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+					/>
+				</svg>
+				<span>{score}</span>
+			</div>
 		{/if}
 	</div>
 </a>
@@ -61,8 +73,10 @@
 		border-radius: var(--radius-chip);
 		overflow: hidden;
 		background-color: var(--color-surface-elevated);
-		border: 1px solid var(--color-outline-subtle);
-		transition: border-color 150ms ease, transform 150ms ease;
+		border: 1px solid transparent;
+		transition:
+			border-color 150ms ease,
+			transform 150ms ease;
 	}
 
 	.title-chip:hover {
@@ -75,45 +89,43 @@
 		width: 100%;
 	}
 
-	.score-pill {
-		position: absolute;
-		top: var(--space-xs);
-		inset-inline-end: var(--space-xs);
-		padding: var(--space-xxs) var(--space-xs);
-		border-radius: var(--radius-xs);
-		background-color: rgba(18, 18, 18, 0.85);
-		color: var(--color-gold);
-		font-size: var(--text-body-sm);
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-	}
-
 	.chip-info {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-xxs);
+		gap: var(--space-xs);
 		padding: var(--space-sm);
 		flex: 1 1 auto;
 	}
 
 	.chip-title {
-		font-size: var(--text-title-sm);
-		font-weight: 600;
+		font-size: var(--text-body-md);
+		font-weight: 700;
 		line-height: 1.3;
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
+		color: var(--color-text);
 		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.chip-subtitle {
 		font-size: var(--text-body-sm);
 		color: var(--color-text-muted);
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
 		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.chip-rating {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-xxs);
+		color: var(--color-text);
+		font-size: var(--text-body-md);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.star-icon {
+		color: var(--color-gold);
+		flex-shrink: 0;
 	}
 </style>

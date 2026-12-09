@@ -74,8 +74,8 @@
 				fallbackType={isMovie ? 'movie' : 'tvshow'}
 				alt={item.title}
 				size={TMDB_IMAGE_SIZE.w300}
-				aspectRatio="2 / 3"
 				radius="var(--radius-card)"
+				fillHeight={true}
 				{lazy}
 			/>
 		</div>
@@ -119,7 +119,7 @@
 								alt={provider.providerName}
 								size={TMDB_IMAGE_SIZE.w45}
 								aspectRatio="1 / 1"
-								radius="var(--radius-xs)"
+								radius="var(--radius-sm)"
 								width={30}
 								height={30}
 								lazy={true}
@@ -141,8 +141,8 @@
 	.title-card {
 		display: flex;
 		align-items: stretch;
-		min-height: 178px;
-		height: 100%;
+		min-block-size: var(--card-height);
+		block-size: 100%;
 		border-radius: var(--radius-card);
 		background-color: var(--color-surface);
 		border: 1px solid var(--color-border);
@@ -156,8 +156,11 @@
 	}
 
 	.card-poster {
-		width: 118px;
+		box-sizing: border-box;
+		inline-size: var(--card-poster-width);
 		flex-shrink: 0;
+		padding-block: var(--space-xxs);
+		display: flex;
 	}
 
 	.card-body {

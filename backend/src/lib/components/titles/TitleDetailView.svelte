@@ -49,6 +49,19 @@
 
 	const releaseYear = $derived(details.releaseDate ? details.releaseDate.slice(0, 4) : '');
 
+	const releaseDatesText = $derived.by(() => {
+		if (isMovie || !releaseYear) return releaseYear;
+		const isOnAir =
+			details.status === 'Returning Series' ||
+			details.status === 'In Production' ||
+			details.status === 'Planned';
+		if (isOnAir) return `${releaseYear} - ...`;
+		if (details.lastAirDate) {
+			return `${releaseYear} - ${details.lastAirDate.slice(0, 4)}`;
+		}
+		return releaseYear;
+	});
+
 	const isUnreleased = $derived.by(() => {
 		if (!details.releaseDate) return false;
 		const ts = Date.parse(details.releaseDate);
@@ -67,7 +80,29 @@
 		return '';
 	});
 
+	const dateAndDurationText = $derived.by(() => {
+		const durationPart = formattedRuntime || t(locale, 'unknownDuration');
+		const seasonsPart =
+			!isMovie && details.numberOfSeasons && details.numberOfSeasons > 0
+				? ` - ${t(locale, 'seasonsCount', { count: details.numberOfSeasons })}`
+				: '';
+		const fullDuration = `${durationPart}${seasonsPart}`;
+		return releaseDatesText ? `${releaseDatesText} - ${fullDuration}` : fullDuration;
+	});
+
+	const genresText = $derived(
+		details.genres.map((genre) => translateGenre(genre.id, locale) ?? genre.name).join(', ')
+	);
+
 	const headerCredit = $derived(getPrimaryHeaderCredit(details.crew));
+	const hasMetaInfo = $derived(
+		Boolean(
+			details.originalTitle ||
+				details.originalLanguage ||
+				details.originCountry.length > 0 ||
+				details.status
+		)
+	);
 
 	const visibleSeasons = $derived(
 		[...details.seasons].sort((a, b) => {
@@ -107,48 +142,26 @@
 				</div>
 
 				<div class="summary-col">
-					<div class="type-pill">
-						{isMovie ? t(locale, 'movie') : t(locale, 'tvShow')}
-					</div>
-					<h1 class="title-heading">{details.title}</h1>
+					<div class="summary-top">
+						<h1 class="title-heading">{details.title}</h1>
 
-					<div class="meta-chips">
-						{#if releaseYear}
-							<span class="meta-item">{releaseYear}</span>
-						{/if}
-						{#if formattedRuntime}
-							<span class="meta-item">{formattedRuntime}</span>
-						{/if}
-						{#if !isMovie && details.numberOfSeasons}
-							<span class="meta-item">
-								{tw(locale, 'seasonsCountLabel', { count: details.numberOfSeasons })}
-							</span>
-						{/if}
-						{#if !isMovie && details.numberOfEpisodes}
-							<span class="meta-item">
-								{tw(locale, 'episodesCount', { count: details.numberOfEpisodes })}
-							</span>
-						{/if}
-						{#if details.certification}
-							<span class="cert-badge">{details.certification}</span>
-						{/if}
-					</div>
-
-					{#if headerCredit}
-						<div class="header-credit">
-							<span class="header-credit-label">{t(locale, headerCredit.labelKey)}</span>
-							<ClickableNames people={headerCredit.people} {locale} useEllipsis={true} />
+						<div class="meta-line">
+							<span class="date-duration">{dateAndDurationText}</span>
+							{#if details.certification}
+								<span class="cert-badge">{details.certification}</span>
+							{/if}
 						</div>
-					{/if}
 
-					{#if details.genres.length > 0}
-						<ul class="genre-list">
-							{#each details.genres as genre (genre.id)}
-								<li class="genre-chip">
-									{translateGenre(genre.id, locale) ?? genre.name}
-								</li>
-							{/each}
-						</ul>
+						{#if headerCredit}
+							<div class="header-credit">
+								<span class="header-credit-label">{t(locale, headerCredit.labelKey)}</span>
+								<ClickableNames people={headerCredit.people} {locale} useEllipsis={true} />
+							</div>
+						{/if}
+					</div>
+
+					{#if genresText}
+						<p class="genres-text">{genresText}</p>
 					{/if}
 				</div>
 			</div>
@@ -186,40 +199,44 @@
 		</section>
 	{/if}
 
-	{#if details.originalTitle || details.originalLanguage || details.originCountry.length > 0 || details.status}
-		<section class="section-block meta-grid">
-			{#if details.originalTitle}
-				<div class="meta-field">
-					<span class="field-label">{t(locale, 'originaTitle')}</span>
-					<span class="field-value">{details.originalTitle}</span>
+	{#if hasMetaInfo || details.crew.length > 0}
+		<section class="section-block metadata-section">
+			{#if hasMetaInfo}
+				<div class="meta-grid">
+					{#if details.originalTitle}
+						<div class="meta-field">
+							<span class="field-label">{t(locale, 'originaTitle')}</span>
+							<span class="field-value">{details.originalTitle}</span>
+						</div>
+					{/if}
+					{#if details.originalLanguage}
+						<div class="meta-field">
+							<span class="field-label">{t(locale, 'originalLanguage')}</span>
+							<span class="field-value">
+								{translateLanguage(details.originalLanguage, locale)}
+							</span>
+						</div>
+					{/if}
+					{#if details.originCountry.length > 0}
+						<div class="meta-field">
+							<span class="field-label">{t(locale, 'originCountry')}</span>
+							<span class="field-value">
+								{details.originCountry.map((c) => translateCountry(c, locale)).join(', ')}
+							</span>
+						</div>
+					{/if}
+					{#if details.status}
+						<div class="meta-field">
+							<span class="field-label">{tw(locale, 'status')}</span>
+							<span class="field-value">{translateStatus(details.status, locale)}</span>
+						</div>
+					{/if}
 				</div>
 			{/if}
-			{#if details.originalLanguage}
-				<div class="meta-field">
-					<span class="field-label">{t(locale, 'originalLanguage')}</span>
-					<span class="field-value">
-						{translateLanguage(details.originalLanguage, locale)}
-					</span>
-				</div>
-			{/if}
-			{#if details.originCountry.length > 0}
-				<div class="meta-field">
-					<span class="field-label">{t(locale, 'originCountry')}</span>
-					<span class="field-value">
-						{details.originCountry.map((c) => translateCountry(c, locale)).join(', ')}
-					</span>
-				</div>
-			{/if}
-			{#if details.status}
-				<div class="meta-field">
-					<span class="field-label">{tw(locale, 'status')}</span>
-					<span class="field-value">{translateStatus(details.status, locale)}</span>
-				</div>
-			{/if}
+
+			<CreditsInfo crew={details.crew} mediaType={details.mediaType} {locale} />
 		</section>
 	{/if}
-
-	<CreditsInfo crew={details.crew} mediaType={details.mediaType} {locale} />
 
 	{#if details.belongsToCollection}
 		<section class="section-block">
@@ -362,7 +379,7 @@
 		grid-template-columns: 148px minmax(0, 1fr);
 		gap: var(--space-lg);
 		padding-inline-start: var(--space-sm);
-		align-items: start;
+		align-items: stretch;
 	}
 
 	@media (max-width: 600px) {
@@ -375,6 +392,7 @@
 	.poster-col {
 		position: relative;
 		z-index: 3;
+		align-self: start;
 		margin-block-start: -28px;
 		border: var(--space-xs) solid var(--color-bg);
 		background-color: var(--color-bg);
@@ -383,27 +401,24 @@
 	.summary-col {
 		display: flex;
 		flex-direction: column;
+		justify-content: space-between;
 		gap: var(--space-sm);
-		padding-block-start: var(--space-md);
+		padding-block: var(--space-sm);
 		min-width: 0;
 	}
 
-	.type-pill {
-		align-self: flex-start;
-		padding: var(--space-xxs) var(--space-sm);
-		border-radius: var(--radius-full);
-		background-color: var(--color-surface-elevated);
-		color: var(--color-primary);
-		font-size: var(--text-body-sm);
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
+	.summary-top {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-xxs);
+		min-width: 0;
 	}
 
 	.title-heading {
-		font-size: clamp(1.35rem, 2.5vw, 2rem);
-		font-weight: 800;
-		line-height: 1.2;
+		font-size: var(--text-title-lg);
+		font-weight: 700;
+		line-height: 1.25;
+		color: var(--color-text);
 	}
 
 	.tagline {
@@ -414,69 +429,64 @@
 		padding-block-start: var(--space-xs);
 	}
 
-	.meta-chips {
+	.meta-line {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-sm);
 		color: var(--color-text-muted);
-		font-size: var(--text-body-sm);
-	}
-
-	.meta-item:not(:last-child)::after {
-		content: '·';
-		margin-inline-start: var(--space-sm);
+		font-size: var(--text-body-md);
 	}
 
 	.cert-badge {
-		padding: 1px var(--space-sm);
+		padding: 2px 6px;
 		border-radius: var(--radius-xs);
-		border: 1px solid var(--color-outline);
-		color: var(--color-text);
-		font-weight: 600;
+		border: 1px solid color-mix(in srgb, var(--color-text-muted) 50%, transparent);
+		color: var(--color-text-muted);
+		font-size: 0.6875rem;
+		line-height: 1.2;
 	}
 
 	.header-credit {
 		display: flex;
 		flex-direction: column;
+		padding-block-start: var(--space-xs);
 		min-width: 0;
 	}
 
 	.header-credit-label {
 		font-size: var(--text-body-sm);
 		font-style: italic;
-		color: var(--color-text-subtle);
+		color: var(--color-text);
 	}
 
-	.genre-list {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-xs);
-		list-style: none;
-		padding: 0;
-	}
-
-	.genre-chip {
-		padding: var(--space-xs) var(--space-md);
-		border-radius: var(--radius-full);
-		background-color: var(--color-surface);
-		border: 1px solid var(--color-border);
-		font-size: var(--text-body-sm);
+	.genres-text {
+		color: var(--color-text-muted);
+		font-style: italic;
+		font-size: var(--text-body-md);
 	}
 
 	.actions-row {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: flex-end;
 		justify-content: space-between;
 		gap: var(--space-md);
 		width: 100%;
+		box-sizing: border-box;
+		padding-inline-start: var(--space-md);
 		margin-block-start: var(--space-xs);
 	}
 
 	.section-block {
 		padding-block-start: var(--space-lg);
 		border-block-start: 1px solid var(--color-border);
+	}
+
+	.metadata-section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-md);
 	}
 
 	.meta-grid {
@@ -493,13 +503,14 @@
 
 	.field-label {
 		font-size: var(--text-body-sm);
-		color: var(--color-text-subtle);
+		font-style: italic;
+		color: var(--color-text);
 	}
 
 	.field-value {
 		font-size: var(--text-body-md);
-		color: var(--color-text);
-		font-weight: 500;
+		color: var(--color-text-muted);
+		font-weight: 400;
 	}
 
 	.collection-card {

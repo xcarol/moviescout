@@ -115,12 +115,12 @@
 				title={item.label}
 			>
 				{#if item.iconAsset}
-					<img src={item.iconAsset} alt={item.label} height="20" />
+					<img src={item.iconAsset} alt={item.label} width="18" height="18" />
 				{:else if item.isGlobe}
 					<svg
 						viewBox="0 0 24 24"
-						width="20"
-						height="20"
+						width="18"
+						height="18"
 						fill="none"
 						stroke="currentColor"
 						stroke-width="2"
@@ -157,23 +157,30 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 36px;
-		min-height: 36px;
-		padding: var(--space-xs) var(--space-sm);
+		width: 32px;
+		height: 32px;
+		padding: 6px;
+		box-sizing: border-box;
 		border-radius: var(--radius-sm);
-		background-color: var(--color-surface);
-		border: 1px solid var(--color-border);
+		background-color: var(--color-secondary);
+		box-shadow: 0 2px 4px var(--color-overlay);
 		color: var(--color-text-muted);
+		transition:
+			background-color 150ms ease,
+			color 150ms ease,
+			transform 150ms ease;
 	}
 
 	.link-chip:hover {
-		border-color: var(--color-primary);
+		background-color: var(--color-outline);
 		color: var(--color-text);
+		transform: translateY(-1px);
 	}
 
 	.link-chip img {
-		height: 20px;
-		width: auto;
+		width: 18px;
+		height: 18px;
 		object-fit: contain;
+		flex-shrink: 0;
 	}
 </style>

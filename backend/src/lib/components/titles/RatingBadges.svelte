@@ -25,12 +25,14 @@
 				: tmdbVoteAverage.toFixed(1)
 			: null
 	);
+
+	const totalBadges = $derived((formattedTmdb ? 1 : 0) + omdbRatings.length);
 </script>
 
 {#if isUnreleased && notReleasedText}
 	<p class="unreleased">{notReleasedText}</p>
-{:else if formattedTmdb || omdbRatings.length > 0}
-	<div class="rating-list">
+{:else if totalBadges > 0}
+	<div class="rating-grid" class:is-single={totalBadges === 1}>
 		{#if formattedTmdb}
 			<div
 				class="rating-badge"
@@ -56,32 +58,41 @@
 
 <style>
 	.unreleased {
-		color: var(--color-text-muted);
-		font-size: var(--text-body-sm);
-		font-style: italic;
+		color: var(--color-text);
+		font-size: var(--text-body-md);
 	}
 
-	.rating-list {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-sm);
+	.rating-grid {
+		display: inline-grid;
+		grid-template-columns: repeat(2, max-content);
+		column-gap: var(--space-lg);
+		row-gap: var(--space-md);
 		align-items: center;
+	}
+
+	.rating-grid.is-single {
+		grid-template-columns: max-content;
+	}
+
+	.rating-grid:not(.is-single) > .rating-badge:nth-child(even) {
+		justify-self: end;
 	}
 
 	.rating-badge {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-xs);
-		padding: var(--space-xs) var(--space-sm);
+		padding: var(--space-xs) 6px;
 		border-radius: var(--radius-sm);
-		background-color: var(--color-surface-elevated);
-		border: 1px solid var(--color-border);
+		background-color: var(--color-secondary);
+		box-shadow: 0 2px 6px var(--color-overlay);
 	}
 
 	.rating-badge img {
+		width: 16px;
 		height: 16px;
-		width: auto;
 		object-fit: contain;
+		flex-shrink: 0;
 	}
 
 	.rating-source {
@@ -91,7 +102,8 @@
 
 	.rating-score {
 		font-weight: 700;
-		font-size: var(--text-body-sm);
+		font-size: var(--text-body-md);
+		line-height: 1.15;
 		color: var(--color-on-secondary);
 		font-variant-numeric: tabular-nums;
 	}
