@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:moviescout/core/theme/app_spacing.dart';
 
 class DropdownSelector extends StatelessWidget {
   final String selectedOption;
@@ -14,6 +15,7 @@ class DropdownSelector extends StatelessWidget {
   final Widget Function(BuildContext, String, bool, VoidCallback)? itemBuilder;
   final Widget? leading;
   final double? maxMenuHeight;
+  final EdgeInsetsGeometry? reservedPadding;
   final bool isExpanded;
 
   const DropdownSelector({
@@ -31,6 +33,7 @@ class DropdownSelector extends StatelessWidget {
     this.itemBuilder,
     this.leading,
     this.maxMenuHeight,
+    this.reservedPadding = AppSpacing.edgeInsetsHSm,
     this.isExpanded = false,
   });
 
@@ -42,6 +45,7 @@ class DropdownSelector extends StatelessWidget {
 
     return MenuAnchor(
       controller: controller,
+      reservedPadding: reservedPadding,
       style: maxMenuHeight != null
           ? MenuStyle(
               maximumSize: WidgetStateProperty.all(

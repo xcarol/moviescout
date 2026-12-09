@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:moviescout/core/theme/app_radius.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/features/settings/models/tmdb_provider.dart';
@@ -280,24 +281,27 @@ class TitleCard extends StatelessWidget {
       padding: const EdgeInsets.only(right: 5),
       child: Tooltip(
         message: provider.name,
-        child: SizedBox(
-          width: 30,
-          height: 30,
-          child: CachedNetworkImage(
-            imageUrl: provider.logoPath,
-            fit: BoxFit.cover,
-            memCacheHeight: 30,
-            memCacheWidth: 30,
-            fadeInDuration: Duration.zero,
-            fadeOutDuration: Duration.zero,
-            placeholderFadeInDuration: Duration.zero,
-            cacheKey: provider.logoPath,
-            errorWidget: (context, error, stackTrace) {
-              return Image.asset(
-                'assets/provider-placeholder.png',
-                fit: BoxFit.cover,
-              );
-            },
+        child: ClipRRect(
+          borderRadius: AppRadius.borderSm,
+          child: SizedBox(
+            width: 30,
+            height: 30,
+            child: CachedNetworkImage(
+              imageUrl: provider.logoPath,
+              fit: BoxFit.cover,
+              memCacheHeight: 30,
+              memCacheWidth: 30,
+              fadeInDuration: Duration.zero,
+              fadeOutDuration: Duration.zero,
+              placeholderFadeInDuration: Duration.zero,
+              cacheKey: provider.logoPath,
+              errorWidget: (context, error, stackTrace) {
+                return Image.asset(
+                  'assets/provider-placeholder.png',
+                  fit: BoxFit.cover,
+                );
+              },
+            ),
           ),
         ),
       ),
