@@ -50,6 +50,7 @@
 
 	.field-label {
 		font-size: var(--text-body-sm);
-		color: var(--color-text-subtle);
+		font-style: italic;
+		color: var(--color-text);
 	}
 </style>

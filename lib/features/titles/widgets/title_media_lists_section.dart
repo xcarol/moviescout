@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:moviescout/core/navigation/app_navigator.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
+import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/core/widgets/horizontal_chip_rail.dart';
 import 'package:moviescout/features/people/models/tmdb_person.dart';
 import 'package:moviescout/features/people/widgets/person_chip.dart';
@@ -24,19 +25,39 @@ class TitleMediaListsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dividerColor =
+        Theme.of(context).extension<CustomColors>()!.dividerColor;
+    final hasSeasons = !title.isMovie && title.numberOfSeasons > 0;
+    final hasCast = title.cast.isNotEmpty;
+    final hasRecommendations = title.recommendations.isNotEmpty;
+    final hasCrew = title.crew.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!title.isMovie && title.numberOfSeasons > 0) ...[
-          AppSpacing.gapLg,
+        if (hasSeasons) ...[
+          Divider(color: dividerColor),
+          AppSpacing.gapSm,
           _seasonsSection(context, title),
-          AppSpacing.gapXl,
+          AppSpacing.gapMd,
         ],
-        _castAndCrew(context, title, PersonAttributes.cast),
-        const SizedBox(height: 30),
-        _recommended(context, title),
-        const SizedBox(height: 30),
-        _castAndCrew(context, title, PersonAttributes.crew),
+        if (hasCast) ...[
+          Divider(color: dividerColor),
+          AppSpacing.gapSm,
+          _castAndCrew(context, title, PersonAttributes.cast),
+          AppSpacing.gapMd,
+        ],
+        if (hasRecommendations) ...[
+          Divider(color: dividerColor),
+          AppSpacing.gapSm,
+          _recommended(context, title),
+          AppSpacing.gapMd,
+        ],
+        if (hasCrew) ...[
+          Divider(color: dividerColor),
+          AppSpacing.gapSm,
+          _castAndCrew(context, title, PersonAttributes.crew),
+        ],
       ],
     );
   }

@@ -34,6 +34,7 @@
 		height?: number;
 		sizes?: string;
 		decorative?: boolean;
+		fillHeight?: boolean;
 	}
 
 	let {
@@ -48,7 +49,8 @@
 		width,
 		height,
 		sizes,
-		decorative = false
+		decorative = false,
+		fillHeight = false
 	}: Props = $props();
 
 	let failed = $state(false);
@@ -89,7 +91,8 @@
 
 <div
 	class="poster-frame"
-	style:aspect-ratio={aspectRatio}
+	class:fill-height={fillHeight}
+	style:aspect-ratio={fillHeight ? undefined : aspectRatio}
 	style:border-radius={radius}
 >
 	<img
@@ -113,6 +116,16 @@
 		width: 100%;
 		overflow: hidden;
 		background-color: var(--color-surface-elevated);
+	}
+
+	.poster-frame.fill-height {
+		flex: 1 1 auto;
+		align-self: stretch;
+	}
+
+	.poster-frame.fill-height > img {
+		position: absolute;
+		inset: 0;
 	}
 
 	img {

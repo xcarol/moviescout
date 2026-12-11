@@ -21,8 +21,8 @@
 				fallbackType="movie"
 				alt={collection.name}
 				size={TMDB_IMAGE_SIZE.w300}
-				aspectRatio="2 / 3"
 				radius="var(--radius-card)"
+				fillHeight={true}
 				{lazy}
 			/>
 		</div>
@@ -46,8 +46,8 @@
 	.collection-card {
 		display: flex;
 		align-items: stretch;
-		min-height: 160px;
-		height: 100%;
+		min-block-size: var(--card-height);
+		block-size: 100%;
 		border-radius: var(--radius-card);
 		background-color: var(--color-surface);
 		border: 1px solid var(--color-border);
@@ -61,8 +61,11 @@
 	}
 
 	.card-poster {
-		width: 106px;
+		box-sizing: border-box;
+		inline-size: var(--card-poster-width);
 		flex-shrink: 0;
+		padding-block: var(--space-xxs);
+		display: flex;
 	}
 
 	.card-body {

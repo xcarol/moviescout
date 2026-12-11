@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 
 import 'package:moviescout/core/widgets/drop_down_selector.dart';
@@ -90,6 +91,7 @@ class TrailerButtons extends StatelessWidget {
             child: DropdownSelector(
               selectedOption: '',
               options: remainingVideos.map((v) => v['name'] as String).toList(),
+              reservedPadding: AppSpacing.edgeInsetsHMd,
               arrowIcon: Icon(
                 Icons.more_vert,
                 size: 20,

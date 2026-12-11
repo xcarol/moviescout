@@ -272,39 +272,43 @@
 		</button>
 	{/snippet}
 
-	<ListInfoBar
-		{locale}
-		count={filteredPeople.length}
-		{sortOptions}
-		{selectedSort}
-		{sortAsc}
-		onSortChange={handleSortChange}
-		onToggleSortDirection={handleToggleSortDirection}
-		{showFilters}
-		anyFilterActive={searchText.trim().length > 0}
-		onToggleFilters={() => (showFilters = !showFilters)}
-		trailing={viewSwitchBtn}
-	/>
-
-	{#if showFilters}
-		<search class="person-filter-panel">
-			<label for={searchInputId} class="visually-hidden">{t(locale, 'searchPerson')}</label>
-			<input
-				id={searchInputId}
-				type="search"
-				class="person-filter-input"
-				placeholder={t(locale, 'searchPerson')}
-				value={searchText}
-				oninput={(e) => {
-					searchText = e.currentTarget.value;
-					visibleLimit = PAGE_BATCH_SIZE;
-				}}
-				autocorrect="off"
-				autocapitalize="none"
-				spellcheck="false"
+	<div class="list-sticky-bars">
+		<div class="list-sticky-inner">
+			<ListInfoBar
+				{locale}
+				count={filteredPeople.length}
+				{sortOptions}
+				{selectedSort}
+				{sortAsc}
+				onSortChange={handleSortChange}
+				onToggleSortDirection={handleToggleSortDirection}
+				{showFilters}
+				anyFilterActive={searchText.trim().length > 0}
+				onToggleFilters={() => (showFilters = !showFilters)}
+				trailing={viewSwitchBtn}
 			/>
-		</search>
-	{/if}
+
+			{#if showFilters}
+				<search class="person-filter-panel">
+					<label for={searchInputId} class="visually-hidden">{t(locale, 'searchPerson')}</label>
+					<input
+						id={searchInputId}
+						type="search"
+						class="person-filter-input"
+						placeholder={t(locale, 'searchPerson')}
+						value={searchText}
+						oninput={(e) => {
+							searchText = e.currentTarget.value;
+							visibleLimit = PAGE_BATCH_SIZE;
+						}}
+						autocorrect="off"
+						autocapitalize="none"
+						spellcheck="false"
+					/>
+				</search>
+			{/if}
+		</div>
+	</div>
 
 	<p role="status" class="visually-hidden">{statusAnnouncement}</p>
 
@@ -335,6 +339,7 @@
 		display: flex;
 		flex-direction: column;
 		padding-block: var(--space-md) var(--space-xl);
+		overflow-anchor: none;
 	}
 
 	.credits-header {

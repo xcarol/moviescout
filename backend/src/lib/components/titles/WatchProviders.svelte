@@ -44,8 +44,8 @@
 									alt={item.providerName}
 									aspectRatio="1 / 1"
 									radius="var(--radius-sm)"
-									width={36}
-									height={36}
+									width={32}
+									height={32}
 									lazy={true}
 								/>
 							</li>
@@ -86,10 +86,9 @@
 	}
 
 	.logo-item {
-		width: 36px;
-		height: 36px;
+		width: 32px;
+		height: 32px;
 		border-radius: var(--radius-sm);
 		overflow: hidden;
-		border: 1px solid var(--color-border);
 	}
 </style>
