@@ -73,18 +73,6 @@
 		background-color: var(--color-bg);
 	}
 
-	@supports (container-type: scroll-state) {
-		.list-sticky-bars {
-			container: list-toolbar / scroll-state;
-		}
-
-		@container list-toolbar scroll-state(stuck: top) {
-			.list-sticky-inner {
-				box-shadow: 0 6px 16px var(--color-overlay);
-			}
-		}
-	}
-
 	.ms-select-wrap {
 		position: relative;
 		display: inline-flex;

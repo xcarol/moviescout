@@ -10,6 +10,14 @@
 		notReleasedText?: string;
 	}
 
+	interface BadgeItem {
+		title: string;
+		logoAsset: string | null;
+		alt: string;
+		sourceText?: string;
+		score: string;
+	}
+
 	let {
 		tmdbVoteAverage,
 		tmdbVoteCount = 0,
@@ -26,32 +34,49 @@
 			: null
 	);
 
-	const totalBadges = $derived((formattedTmdb ? 1 : 0) + omdbRatings.length);
+	const badges = $derived.by((): BadgeItem[] => {
+		const list: BadgeItem[] = [];
+		if (formattedTmdb) {
+			list.push({
+				title: tmdbVoteCount > 0 ? `TMDB (${tmdbVoteCount})` : 'The Movie Database',
+				logoAsset: TMDB_LOGO_ASSET,
+				alt: 'TMDB',
+				score: formattedTmdb
+			});
+		}
+		for (const rating of omdbRatings) {
+			list.push({
+				title: `${rating.source}: ${rating.rawValue}`,
+				logoAsset: rating.logoAsset,
+				alt: rating.source,
+				sourceText: rating.source,
+				score: rating.normalizedValue
+			});
+		}
+		return list;
+	});
+
+	const slotCount = $derived(Math.max(4, badges.length));
 </script>
 
 {#if isUnreleased && notReleasedText}
 	<p class="unreleased">{notReleasedText}</p>
-{:else if totalBadges > 0}
-	<div class="rating-grid" class:is-single={totalBadges === 1}>
-		{#if formattedTmdb}
-			<div
-				class="rating-badge"
-				title={tmdbVoteCount > 0 ? `TMDB (${tmdbVoteCount})` : 'The Movie Database'}
-			>
-				<img src={TMDB_LOGO_ASSET} alt="TMDB" width="16" height="16" />
-				<span class="rating-score">{formattedTmdb}</span>
-			</div>
-		{/if}
-
-		{#each omdbRatings as rating (rating.source)}
-			<div class="rating-badge" title={`${rating.source}: ${rating.rawValue}`}>
-				{#if rating.logoAsset}
-					<img src={rating.logoAsset} alt={rating.source} width="16" height="16" />
-				{:else}
-					<span class="rating-source">{rating.source}</span>
-				{/if}
-				<span class="rating-score">{rating.normalizedValue}</span>
-			</div>
+{:else}
+	<div class="rating-grid">
+		{#each Array.from({ length: slotCount }, (_, i) => i) as idx (idx)}
+			{@const badge = badges[idx]}
+			{#if badge}
+				<div class="rating-badge" title={badge.title}>
+					{#if badge.logoAsset}
+						<img src={badge.logoAsset} alt={badge.alt} width="16" height="16" />
+					{:else if badge.sourceText}
+						<span class="rating-source">{badge.sourceText}</span>
+					{/if}
+					<span class="rating-score">{badge.score}</span>
+				</div>
+			{:else}
+				<div class="rating-placeholder" aria-hidden="true"></div>
+			{/if}
 		{/each}
 	</div>
 {/if}
@@ -70,12 +95,12 @@
 		align-items: center;
 	}
 
-	.rating-grid.is-single {
-		grid-template-columns: max-content;
+	.rating-grid > :nth-child(even) {
+		justify-self: end;
 	}
 
-	.rating-grid:not(.is-single) > .rating-badge:nth-child(even) {
-		justify-self: end;
+	.rating-placeholder {
+		height: 24px;
 	}
 
 	.rating-badge {
