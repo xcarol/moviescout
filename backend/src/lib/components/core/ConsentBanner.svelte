@@ -38,7 +38,7 @@
 <style>
 	.consent-wrap {
 		position: fixed;
-		inset-block-end: var(--space-md);
+		inset-block-end: calc(var(--bottom-nav-offset, 0px) + var(--space-md));
 		inset-inline: var(--space-md);
 		z-index: 50;
 		pointer-events: none;
@@ -119,7 +119,7 @@
 
 	@media (max-width: 600px) {
 		.consent-wrap {
-			inset-block-end: var(--space-sm);
+			inset-block-end: calc(var(--bottom-nav-offset, 0px) + var(--space-sm));
 			inset-inline: var(--space-sm);
 		}
 

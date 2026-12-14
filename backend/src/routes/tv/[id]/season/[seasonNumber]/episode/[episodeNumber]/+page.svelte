@@ -4,11 +4,14 @@
 	import HorizontalRail from '$lib/components/core/HorizontalRail.svelte';
 	import MediaCarousel from '$lib/components/core/MediaCarousel.svelte';
 	import PersonChip from '$lib/components/people/PersonChip.svelte';
+	import RateDialog from '$lib/components/titles/RateDialog.svelte';
 	import RatingBadges from '$lib/components/titles/RatingBadges.svelte';
 	import SeoHead from '$lib/components/core/SeoHead.svelte';
 	import TrailerModal from '$lib/components/titles/TrailerModal.svelte';
 	import { TMDB_IMAGE_SIZE } from '$lib/constants/urls';
 	import { t, translateJob, tw } from '$lib/i18n';
+	import { showSnackBar } from '$lib/stores/snackbar.svelte';
+	import { userLists } from '$lib/stores/user-lists.svelte';
 	import { formatDate } from '$lib/utils/date';
 	import type { PageData } from './$types';
 
@@ -18,6 +21,36 @@
 
 	let { data }: Props = $props();
 	const ep = $derived(data.episode);
+	let rateDialog: RateDialog | undefined = $state();
+
+	const userEpEntry = $derived(
+		userLists.getEpisodeEntry(ep.id, ep.tvId, ep.seasonNumber, ep.episodeNumber)
+	);
+	const userEpRating = $derived(userEpEntry?.rating ?? 0);
+	const userEpRatingText = $derived(
+		userEpRating > 0 ? (userEpRating === 10 ? '10' : userEpRating.toFixed(1)) : '-.-'
+	);
+
+	function handleOpenEpisodeRate() {
+		if (!userLists.isLoggedIn) {
+			showSnackBar(t(data.locale, 'signInToWatchlist'));
+			return;
+		}
+		rateDialog?.open(userEpRating);
+	}
+
+	async function handleEpisodeRateSubmit(nextRating: number) {
+		await userLists.setEpisodeRating(
+			{
+				episodeTmdbId: ep.id,
+				showTmdbId: ep.tvId,
+				seasonNumber: ep.seasonNumber,
+				episodeNumber: ep.episodeNumber
+			},
+			nextRating,
+			data.locale
+		);
+	}
 
 	const episodeStills = $derived.by(() => {
 		if (ep.images.length > 0) return ep.images;
@@ -69,7 +102,32 @@
 		</div>
 
 		<div class="actions-row">
-			<RatingBadges tmdbVoteAverage={ep.voteAverage} tmdbVoteCount={ep.voteCount} />
+			<div class="episode-ratings-left">
+				<RatingBadges tmdbVoteAverage={ep.voteAverage} tmdbVoteCount={ep.voteCount} />
+
+				<button
+					type="button"
+					class="ep-rate-btn"
+					class:is-disabled={!userLists.isLoggedIn}
+					aria-label={`${t(data.locale, 'your_rate')}: ${userEpRatingText}`}
+					onclick={handleOpenEpisodeRate}
+				>
+					<svg
+						viewBox="0 0 24 24"
+						width="18"
+						height="18"
+						fill="currentColor"
+						class="ep-rate-star"
+						aria-hidden="true"
+					>
+						<path
+							d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+						/>
+					</svg>
+					<span>{userEpRatingText}</span>
+				</button>
+			</div>
+
 			<TrailerModal
 				videos={ep.videos}
 				playLabel={tw(data.locale, 'playTrailer')}
@@ -114,7 +172,7 @@
 	{/if}
 
 	<section class="section-block">
-		<AppPromoBanner locale={data.locale} />
+		<AppPromoBanner locale={data.locale} compact={userLists.isLoggedIn} />
 	</section>
 
 	{#if ep.cast.length > 0}
@@ -152,9 +210,64 @@
 			</HorizontalRail>
 		</section>
 	{/if}
+	{#if userLists.isLoggedIn}
+		<RateDialog
+			bind:this={rateDialog}
+			locale={data.locale}
+			titleName={ep.name || t(data.locale, 'episodeLabel', { count: ep.episodeNumber })}
+			initialRate={userEpRating}
+			initialDate={userEpEntry?.ratedDate ?? ''}
+			onSubmit={handleEpisodeRateSubmit}
+		/>
+	{/if}
 </article>
 
 <style>
+	.episode-ratings-left {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-md);
+	}
+
+	.ep-rate-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-xs);
+		min-block-size: 34px;
+		padding: 4px 10px;
+		border-radius: var(--radius-sm);
+		border: 2px solid var(--color-text-muted);
+		background-color: transparent;
+		color: var(--color-text-muted);
+		font-size: var(--text-body-md);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		cursor: pointer;
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease;
+	}
+
+	.ep-rate-btn:hover:not(.is-disabled) {
+		border-color: var(--color-primary);
+		background-color: var(--color-surface);
+	}
+
+	.ep-rate-btn.is-disabled {
+		border-color: var(--color-outline);
+		color: var(--color-text-subtle);
+		opacity: 0.65;
+	}
+
+	.ep-rate-star {
+		color: var(--color-primary);
+		flex-shrink: 0;
+	}
+
+	.ep-rate-btn.is-disabled .ep-rate-star {
+		color: var(--color-text-subtle);
+	}
 	.episode-page {
 		display: flex;
 		flex-direction: column;

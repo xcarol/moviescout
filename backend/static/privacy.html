@@ -82,9 +82,10 @@
   <ul>
     <li><strong>First-Party Functional Cookies (1 year, <code>SameSite=Lax</code>):</strong>
       <ul>
+        <li><code>sb-*-auth-token</code> (and PKCE verifier cookies <code>sb-*-auth-token-code-verifier</code>): Strictly necessary Supabase session cookies set <strong>only</strong> when you choose to sign in on the web companion so your personal Watchlist, ratings, and preferences stay synchronized securely across pages. Cleared immediately upon signing out or deleting your account.</li>
         <li><code>ms_lang</code>: Stores your explicitly selected display language so server-rendered pages load in your chosen locale.</li>
         <li><code>ms_region</code>: Stores your selected streaming region (country code) to display regional catalog availability.</li>
-        <li><code>ms_providers</code>: Stores the comma-separated list of streaming platform IDs you select across regions to filter catalog availability.</li>
+        <li><code>ms_providers</code>: Stores the comma-separated list of streaming platform IDs you select across regions to filter catalog availability (synchronized with your cloud profile when signed in).</li>
         <li><code>ms_discover</code>: Remembers your last selected Discovery filters (theme, mode, era, duration, and provider toggle) when revisiting <code>/discover</code>.</li>
       </ul>
     </li>
@@ -93,7 +94,8 @@
         <li><code>ms_analytics_consent</code>: Records your analytics consent choice (<code>granted</code> or <code>denied</code>) when analytics is enabled.</li>
         <li><code>ms_search_history</code>: Stores your recent search queries locally in your browser so you can quickly reuse or clear them.</li>
         <li><code>person_list_is_grid_view</code>: Remembers whether you prefer viewing cast and crew lists as cards or as a chip grid.</li>
-        <li><code>ms_list_prefs:*</code>: Remembers your list toolbar and filter preferences (selected media type, sort order, sort direction, and filter panel state).</li>
+        <li><code>ms_list_prefs:*</code>: Remembers your list toolbar and filter preferences (selected media type, sort order, sort direction, rating filter tab, and filter panel state).</li>
+        <li><code>isPinnedSectionExpanded</code>: Remembers whether the <em>Watching now</em> pinned section in your Watchlist is expanded or collapsed.</li>
       </ul>
     </li>
     <li><strong>Optional Analytics Cookies (Google Analytics 4, Consent Required):</strong>
@@ -139,11 +141,11 @@
     <h2>6. Account and Data Deletion (Google Play & Meta Compliance)</h2>
     <p>We respect your right to completely delete your account and personal data at any time. You can delete your account using either of the following methods:</p>
 
-    <h3>Method A: Inside the App (Immediate)</h3>
+    <h3>Method A: Inside the App or Web Companion (Immediate)</h3>
     <ol>
-      <li>Open the <strong>MovieScout</strong> application on your mobile device.</li>
-      <li>Open the side menu (Drawer) or Profile screen.</li>
-      <li>Select <strong>Delete Account</strong> (or tap your profile options).</li>
+      <li>Open the <strong>MovieScout</strong> Android app or sign in to the Web Companion (<code>moviescout.xicra.com</code>).</li>
+      <li>Open the side menu (Drawer) and go to <strong>Settings</strong> (<code>/settings</code> on the web).</li>
+      <li>Select <strong>Delete Account</strong> at the bottom of Settings.</li>
       <li>Confirm the deletion prompt. Your account, profile, watchlists, ratings, and cloud records will be permanently removed immediately.</li>
     </ol>
 

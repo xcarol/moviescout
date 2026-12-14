@@ -73,6 +73,16 @@
 		background-color: var(--color-bg);
 	}
 
+	.list-sticky-bars::before {
+		content: '';
+		position: absolute;
+		inset-block-start: -2px;
+		inset-inline: 0;
+		block-size: 2px;
+		background-color: var(--color-bg);
+		pointer-events: none;
+	}
+
 	.ms-select-wrap {
 		position: relative;
 		display: inline-flex;

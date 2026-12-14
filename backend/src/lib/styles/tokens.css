@@ -1,3 +1,9 @@
+@property --drawer-backdrop {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+
 :root {
 	color-scheme: dark;
 

@@ -69,10 +69,22 @@ export async function getTitleLightMeta(
 			}
 
 			const providers = extractStreamableProviders(raw['watch/providers'], cleanRegion);
+			const genreIds = Array.isArray(raw.genres)
+				? raw.genres
+						.map((g: unknown) =>
+							g && typeof g === 'object' ? Number((g as RawRecord).id ?? 0) : 0
+						)
+						.filter((gid: number) => Number.isSafeInteger(gid) && gid > 0)
+				: [];
 
 			return {
 				id: Number(raw.id),
 				mediaType,
+				title: String(raw.title ?? raw.name ?? ''),
+				posterPath: raw.poster_path ? String(raw.poster_path) : null,
+				releaseDate: String(raw.release_date ?? raw.first_air_date ?? ''),
+				voteAverage: typeof raw.vote_average === 'number' ? raw.vote_average : 0,
+				genreIds,
 				runtime,
 				numberOfSeasons:
 					typeof raw.number_of_seasons === 'number' ? raw.number_of_seasons : null,

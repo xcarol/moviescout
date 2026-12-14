@@ -10,6 +10,7 @@
 	import TrailerModal from '$lib/components/titles/TrailerModal.svelte';
 	import { TMDB_IMAGE_SIZE } from '$lib/constants/urls';
 	import { t, tw } from '$lib/i18n';
+	import { userLists } from '$lib/stores/user-lists.svelte';
 	import { formatDate } from '$lib/utils/date';
 	import type { PageData } from './$types';
 
@@ -158,6 +159,12 @@
 
 			<ul class="episode-list">
 				{#each season.episodes as ep (ep.id || ep.episodeNumber)}
+					{@const userEp = userLists.getEpisodeEntry(
+						ep.id,
+						season.tvId,
+						season.seasonNumber,
+						ep.episodeNumber
+					)}
 					<li>
 						<a
 							class="episode-card"
@@ -180,9 +187,16 @@
 									<span class="episode-num">
 										{t(data.locale, 'episodeLabel', { count: ep.episodeNumber })}
 									</span>
-									{#if ep.voteAverage > 0}
-										<span class="episode-rating">&#9733; {ep.voteAverage.toFixed(1)}</span>
-									{/if}
+									<div class="episode-scores">
+										{#if userEp && userEp.rating > 0}
+											<span class="episode-user-rating">
+												&#9733; {userEp.rating === 10 ? '10' : userEp.rating.toFixed(1)}
+											</span>
+										{/if}
+										{#if ep.voteAverage > 0}
+											<span class="episode-rating">&#9733; {ep.voteAverage.toFixed(1)}</span>
+										{/if}
+									</div>
 								</div>
 								<h3 class="episode-title">{ep.name}</h3>
 								<div class="episode-meta">
@@ -228,7 +242,7 @@
 	{/if}
 
 	<section class="section-block">
-		<AppPromoBanner locale={data.locale} />
+		<AppPromoBanner locale={data.locale} compact={userLists.isLoggedIn} />
 	</section>
 </article>
 
@@ -430,6 +444,20 @@
 		font-size: var(--text-body-sm);
 		font-weight: 700;
 		color: var(--color-primary);
+	}
+
+	.episode-scores {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-md);
+		flex-shrink: 0;
+	}
+
+	.episode-user-rating {
+		font-size: var(--text-body-sm);
+		font-weight: 700;
+		color: var(--color-primary);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.episode-rating {

@@ -18,6 +18,7 @@ import {
 	getRegionProviders,
 	mergeRegionalProviders
 } from '$lib/server/discovery/tmdb-providers';
+import { updateUserProvidersInProfile } from '$lib/server/watchlist/user-titles-repo';
 import type { DiscoveryOptions } from '$lib/types/tmdb';
 
 interface PreferencesPayload {
@@ -82,6 +83,13 @@ export const POST: RequestHandler = async ({ request, cookies, url, locals }) =>
 		if (payload.regionProviders === null) {
 			cookies.delete(PROVIDERS_COOKIE_NAME, { path: '/' });
 			nextProviderIds = [];
+			if (locals.user && locals.supabase) {
+				try {
+					await updateUserProvidersInProfile(locals.supabase, locals.user.id, '');
+				} catch {
+					// Keep cookie preference even if cloud profile write fails.
+				}
+			}
 		} else if (
 			payload.regionProviders &&
 			typeof payload.regionProviders === 'object' &&
@@ -101,14 +109,23 @@ export const POST: RequestHandler = async ({ request, cookies, url, locals }) =>
 				enabledInRegionIds
 			);
 
+			const serializedProviders = serializeProvidersCookie(nextProviderIds);
 			if (nextProviderIds.length === 0) {
 				cookies.delete(PROVIDERS_COOKIE_NAME, { path: '/' });
 			} else {
-				cookies.set(
-					PROVIDERS_COOKIE_NAME,
-					serializeProvidersCookie(nextProviderIds),
-					cookieOptions
-				);
+				cookies.set(PROVIDERS_COOKIE_NAME, serializedProviders, cookieOptions);
+			}
+
+			if (locals.user && locals.supabase) {
+				try {
+					await updateUserProvidersInProfile(
+						locals.supabase,
+						locals.user.id,
+						serializedProviders
+					);
+				} catch {
+					// Keep cookie preference even if cloud profile write fails.
+				}
 			}
 		} else {
 			return json({ error: 'Invalid regionProviders payload' }, { status: 400 });

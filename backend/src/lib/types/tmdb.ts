@@ -251,6 +251,11 @@ export interface RegionProvider {
 export interface TitleLightMeta {
 	id: number;
 	mediaType: MediaType;
+	title: string;
+	posterPath: string | null;
+	releaseDate: string;
+	voteAverage: number;
+	genreIds: number[];
 	runtime: number | null;
 	numberOfSeasons: number | null;
 	numberOfEpisodes: number | null;

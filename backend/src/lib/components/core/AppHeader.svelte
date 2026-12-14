@@ -11,6 +11,7 @@
 		tw,
 		type SupportedLocale
 	} from '$lib/i18n';
+	import { searchState } from '$lib/stores/search-state.svelte';
 	import { onMount } from 'svelte';
 	import AppSelect, { type SelectOption } from './AppSelect.svelte';
 
@@ -32,16 +33,20 @@
 		if (!headerEl) return;
 		const syncHeight = () => {
 			if (headerEl) {
-				document.documentElement.style.setProperty(
-					'--site-header-height',
-					`${headerEl.offsetHeight}px`
-				);
+				const h = headerEl.getBoundingClientRect().height;
+				if (h > 0) {
+					document.documentElement.style.setProperty('--site-header-height', `${h}px`);
+				}
 			}
 		};
 		syncHeight();
 		const observer = new ResizeObserver(syncHeight);
 		observer.observe(headerEl);
-		return () => observer.disconnect();
+		window.addEventListener('resize', syncHeight, { passive: true });
+		return () => {
+			observer.disconnect();
+			window.removeEventListener('resize', syncHeight);
+		};
 	});
 	const countryOptions = $derived(getCountryOptions(locale));
 	const localeSelectOptions = $derived<SelectOption[]>(
@@ -113,7 +118,7 @@
 				</a>
 
 				<a
-					href="/search"
+					href={searchState.href}
 					class="nav-link"
 					class:is-active={isSearchActive}
 					aria-current={pathname === '/search' ? 'page' : undefined}
@@ -163,6 +168,25 @@
 					onChange={(val) => updatePreference({ region: val })}
 				/>
 			</div>
+
+			<a class="login-link" href="/login">
+				<svg
+					viewBox="0 0 24 24"
+					width="17"
+					height="17"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+					<polyline points="10 17 15 12 10 7" />
+					<line x1="15" x2="3" y1="12" y2="12" />
+				</svg>
+				<span>{t(locale, 'login')}</span>
+			</a>
 		</div>
 	</div>
 </header>
@@ -250,6 +274,29 @@
 	.select-wrap {
 		display: inline-flex;
 		align-items: center;
+	}
+
+	.login-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-xs);
+		min-block-size: 34px;
+		padding: var(--space-xs) var(--space-md);
+		border-radius: var(--radius-xs);
+		border: 1px solid var(--color-primary);
+		background-color: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+		color: var(--color-primary);
+		font-size: var(--text-body-md);
+		font-weight: 600;
+		white-space: nowrap;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+
+	.login-link:hover {
+		background-color: var(--color-primary);
+		color: var(--color-on-primary);
 	}
 
 	@media (max-width: 600px) {

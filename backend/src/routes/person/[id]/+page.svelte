@@ -111,7 +111,7 @@
 	</section>
 
 	<section class="section-block">
-		<AppPromoBanner locale={data.locale} />
+		<AppPromoBanner locale={data.locale} compact={Boolean(data.user)} />
 	</section>
 
 	{#if person.castCredits.length > 0}

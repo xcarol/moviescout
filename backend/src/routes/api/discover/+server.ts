@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { RATESLIST_NAME, WATCHLIST_NAME } from '$lib/constants/app';
 import {
 	DEFAULT_DISCOVERY_OPTIONS,
 	parseDiscoverySearchParams
@@ -10,6 +11,8 @@ import {
 	getActiveRegionProviderIds,
 	getRegionProviders
 } from '$lib/server/discovery/tmdb-providers';
+import { fetchUserTitles } from '$lib/server/watchlist/user-titles-repo';
+import type { UserTitleEntry } from '$lib/types/user';
 
 function parsePageParam(raw: string | null): number {
 	if (!raw) return 1;
@@ -46,6 +49,25 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 			);
 		}
 
+		let ratedTitles: UserTitleEntry[] = [];
+		if (locals.user && locals.supabase) {
+			try {
+				const [watchlist, rateslist] = await Promise.all([
+					fetchUserTitles(locals.supabase, locals.user.id, WATCHLIST_NAME),
+					fetchUserTitles(locals.supabase, locals.user.id, RATESLIST_NAME)
+				]);
+				for (const entry of watchlist) {
+					excludeKeys.add(`${entry.mediaType}_${entry.tmdbId}`);
+				}
+				for (const entry of rateslist) {
+					excludeKeys.add(`${entry.mediaType}_${entry.tmdbId}`);
+				}
+				ratedTitles = rateslist;
+			} catch {
+				ratedTitles = [];
+			}
+		}
+
 		const batch = await getDiscoveryBatch({
 			options,
 			locale: locals.locale,
@@ -53,7 +75,8 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 			activeRegionProviderIds,
 			moviePage,
 			tvPage,
-			excludeKeys
+			excludeKeys,
+			ratedTitles
 		});
 
 		return json(batch, {

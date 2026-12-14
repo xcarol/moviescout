@@ -15,7 +15,6 @@ export type WebMessageKey =
 	| 'viewOnGithub'
 	| 'openInApp'
 	| 'appBannerTitle'
-	| 'appBannerSubtitle'
 	| 'home'
 	| 'languageLabel'
 	| 'regionLabel'
@@ -62,7 +61,10 @@ export type WebMessageKey =
 	| 'analyticsConsentMessage'
 	| 'analyticsConsentAccept'
 	| 'analyticsConsentDecline'
-	| 'cookieSettings';
+	| 'cookieSettings'
+	| 'openMenu'
+	| 'addToWatchlist'
+	| 'removeFromWatchlist';
 
 export type WebMessagesDictionary = Record<WebMessageKey, string>;
 
@@ -86,9 +88,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Get it on Google Play',
 		viewOnGithub: 'View on GitHub',
 		openInApp: 'Open in MovieScout',
-		appBannerTitle: 'Track titles and get availability alerts',
-		appBannerSubtitle:
-			'Save to your watchlist, check your platforms, and get notified on Android.',
+		appBannerTitle: 'Download the MovieScout app for Android',
 		home: 'Home',
 		languageLabel: 'Language',
 		regionLabel: 'Region',
@@ -136,7 +136,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			'We use storage to remember your preferences (language, region, and platforms) and, with your permission, analytics cookies to measure site usage.',
 		analyticsConsentAccept: 'Accept analytics',
 		analyticsConsentDecline: 'Necessary only',
-		cookieSettings: 'Cookie settings'
+		cookieSettings: 'Cookie settings',
+		openMenu: 'Open menu',
+		addToWatchlist: 'Add to watchlist',
+		removeFromWatchlist: 'Remove from watchlist'
 	},
 	'ca-ES': {
 		landingMotto: 'Descobreix. Segueix. Mira.',
@@ -157,9 +160,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Disponible a Google Play',
 		viewOnGithub: 'Veure a GitHub',
 		openInApp: 'Obrir a MovieScout',
-		appBannerTitle: 'Segueix títols i rep avisos de disponibilitat',
-		appBannerSubtitle:
-			'Desa a la llista, comprova les teves plataformes i rep notificacions a Android.',
+		appBannerTitle: "Descarrega l'aplicació de MovieScout per a Android",
 		home: 'Inici',
 		languageLabel: 'Idioma',
 		regionLabel: 'Regió',
@@ -207,7 +208,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			"Utilitzem l'emmagatzematge per recordar les teves preferències (idioma, regió i plataformes) i, amb el teu permís, galetes analítiques per mesurar l'ús del web.",
 		analyticsConsentAccept: 'Acceptar analítiques',
 		analyticsConsentDecline: 'Només necessàries',
-		cookieSettings: 'Configuració de galetes'
+		cookieSettings: 'Configuració de galetes',
+		openMenu: 'Obrir el menú',
+		addToWatchlist: 'Afegir a la llista de seguiment',
+		removeFromWatchlist: 'Treure de la llista de seguiment'
 	},
 	'es-ES': {
 		landingMotto: 'Descubre. Sigue. Mira.',
@@ -228,9 +232,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Disponible en Google Play',
 		viewOnGithub: 'Ver en GitHub',
 		openInApp: 'Abrir en MovieScout',
-		appBannerTitle: 'Sigue títulos y recibe avisos de disponibilidad',
-		appBannerSubtitle:
-			'Guárdalo en tu lista, consulta tus plataformas y recibe avisos en Android.',
+		appBannerTitle: 'Descarga la aplicación de MovieScout para Android',
 		home: 'Inicio',
 		languageLabel: 'Idioma',
 		regionLabel: 'Región',
@@ -278,7 +280,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			'Utilizamos el almacenamiento para recordar tus preferencias (idioma, región y plataformas) y, con tu permiso, cookies analíticas para medir el uso de la web.',
 		analyticsConsentAccept: 'Aceptar analíticas',
 		analyticsConsentDecline: 'Solo necesarias',
-		cookieSettings: 'Configuración de cookies'
+		cookieSettings: 'Configuración de cookies',
+		openMenu: 'Abrir menú',
+		addToWatchlist: 'Añadir a la lista de seguimiento',
+		removeFromWatchlist: 'Quitar de la lista de seguimiento'
 	},
 	'es-419': {
 		landingMotto: 'Descubre. Sigue. Mira.',
@@ -299,9 +304,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Disponible en Google Play',
 		viewOnGithub: 'Ver en GitHub',
 		openInApp: 'Abrir en MovieScout',
-		appBannerTitle: 'Sigue títulos y recibe alertas de disponibilidad',
-		appBannerSubtitle:
-			'Guárdalo en tu lista, revisa tus plataformas y recibe alertas en Android.',
+		appBannerTitle: 'Descarga la aplicación de MovieScout para Android',
 		home: 'Inicio',
 		languageLabel: 'Idioma',
 		regionLabel: 'Región',
@@ -349,7 +352,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			'Utilizamos el almacenamiento para recordar tus preferencias (idioma, región y plataformas) y, con tu permiso, cookies analíticas para medir el uso de la web.',
 		analyticsConsentAccept: 'Aceptar analíticas',
 		analyticsConsentDecline: 'Solo necesarias',
-		cookieSettings: 'Configuración de cookies'
+		cookieSettings: 'Configuración de cookies',
+		openMenu: 'Abrir menú',
+		addToWatchlist: 'Añadir a la lista de seguimiento',
+		removeFromWatchlist: 'Quitar de la lista de seguimiento'
 	},
 	'eu-ES': {
 		landingMotto: 'Ezagutu. Jarraitu. Ikusi.',
@@ -370,9 +376,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Eskuratu Google Play-n',
 		viewOnGithub: 'Ikusi GitHub-en',
 		openInApp: 'Ireki MovieScout-en',
-		appBannerTitle: 'Jarraitu tituluak eta jaso erabilgarritasun abisuak',
-		appBannerSubtitle:
-			'Gorde zerrendan, egiaztatu zure plataformak eta jaso abisuak Android-en.',
+		appBannerTitle: 'Deskargatu MovieScout aplikazioa Android-erako',
 		home: 'Hasiera',
 		languageLabel: 'Hizkuntza',
 		regionLabel: 'Eskualdea',
@@ -420,7 +424,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			'Biltegiratzea erabiltzen dugu zure hobespenak (hizkuntza, eskualdea eta plataformak) gogoratzeko eta, zure baimenarekin, cookie analitikoak webgunearen erabilera neurtzeko.',
 		analyticsConsentAccept: 'Onartu analitikoak',
 		analyticsConsentDecline: 'Beharrezkoak soilik',
-		cookieSettings: 'Cookieen ezarpenak'
+		cookieSettings: 'Cookieen ezarpenak',
+		openMenu: 'Ireki menua',
+		addToWatchlist: 'Gehitu jarraipen-zerrendara',
+		removeFromWatchlist: 'Kendu jarraipen-zerrendatik'
 	},
 	'gl-ES': {
 		landingMotto: 'Descobre. Segue. Mira.',
@@ -441,9 +448,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Dispoñible en Google Play',
 		viewOnGithub: 'Ver en GitHub',
 		openInApp: 'Abrir en MovieScout',
-		appBannerTitle: 'Segue títulos e recibe alertas de dispoñibilidade',
-		appBannerSubtitle:
-			'Garda na túa lista, consulta as túas plataformas e recibe avisos en Android.',
+		appBannerTitle: 'Descarga a aplicación de MovieScout para Android',
 		home: 'Inicio',
 		languageLabel: 'Idioma',
 		regionLabel: 'Rexión',
@@ -491,7 +496,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			'Empregamos o almacenamento para lembrar as túas preferencias (idioma, rexión e plataformas) e, co teu permiso, cookies analíticas para medir o uso da web.',
 		analyticsConsentAccept: 'Aceptar analíticas',
 		analyticsConsentDecline: 'Só necesarias',
-		cookieSettings: 'Configuración de cookies'
+		cookieSettings: 'Configuración de cookies',
+		openMenu: 'Abrir menú',
+		addToWatchlist: 'Engadir á lista de seguimento',
+		removeFromWatchlist: 'Quitar da lista de seguimento'
 	},
 	'fr-FR': {
 		landingMotto: 'Découvrir. Suivre. Regarder.',
@@ -512,9 +520,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Disponible sur Google Play',
 		viewOnGithub: 'Voir sur GitHub',
 		openInApp: 'Ouvrir dans MovieScout',
-		appBannerTitle: 'Suivez vos titres et recevez des alertes',
-		appBannerSubtitle:
-			'Ajoutez à votre liste, vérifiez vos plateformes et recevez des alertes sur Android.',
+		appBannerTitle: "Téléchargez l'application MovieScout pour Android",
 		home: 'Accueil',
 		languageLabel: 'Langue',
 		regionLabel: 'Région',
@@ -562,7 +568,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			"Nous utilisons le stockage pour mémoriser vos préférences (langue, région et plateformes) et, avec votre accord, des cookies analytiques pour mesurer l'utilisation du site.",
 		analyticsConsentAccept: 'Accepter les analytiques',
 		analyticsConsentDecline: 'Nécessaires uniquement',
-		cookieSettings: 'Paramètres des cookies'
+		cookieSettings: 'Paramètres des cookies',
+		openMenu: 'Ouvrir le menu',
+		addToWatchlist: 'Ajouter à la liste à voir',
+		removeFromWatchlist: 'Retirer de la liste à voir'
 	},
 	'de-DE': {
 		landingMotto: 'Entdecken. Merken. Ansehen.',
@@ -583,9 +592,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Jetzt bei Google Play',
 		viewOnGithub: 'Auf GitHub ansehen',
 		openInApp: 'In MovieScout öffnen',
-		appBannerTitle: 'Titel verfolgen & Verfügbarkeits-Alerts erhalten',
-		appBannerSubtitle:
-			'Zur Merkliste hinzufügen, Plattformen prüfen und auf Android benachrichtigt werden.',
+		appBannerTitle: 'Lade die MovieScout-App für Android herunter',
 		home: 'Startseite',
 		languageLabel: 'Sprache',
 		regionLabel: 'Region',
@@ -633,7 +640,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			'Wir nutzen den Speicher, um deine Einstellungen (Sprache, Region und Plattformen) zu merken, und mit deiner Erlaubnis Analyse-Cookies zur Messung der Websitenutzung.',
 		analyticsConsentAccept: 'Analyse akzeptieren',
 		analyticsConsentDecline: 'Nur notwendige',
-		cookieSettings: 'Cookie-Einstellungen'
+		cookieSettings: 'Cookie-Einstellungen',
+		openMenu: 'Menü öffnen',
+		addToWatchlist: 'Zur Merkliste hinzufügen',
+		removeFromWatchlist: 'Aus Merkliste entfernen'
 	},
 	'it-IT': {
 		landingMotto: 'Scopri. Segui. Guarda.',
@@ -654,9 +664,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Disponibile su Google Play',
 		viewOnGithub: 'Vedi su GitHub',
 		openInApp: 'Apri in MovieScout',
-		appBannerTitle: 'Segui i titoli e ricevi avvisi di disponibilità',
-		appBannerSubtitle:
-			'Salva in lista, controlla le piattaforme e ricevi notifiche su Android.',
+		appBannerTitle: "Scarica l'app MovieScout per Android",
 		home: 'Home',
 		languageLabel: 'Lingua',
 		regionLabel: 'Regione',
@@ -704,7 +712,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			"Utilizziamo l'archiviazione per ricordare le tue preferenze (lingua, regione e piattaforme) e, con il tuo permesso, cookie analitici per misurare l'uso del sito.",
 		analyticsConsentAccept: 'Accetta analitici',
 		analyticsConsentDecline: 'Solo necessari',
-		cookieSettings: 'Impostazioni cookie'
+		cookieSettings: 'Impostazioni cookie',
+		openMenu: 'Apri menu',
+		addToWatchlist: 'Aggiungi alla lista',
+		removeFromWatchlist: 'Rimuovi dalla lista'
 	},
 	'pt-BR': {
 		landingMotto: 'Descubra. Acompanhe. Assista.',
@@ -725,9 +736,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Disponível no Google Play',
 		viewOnGithub: 'Ver no GitHub',
 		openInApp: 'Abrir no MovieScout',
-		appBannerTitle: 'Acompanhe títulos e receba alertas',
-		appBannerSubtitle:
-			'Salve na sua lista, confira suas plataformas e receba alertas no Android.',
+		appBannerTitle: 'Baixe o aplicativo MovieScout para Android',
 		home: 'Início',
 		languageLabel: 'Idioma',
 		regionLabel: 'Região',
@@ -775,7 +784,10 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			'Usamos o armazenamento para lembrar suas preferências (idioma, região e plataformas) e, com sua permissão, cookies analíticos para medir o uso do site.',
 		analyticsConsentAccept: 'Aceitar analíticos',
 		analyticsConsentDecline: 'Apenas necessários',
-		cookieSettings: 'Configurações de cookies'
+		cookieSettings: 'Configurações de cookies',
+		openMenu: 'Abrir menu',
+		addToWatchlist: 'Adicionar à lista',
+		removeFromWatchlist: 'Remover da lista'
 	},
 	'pt-PT': {
 		landingMotto: 'Descobre. Acompanha. Vê.',
@@ -796,9 +808,7 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 		getItOnGooglePlay: 'Disponível no Google Play',
 		viewOnGithub: 'Ver no GitHub',
 		openInApp: 'Abrir no MovieScout',
-		appBannerTitle: 'Acompanha títulos e recebe alertas',
-		appBannerSubtitle:
-			'Guarda na tua lista, verifica as tuas plataformas e recebe alertas no Android.',
+		appBannerTitle: 'Transfere a aplicação MovieScout para Android',
 		home: 'Início',
 		languageLabel: 'Idioma',
 		regionLabel: 'Região',
@@ -846,6 +856,9 @@ export const WEB_MESSAGES: Record<SupportedLocale, WebMessagesDictionary> = {
 			'Utilizamos o armazenamento para recordar as tuas preferências (idioma, região e plataformas) e, com a tua permissão, cookies analíticos para medir a utilização do site.',
 		analyticsConsentAccept: 'Aceitar analíticos',
 		analyticsConsentDecline: 'Apenas necessários',
-		cookieSettings: 'Definições de cookies'
+		cookieSettings: 'Definições de cookies',
+		openMenu: 'Abrir menu',
+		addToWatchlist: 'Adicionar à lista',
+		removeFromWatchlist: 'Remover da lista'
 	}
 };
