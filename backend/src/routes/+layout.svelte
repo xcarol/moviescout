@@ -67,5 +67,5 @@
 	</AppShell>
 {/if}
 
-<SnackBar locale={data.locale} />
-<ConsentBanner locale={data.locale} />
+<SnackBar locale={data.locale} hasBottomNav={!isLanding} />
+<ConsentBanner locale={data.locale} hasBottomNav={!isLanding} />

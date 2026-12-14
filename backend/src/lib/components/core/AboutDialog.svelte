@@ -263,7 +263,10 @@
 	}
 
 	.cookie-btn {
-		padding: 0;
+		display: inline-flex;
+		align-items: center;
+		min-block-size: 36px;
+		padding: var(--space-xs) 0;
 		border: none;
 		background: transparent;
 		color: var(--color-text);
