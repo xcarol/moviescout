@@ -11,9 +11,10 @@
 
 	interface Props {
 		locale: SupportedLocale;
+		hasBottomNav?: boolean;
 	}
 
-	let { locale }: Props = $props();
+	let { locale, hasBottomNav = false }: Props = $props();
 
 	let toastEl: HTMLElement | undefined = $state();
 	const snack = $derived(getCurrentSnackBar());
@@ -54,6 +55,7 @@
 		aria-label="Notifications"
 		popover="manual"
 		class="snackbar-popover"
+		class:has-bottom-nav={hasBottomNav}
 		class:is-visible={snack !== null}
 		hidden={snack === null ? true : undefined}
 		onpointerenter={pauseSnackBarTimer}
@@ -110,6 +112,7 @@
 		inset: auto var(--space-md) calc(var(--bottom-nav-offset, 0px) + var(--space-md))
 			var(--space-md);
 		z-index: 60;
+		margin-block: 0;
 		margin-inline: auto;
 		padding: 0;
 		inline-size: fit-content;
@@ -118,6 +121,12 @@
 		background: transparent;
 		color: var(--color-text);
 		overflow: visible;
+	}
+
+	@media (max-width: 600px) {
+		.snackbar-popover.has-bottom-nav {
+			--bottom-nav-offset: calc(56px + env(safe-area-inset-bottom, 0px));
+		}
 	}
 
 	.snackbar-popover:not(:is(:popover-open, :global(.\:popover-open))):not(.is-visible) {
