@@ -16,6 +16,7 @@
 		toDiscoverySearchParams
 	} from '$lib/constants/discovery';
 	import { t, tw } from '$lib/i18n';
+	import { userLists } from '$lib/stores/user-lists.svelte';
 	import type { DiscoveryOptions, TitleCardItem } from '$lib/types/tmdb';
 	import { createTitleLightEnricher } from '$lib/utils/light-enrichment.svelte';
 	import { loadListPrefs, saveListPrefs } from '$lib/utils/list-preferences';
@@ -165,7 +166,13 @@
 	]);
 
 	const displayedItems = $derived.by(() => {
-		let filtered = items;
+		let filtered = userLists.isLoggedIn
+			? items.filter(
+					(item) =>
+						!userLists.isInWatchlist(item.mediaType, item.id) &&
+						!userLists.isRatedOrSeen(item.mediaType, item.id)
+				)
+			: items;
 		if (selectedType === 'miniseries') {
 			filtered = items.filter(
 				(item) =>

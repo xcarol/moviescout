@@ -1,5 +1,8 @@
 import { browser } from '$app/environment';
 import { LIST_PREFS_STORAGE_PREFIX } from '$lib/constants/app';
+import type { RatingFilterMode } from '$lib/types/user';
+
+const VALID_RATING_FILTERS: readonly RatingFilterMode[] = ['all', 'rated', 'seen', 'following'];
 
 export interface StoredListPrefs {
 	showFilters?: boolean;
@@ -10,6 +13,7 @@ export interface StoredListPrefs {
 	excludeGenres?: boolean;
 	filterByProviders?: boolean;
 	localFilterText?: string;
+	ratingFilter?: RatingFilterMode;
 }
 
 export interface ResolvedListPrefs<S extends string> {
@@ -21,6 +25,7 @@ export interface ResolvedListPrefs<S extends string> {
 	excludeGenres: boolean;
 	filterByProviders: boolean;
 	localFilterText: string;
+	ratingFilter?: RatingFilterMode;
 }
 
 function storageKey(listName: string): string {
@@ -68,6 +73,12 @@ export function loadListPrefs<S extends string>(options: {
 			)
 		: defaults.selectedGenreIds;
 
+	const ratingFilter =
+		typeof raw.ratingFilter === 'string' &&
+		(VALID_RATING_FILTERS as readonly string[]).includes(raw.ratingFilter)
+			? (raw.ratingFilter as RatingFilterMode)
+			: defaults.ratingFilter;
+
 	return {
 		showFilters: typeof raw.showFilters === 'boolean' ? raw.showFilters : defaults.showFilters,
 		selectedType,
@@ -81,7 +92,8 @@ export function loadListPrefs<S extends string>(options: {
 				? raw.filterByProviders
 				: defaults.filterByProviders,
 		localFilterText:
-			typeof raw.localFilterText === 'string' ? raw.localFilterText : defaults.localFilterText
+			typeof raw.localFilterText === 'string' ? raw.localFilterText : defaults.localFilterText,
+		ratingFilter
 	};
 }
 

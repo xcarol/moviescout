@@ -44,9 +44,12 @@ export const PRIVACY_POLICY_PATH = '/privacy.html';
 export const TERMS_OF_SERVICE_PATH = '/terms.html';
 
 export const LOGO_ICON_ASSET = '/assets/logo-icon.png';
+export const GOOGLE_LOGO_ASSET = '/assets/google-logo.png';
 export const TMDB_LOGO_ASSET = '/assets/tmdb-logo.png';
 export const ERROR_NETWORK_ASSET = '/assets/error-network.png';
 export const EMPTY_SEARCH_ASSET = '/assets/empty-search.png';
+export const EMPTY_WATCHLIST_ASSET = '/assets/empty-watchlist.png';
+export const EMPTY_RATES_ASSET = '/assets/empty-rates.png';
 export const PROVIDER_PLACEHOLDER_ASSET = '/assets/provider-placeholder.png';
 
 export function tmdbImageUrl(path: string, size: TmdbImageSize = 'w500'): string {

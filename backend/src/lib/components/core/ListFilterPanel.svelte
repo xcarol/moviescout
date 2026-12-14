@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t, type SupportedLocale } from '$lib/i18n';
+	import type { Snippet } from 'svelte';
 	import GenresDialog, { type GenreOption } from './GenresDialog.svelte';
 	import ProvidersDialog from './ProvidersDialog.svelte';
 
@@ -17,6 +18,8 @@
 		localFilterText: string;
 		onLocalFilterTextChange: (text: string) => void;
 		localFilterPlaceholder?: string;
+		onGenresOpen?: () => void;
+		bottom?: Snippet;
 	}
 
 	let {
@@ -32,7 +35,9 @@
 		onFilterByProvidersChange,
 		localFilterText,
 		onLocalFilterTextChange,
-		localFilterPlaceholder
+		localFilterPlaceholder,
+		onGenresOpen,
+		bottom
 	}: Props = $props();
 
 	const uid = $props.id();
@@ -73,7 +78,10 @@
 			type="button"
 			class="genres-trigger"
 			class:is-active={hasGenresActive}
-			onclick={() => genresDialog?.open()}
+			onclick={() => {
+				onGenresOpen?.();
+				genresDialog?.open();
+			}}
 		>
 			<span>
 				{t(locale, 'genres')}
@@ -161,6 +169,12 @@
 			spellcheck="false"
 		/>
 	</search>
+
+	{#if bottom}
+		<div class="filter-bottom-row">
+			{@render bottom()}
+		</div>
+	{/if}
 </div>
 
 <GenresDialog

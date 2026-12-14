@@ -14,6 +14,7 @@
 	import PersonCard from '$lib/components/people/PersonCard.svelte';
 	import TitleCard from '$lib/components/titles/TitleCard.svelte';
 	import { t, translateDepartment, translateGenre, tw } from '$lib/i18n';
+	import { setLastSearchQuery } from '$lib/stores/search-state.svelte';
 	import type { SearchItem, TitleCardItem } from '$lib/types/tmdb';
 	import { createTitleLightEnricher } from '$lib/utils/light-enrichment.svelte';
 	import { loadListPrefs, saveListPrefs } from '$lib/utils/list-preferences';
@@ -94,6 +95,7 @@
 		enabledProviderIds = [...data.enabledProviderIds];
 		fetchError = Boolean(data.loadError);
 		visibleLimit = PAGE_BATCH_SIZE;
+		setLastSearchQuery(data.query);
 		if (!isInputFocused || data.query === '') {
 			inputText = data.query;
 		}
@@ -304,6 +306,7 @@
 		if (!term) {
 			requestSeq++;
 			activeQuery = '';
+			setLastSearchQuery('');
 			results = [];
 			visibleLimit = PAGE_BATCH_SIZE;
 			loading = false;
@@ -318,6 +321,7 @@
 		loading = true;
 		fetchError = false;
 		activeQuery = term;
+		setLastSearchQuery(term);
 		visibleLimit = PAGE_BATCH_SIZE;
 
 		if (saveHistory) {

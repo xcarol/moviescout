@@ -1,6 +1,12 @@
-import { DISCOVERY_THEME_DEFINITIONS } from '$lib/constants/discovery';
+import { SEEN_RATING } from '$lib/constants/app';
+import {
+	DISCOVERY_THEME_DEFINITIONS,
+	toMovieGenre,
+	toTvGenre
+} from '$lib/constants/discovery';
 import type { SupportedLocale } from '$lib/i18n';
 import type { DiscoveryOptions, MediaType, TitleCardItem } from '$lib/types/tmdb';
+import type { UserTitleEntry } from '$lib/types/user';
 import {
 	fetchTmdbJson,
 	tmdbCache,
@@ -8,6 +14,14 @@ import {
 	toTmdbLanguage,
 	type RawRecord
 } from '../core/tmdb-client';
+import { getTitleLightMeta } from '../titles/tmdb-title-light';
+
+export interface UserGenrePreferences {
+	genreWeights: Record<number, number>;
+	preferredGenres: number[];
+	dislikedGenres: number[];
+	hasRatings: boolean;
+}
 
 export interface DiscoveryBatchParams {
 	options: DiscoveryOptions;
@@ -17,6 +31,7 @@ export interface DiscoveryBatchParams {
 	moviePage?: number;
 	tvPage?: number;
 	excludeKeys?: ReadonlySet<string>;
+	ratedTitles?: readonly UserTitleEntry[];
 }
 
 export interface DiscoveryBatchResult {
@@ -34,6 +49,122 @@ interface DiscoverPagePayload {
 const MAX_TMDB_PAGE = 500;
 const TARGET_PER_TYPE = 20;
 const MAX_PAGES_PER_BATCH = 2;
+const MAX_RATED_SAMPLE_FOR_GENRES = 32;
+const LIGHT_CONCURRENCY = 8;
+
+const EMPTY_PREFERENCES: UserGenrePreferences = {
+	genreWeights: {},
+	preferredGenres: [],
+	dislikedGenres: [],
+	hasRatings: false
+};
+
+function getWeightForRating(rating: number): number {
+	if (rating === SEEN_RATING) return 0;
+	if (rating >= 9.0) return 1.0;
+	if (rating >= 8.0) return 0.7;
+	if (rating >= 7.0) return 0.4;
+	if (rating >= 6.0) return 0.1;
+	if (rating >= 5.0) return -0.3;
+	if (rating > 0.0) return -0.8;
+	return 0;
+}
+
+async function resolveRatedTitlesGenres(
+	ratedTitles: readonly UserTitleEntry[],
+	locale: SupportedLocale,
+	region: string
+): Promise<Array<{ mediaType: MediaType; rating: number; genreIds: number[] }>> {
+	const numericRated = [...ratedTitles]
+		.filter((t) => t.rating > 0 && t.rating !== SEEN_RATING)
+		.sort((a, b) => b.ratedDate.localeCompare(a.ratedDate))
+		.slice(0, MAX_RATED_SAMPLE_FOR_GENRES);
+
+	if (numericRated.length === 0) return [];
+
+	const enriched: Array<{ mediaType: MediaType; rating: number; genreIds: number[] }> = [];
+
+	for (let i = 0; i < numericRated.length; i += LIGHT_CONCURRENCY) {
+		const slice = numericRated.slice(i, i + LIGHT_CONCURRENCY);
+		const metas = await Promise.all(
+			slice.map((entry) =>
+				getTitleLightMeta(entry.mediaType, entry.tmdbId, locale, region).catch(() => null)
+			)
+		);
+
+		for (let j = 0; j < slice.length; j++) {
+			const meta = metas[j];
+			if (meta && meta.genreIds.length > 0) {
+				enriched.push({
+					mediaType: slice[j].mediaType,
+					rating: slice[j].rating,
+					genreIds: meta.genreIds
+				});
+			}
+		}
+	}
+
+	return enriched;
+}
+
+function calculatePreferencesForType(
+	mediaType: MediaType,
+	hasAnyRatings: boolean,
+	resolvedRated: ReadonlyArray<{ mediaType: MediaType; rating: number; genreIds: number[] }>
+): UserGenrePreferences {
+	if (!hasAnyRatings || resolvedRated.length === 0) {
+		return hasAnyRatings
+			? { ...EMPTY_PREFERENCES, hasRatings: true }
+			: EMPTY_PREFERENCES;
+	}
+
+	const isMovie = mediaType === 'movie';
+	const matching = resolvedRated.filter((t) => t.mediaType === mediaType);
+	const source = matching.length > 0 ? matching : resolvedRated;
+
+	const genreWeights = new Map<number, number>();
+	const genreCounts = new Map<number, number>();
+
+	for (const item of source) {
+		const weight = getWeightForRating(item.rating);
+		for (const gid of item.genreIds) {
+			const mapped = isMovie ? toMovieGenre(gid) : toTvGenre(gid);
+			if (mapped !== null) {
+				genreWeights.set(mapped, (genreWeights.get(mapped) ?? 0) + weight);
+				genreCounts.set(mapped, (genreCounts.get(mapped) ?? 0) + 1);
+			}
+		}
+	}
+
+	const totalTitles = source.length;
+	const normalized: Record<number, number> = {};
+	for (const [gid, totalWeight] of genreWeights.entries()) {
+		const count = genreCounts.get(gid) ?? 1;
+		const avgWeight = totalWeight / count;
+		const frequency = count / totalTitles;
+		const specificityPenalty = 1.0 / (1.0 + frequency * 1.5);
+		normalized[gid] = Math.max(-0.5, Math.min(0.7, avgWeight * specificityPenalty));
+	}
+
+	const entries = Object.entries(normalized).map(([k, v]) => [Number(k), v] as const);
+
+	const preferredGenres = entries
+		.filter(([, v]) => v > 0.1)
+		.sort((a, b) => b[1] - a[1])
+		.map(([gid]) => gid);
+
+	const dislikedGenres = entries
+		.filter(([, v]) => v < -0.2)
+		.sort((a, b) => a[1] - b[1])
+		.map(([gid]) => gid);
+
+	return {
+		genreWeights: normalized,
+		preferredGenres,
+		dislikedGenres,
+		hasRatings: true
+	};
+}
 
 function buildDiscoverParams(
 	options: DiscoveryOptions,
@@ -41,7 +172,8 @@ function buildDiscoverParams(
 	region: string,
 	activeRegionProviderIds: readonly number[],
 	mediaType: MediaType,
-	page: number
+	page: number,
+	prefs: UserGenrePreferences
 ): Record<string, string> {
 	const isMovie = mediaType === 'movie';
 	const params: Record<string, string> = {
@@ -73,6 +205,13 @@ function buildDiscoverParams(
 		if (def.keywordIds.length > 0) {
 			params.with_keywords = def.keywordIds.join('|');
 		}
+	} else if (options.mode === 'forYou') {
+		if (prefs.preferredGenres.length > 0) {
+			params.with_genres = prefs.preferredGenres.slice(0, 3).join('|');
+		}
+		if (prefs.dislikedGenres.length > 0) {
+			params.without_genres = prefs.dislikedGenres.slice(0, 5).join(',');
+		}
 	}
 
 	const now = Date.now();
@@ -82,8 +221,13 @@ function buildDiscoverParams(
 	switch (options.mode) {
 		case 'forYou':
 			params.sort_by = 'popularity.desc';
-			params['vote_count.gte'] = isMovie ? '250' : '50';
-			params['vote_average.gte'] = '6.5';
+			if (prefs.hasRatings) {
+				params['vote_count.gte'] = isMovie ? '100' : '30';
+				params['vote_average.gte'] = '6.0';
+			} else {
+				params['vote_count.gte'] = isMovie ? '250' : '50';
+				params['vote_average.gte'] = '6.5';
+			}
 			break;
 		case 'hiddenGems':
 			params.sort_by = 'vote_average.desc';
@@ -190,7 +334,9 @@ async function fetchDiscoverPage(
 
 		const totalPages = Math.min(Number(raw.total_pages ?? 0), MAX_TMDB_PAGE);
 		const results: TitleCardItem[] = raw.results
-			.filter((item: unknown): item is RawRecord => Boolean(item && typeof item === 'object' && (item as RawRecord).id))
+			.filter((item: unknown): item is RawRecord =>
+				Boolean(item && typeof item === 'object' && (item as RawRecord).id)
+			)
 			.map((item: RawRecord) => ({
 				...toTitleSummary(item, mediaType),
 				popularity: Number(item.popularity ?? 0)
@@ -207,7 +353,8 @@ async function collectTypeBatch(
 	region: string,
 	activeRegionProviderIds: readonly number[],
 	startPage: number,
-	excludeKeys: Set<string>
+	excludeKeys: Set<string>,
+	prefs: UserGenrePreferences
 ): Promise<{ items: TitleCardItem[]; nextPage: number; hasMore: boolean }> {
 	if (mediaType === 'tv' && options.duration === 'shortFilm') {
 		return { items: [], nextPage: startPage, hasMore: false };
@@ -234,7 +381,8 @@ async function collectTypeBatch(
 			region,
 			activeRegionProviderIds,
 			mediaType,
-			currentPage
+			currentPage,
+			prefs
 		);
 		const pageData = await fetchDiscoverPage(mediaType, params);
 		totalPages = pageData.totalPages;
@@ -256,15 +404,41 @@ async function collectTypeBatch(
 	return { items: collected, nextPage: currentPage, hasMore };
 }
 
-function sortDiscoveryItems(items: TitleCardItem[], mode: DiscoveryOptions['mode']): TitleCardItem[] {
+function sortDiscoveryItems(
+	items: TitleCardItem[],
+	mode: DiscoveryOptions['mode'],
+	moviePrefs: UserGenrePreferences,
+	tvPrefs: UserGenrePreferences
+): TitleCardItem[] {
 	const copy = [...items];
 	if (mode === 'newReleases') {
 		return copy.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
 	}
 
+	if (mode === 'hiddenGems' || mode === 'topRated') {
+		return copy.sort((a, b) => {
+			if (b.voteAverage !== a.voteAverage) {
+				return b.voteAverage - a.voteAverage;
+			}
+			return (b.popularity ?? 0) - (a.popularity ?? 0);
+		});
+	}
+
+	const scoreFor = (item: TitleCardItem): number => {
+		const weights =
+			item.mediaType === 'movie' ? moviePrefs.genreWeights : tvPrefs.genreWeights;
+		let boost = 0;
+		for (const gid of item.genreIds) {
+			boost += weights[gid] ?? 0;
+		}
+		return item.voteAverage * (1.0 + boost);
+	};
+
 	return copy.sort((a, b) => {
-		if (b.voteAverage !== a.voteAverage) {
-			return b.voteAverage - a.voteAverage;
+		const scoreA = scoreFor(a);
+		const scoreB = scoreFor(b);
+		if (scoreB !== scoreA) {
+			return scoreB - scoreA;
 		}
 		return (b.popularity ?? 0) - (a.popularity ?? 0);
 	});
@@ -277,11 +451,21 @@ export async function getDiscoveryBatch({
 	activeRegionProviderIds,
 	moviePage = 1,
 	tvPage = 1,
-	excludeKeys
+	excludeKeys,
+	ratedTitles = []
 }: DiscoveryBatchParams): Promise<DiscoveryBatchResult> {
 	const seen = new Set<string>(excludeKeys ?? []);
 	const movieSeen = new Set<string>(seen);
 	const tvSeen = new Set<string>(seen);
+
+	let moviePrefs = EMPTY_PREFERENCES;
+	let tvPrefs = EMPTY_PREFERENCES;
+
+	if (ratedTitles.length > 0 && options.mode === 'forYou') {
+		const resolved = await resolveRatedTitlesGenres(ratedTitles, locale, region);
+		moviePrefs = calculatePreferencesForType('movie', true, resolved);
+		tvPrefs = calculatePreferencesForType('tv', true, resolved);
+	}
 
 	const [movieBatch, tvBatch] = await Promise.all([
 		collectTypeBatch(
@@ -291,12 +475,27 @@ export async function getDiscoveryBatch({
 			region,
 			activeRegionProviderIds,
 			moviePage,
-			movieSeen
+			movieSeen,
+			moviePrefs
 		),
-		collectTypeBatch('tv', options, locale, region, activeRegionProviderIds, tvPage, tvSeen)
+		collectTypeBatch(
+			'tv',
+			options,
+			locale,
+			region,
+			activeRegionProviderIds,
+			tvPage,
+			tvSeen,
+			tvPrefs
+		)
 	]);
 
-	const merged = sortDiscoveryItems([...movieBatch.items, ...tvBatch.items], options.mode);
+	const merged = sortDiscoveryItems(
+		[...movieBatch.items, ...tvBatch.items],
+		options.mode,
+		moviePrefs,
+		tvPrefs
+	);
 
 	return {
 		items: merged,

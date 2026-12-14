@@ -2,11 +2,16 @@
 	import '$lib/styles/tokens.css';
 	import '$lib/styles/global.css';
 	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import AppFooter from '$lib/components/core/AppFooter.svelte';
 	import AppHeader from '$lib/components/core/AppHeader.svelte';
+	import AppShell from '$lib/components/core/AppShell.svelte';
 	import ConsentBanner from '$lib/components/core/ConsentBanner.svelte';
+	import SnackBar from '$lib/components/core/SnackBar.svelte';
+	import { hydrateLastSearchQuery } from '$lib/stores/search-state.svelte';
+	import { userLists } from '$lib/stores/user-lists.svelte';
 	import { initAnalytics, trackPageView } from '$lib/utils/analytics.svelte';
-	import { onMount, tick, type Snippet } from 'svelte';
+	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
 
 	interface Props {
@@ -16,7 +21,28 @@
 
 	let { data, children }: Props = $props();
 
+	untrack(() => {
+		userLists.hydrate({
+			user: data.user,
+			watchlist: data.watchlist,
+			rateslist: data.rateslist,
+			episodeRatings: data.episodeRatings
+		});
+	});
+
+	$effect(() => {
+		userLists.hydrate({
+			user: data.user,
+			watchlist: data.watchlist,
+			rateslist: data.rateslist,
+			episodeRatings: data.episodeRatings
+		});
+	});
+
+	const isLanding = $derived(page.url.pathname === '/' && !data.user);
+
 	onMount(() => {
+		hydrateLastSearchQuery();
 		initAnalytics();
 	});
 
@@ -27,11 +53,19 @@
 	});
 </script>
 
-<AppHeader locale={data.locale} region={data.region} />
+{#if isLanding}
+	<AppHeader locale={data.locale} region={data.region} />
 
-<main id="main-content">
-	{@render children()}
-</main>
+	<main id="main-content">
+		{@render children()}
+	</main>
 
-<AppFooter locale={data.locale} />
+	<AppFooter locale={data.locale} />
+{:else}
+	<AppShell locale={data.locale} user={data.user}>
+		{@render children()}
+	</AppShell>
+{/if}
+
+<SnackBar locale={data.locale} />
 <ConsentBanner locale={data.locale} />

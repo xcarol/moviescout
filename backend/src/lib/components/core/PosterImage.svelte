@@ -9,7 +9,9 @@
 		| 'tvshow-backdrop'
 		| 'person'
 		| 'backdrop'
-		| 'provider';
+		| 'provider'
+		| 'account'
+		| 'user';
 
 	const FALLBACK_ASSETS: Record<PosterFallbackType, string> = {
 		movie: '/assets/movie.png',
@@ -18,7 +20,9 @@
 		'tvshow-backdrop': '/assets/tvshow-backdrop.png',
 		person: '/assets/person.png',
 		backdrop: '/assets/backdrop-placeholder.png',
-		provider: '/assets/provider-placeholder.png'
+		provider: '/assets/provider-placeholder.png',
+		account: '/assets/account.png',
+		user: '/assets/user.png'
 	};
 
 	interface Props {

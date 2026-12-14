@@ -8,3 +8,20 @@ export function redirectToCanonicalEntity(basePath: string, rawId: string): neve
 	}
 	redirect(302, `${basePath}/${id}`);
 }
+
+export function sanitizeNextPath(
+	raw: string | null | undefined,
+	fallback = '/watchlist'
+): string {
+	if (!raw) return fallback;
+	const trimmed = raw.trim();
+	if (
+		!trimmed.startsWith('/') ||
+		trimmed.startsWith('//') ||
+		trimmed.startsWith('/login') ||
+		trimmed.startsWith('/auth/')
+	) {
+		return fallback;
+	}
+	return trimmed;
+}

@@ -11,6 +11,7 @@
 		type SupportedLocale
 	} from '$lib/i18n';
 	import type { TitleDetails } from '$lib/types/tmdb';
+	import { userLists } from '$lib/stores/user-lists.svelte';
 	import { getPrimaryHeaderCredit } from '$lib/utils/credits';
 	import AppPromoBanner from '../core/AppPromoBanner.svelte';
 	import ClickableNames from '../core/ClickableNames.svelte';
@@ -22,8 +23,10 @@
 	import PosterImage from '../core/PosterImage.svelte';
 	import PersonChip from '../people/PersonChip.svelte';
 	import RatingBadges from './RatingBadges.svelte';
+	import TitleActionButtons from './TitleActionButtons.svelte';
 	import TitleChip from './TitleChip.svelte';
 	import TrailerModal from './TrailerModal.svelte';
+	import UserRateControls from './UserRateControls.svelte';
 	import WatchProviders from './WatchProviders.svelte';
 
 	interface Props {
@@ -111,6 +114,14 @@
 			return a.seasonNumber - b.seasonNumber;
 		})
 	);
+
+	const actionTarget = $derived({
+		id: details.id,
+		mediaType: details.mediaType,
+		title: details.title,
+		posterPath: details.posterPath,
+		voteAverage: details.voteAverage
+	});
 </script>
 
 <article class="detail-page content-container">
@@ -170,6 +181,21 @@
 				<p class="tagline">{details.tagline}</p>
 			{/if}
 
+			<div class="header-actions-bar">
+				<TitleActionButtons
+					target={actionTarget}
+					{locale}
+					status={details.status}
+					order="detail"
+				/>
+				<TrailerModal
+					videos={details.videos}
+					playLabel={tw(locale, 'playTrailer')}
+					closeLabel={tw(locale, 'close')}
+					trailerLabel={t(locale, 'trailer')}
+				/>
+			</div>
+
 			<div class="actions-row">
 				<RatingBadges
 					tmdbVoteAverage={details.voteAverage}
@@ -178,12 +204,9 @@
 					{isUnreleased}
 					notReleasedText={t(locale, 'notReleasedYet')}
 				/>
-				<TrailerModal
-					videos={details.videos}
-					playLabel={tw(locale, 'playTrailer')}
-					closeLabel={tw(locale, 'close')}
-					trailerLabel={t(locale, 'trailer')}
-				/>
+				{#if !isUnreleased}
+					<UserRateControls target={actionTarget} {locale} status={details.status} />
+				{/if}
 			</div>
 		</header>
 	</div>
@@ -276,7 +299,7 @@
 	{/if}
 
 	<section class="section-block">
-		<AppPromoBanner {locale} />
+		<AppPromoBanner {locale} compact={userLists.isLoggedIn} />
 	</section>
 
 	{#if !isMovie && visibleSeasons.length > 0}
@@ -464,6 +487,18 @@
 		color: var(--color-text-muted);
 		font-style: italic;
 		font-size: var(--text-body-md);
+	}
+
+	.header-actions-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-md);
+		width: 100%;
+		box-sizing: border-box;
+		padding-inline-start: var(--space-sm);
+		margin-block-start: var(--space-xxs);
 	}
 
 	.actions-row {
