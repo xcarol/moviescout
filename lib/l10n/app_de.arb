@@ -859,5 +859,7 @@
   "tmdbTranslationInjected": "Felder mit der Übersetzung ausgefüllt. Überprüfe und speichere deine Änderungen auf TMDb.",
   "@tmdbTranslationInjected": {},
   "tmdbFieldsNotFound": "Bearbeitungsfelder wurden hier nicht erkannt. Öffne die Übersetzungsfelder und tippe auf Felder ausfüllen.",
-  "@tmdbFieldsNotFound": {}
+  "@tmdbFieldsNotFound": {},
+  "sessionExpiredMessage": "Deine Sitzung wurde unerwartet beendet. Bitte melde dich erneut an.",
+  "@sessionExpiredMessage": {}
 }

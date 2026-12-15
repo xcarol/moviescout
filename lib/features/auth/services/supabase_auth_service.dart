@@ -1,14 +1,20 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:moviescout/core/navigation/app_navigator.dart';
+import 'package:moviescout/core/navigation/deep_link_service.dart';
 import 'package:moviescout/core/services/app_service.dart';
 import 'package:moviescout/core/services/error_service.dart';
 import 'package:moviescout/core/services/cloud_database_service.dart';
 import 'package:moviescout/core/utils/app_constants.dart';
 import 'package:moviescout/core/utils/save_logs.dart';
+import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/features/settings/services/preferences_service.dart';
+import 'package:moviescout/l10n/app_localizations.dart';
+import 'package:moviescout/main.dart';
 
 class SupabaseAuthService extends ChangeNotifier {
   static final SupabaseAuthService _instance = SupabaseAuthService._internal();
@@ -284,6 +290,32 @@ class SupabaseAuthService extends ChangeNotifier {
     await _disconnectGoogleSignIn();
     await AppService().clearUserData();
     notifyListeners();
+    _showSessionExpiredMessage();
+  }
+
+  void _showSessionExpiredMessage() {
+    void show() {
+      final context = scaffoldMessengerKey.currentContext ??
+          DeepLinkService().navigatorKey.currentContext;
+      final loc = context != null ? AppLocalizations.of(context) : null;
+      final message = loc?.sessionExpiredMessage ??
+          'Your session was closed unexpectedly. Please sign in again.';
+      final actionLabel = loc?.login ?? 'Login';
+
+      SnackMessage.showActionSnackBar(
+        message: message,
+        actionLabel: actionLabel,
+        onAction: () {
+          DeepLinkService().navigatorKey.currentContext?.toLogin();
+        },
+      );
+    }
+
+    if (scaffoldMessengerKey.currentState != null) {
+      show();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => show());
+    }
   }
 
   Future<void> signOut() async {
