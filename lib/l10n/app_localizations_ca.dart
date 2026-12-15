@@ -1284,4 +1284,11 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'La teva sessió s\'ha tancat de manera inesperada. Torna a iniciar sessió.';
+
+  @override
+  String get tmdbSaveTranslation => 'Desar a TMDb';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'No s\'ha trobat el botó de desar en aquesta pàgina.';
 }

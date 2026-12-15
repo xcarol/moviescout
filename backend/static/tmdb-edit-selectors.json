@@ -50,5 +50,14 @@
     "homepage",
     "imdb",
     "status"
+  ],
+  "save_selectors": [
+    "input[type=\"submit\"][name=\"commit\"]",
+    "button[type=\"submit\"][name=\"commit\"]",
+    "input[type=\"submit\"]",
+    "button[type=\"submit\"]",
+    "#save",
+    "button[name=\"save\"]",
+    "input[name=\"save\"]"
   ]
 }

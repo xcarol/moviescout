@@ -61,6 +61,16 @@ class TmdbEditSelectorsConfig {
     'status',
   ];
 
+  static const List<String> defaultSaveSelectors = [
+    'input[type="submit"][name="commit"]',
+    'button[type="submit"][name="commit"]',
+    'input[type="submit"]',
+    'button[type="submit"]',
+    '#save',
+    'button[name="save"]',
+    'input[name="save"]',
+  ];
+
   final String loginPathToken;
   final String loginFormSelector;
   final List<String> titleSelectors;
@@ -68,7 +78,9 @@ class TmdbEditSelectorsConfig {
   final List<String> biographySelectors;
   final List<String> excludedTitleKeywords;
   final List<String> excludedFallbackInputKeywords;
+  final List<String> saveSelectors;
   final String? customScriptTemplate;
+  final String? customSaveScriptTemplate;
 
   const TmdbEditSelectorsConfig({
     this.loginPathToken = defaultLoginPathToken,
@@ -78,7 +90,9 @@ class TmdbEditSelectorsConfig {
     this.biographySelectors = defaultBiographySelectors,
     this.excludedTitleKeywords = defaultExcludedTitleKeywords,
     this.excludedFallbackInputKeywords = defaultExcludedFallbackInputKeywords,
+    this.saveSelectors = defaultSaveSelectors,
     this.customScriptTemplate,
+    this.customSaveScriptTemplate,
   });
 
   static List<String> _parseStringList(
@@ -98,6 +112,8 @@ class TmdbEditSelectorsConfig {
     final loginForm = json['login_form_selector']?.toString().trim() ?? '';
     final customTemplate =
         json['custom_script_template']?.toString().trim() ?? '';
+    final customSaveTemplate =
+        json['custom_save_script_template']?.toString().trim() ?? '';
 
     return TmdbEditSelectorsConfig(
       loginPathToken: loginPath.isNotEmpty ? loginPath : defaultLoginPathToken,
@@ -123,7 +139,13 @@ class TmdbEditSelectorsConfig {
         json['excluded_fallback_input_keywords'],
         defaultExcludedFallbackInputKeywords,
       ),
+      saveSelectors: _parseStringList(
+        json['save_selectors'],
+        defaultSaveSelectors,
+      ),
       customScriptTemplate: customTemplate.isNotEmpty ? customTemplate : null,
+      customSaveScriptTemplate:
+          customSaveTemplate.isNotEmpty ? customSaveTemplate : null,
     );
   }
 }
@@ -320,6 +342,104 @@ class TmdbEditScript {
     descSelector: descMatch ? descMatch.selector : null,
     formDebug: formDebug
   });
+})();
+''';
+  }
+
+  static String buildSaveScript({
+    required TranslationContentType contentType,
+    TmdbEditSelectorsConfig? config,
+  }) {
+    final activeConfig = config ?? _config;
+    final customSaveTemplate = activeConfig.customSaveScriptTemplate;
+    if (customSaveTemplate != null && customSaveTemplate.isNotEmpty) {
+      return customSaveTemplate;
+    }
+
+    final isPerson = contentType == TranslationContentType.person;
+    final loginPathJson = jsonEncode(activeConfig.loginPathToken);
+    final loginFormJson = jsonEncode(activeConfig.loginFormSelector);
+    final descSelectorsJson = jsonEncode(
+      isPerson
+          ? activeConfig.biographySelectors
+          : activeConfig.overviewSelectors,
+    );
+    final titleSelectorsJson = jsonEncode(activeConfig.titleSelectors);
+    final saveSelectorsJson = jsonEncode(activeConfig.saveSelectors);
+
+    return '''
+(function() {
+  var loginPathToken = $loginPathJson;
+  var loginFormSelector = $loginFormJson;
+  var path = (window.location && window.location.pathname) ? window.location.pathname : '';
+  if ((loginPathToken && path.indexOf(loginPathToken) !== -1) ||
+      (loginFormSelector && document.querySelector(loginFormSelector))) {
+    return JSON.stringify({ status: 'login' });
+  }
+
+  var descSelectors = $descSelectorsJson;
+  var titleSelectors = $titleSelectorsJson;
+  var saveSelectors = $saveSelectorsJson;
+
+  function findFormScope() {
+    var fieldSelectors = descSelectors.concat(titleSelectors);
+    for (var i = 0; i < fieldSelectors.length; i++) {
+      var list = document.querySelectorAll(fieldSelectors[i]);
+      for (var j = 0; j < list.length; j++) {
+        if (list[j] && list[j].form) return list[j].form;
+      }
+    }
+    return document;
+  }
+
+  function isClickableSubmit(el) {
+    if (!el || el.disabled) return false;
+    var style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    var rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    var meta = ((el.name || '') + ' ' + (el.id || '') + ' ' +
+        (el.value || '') + ' ' + (el.textContent || '')).toLowerCase();
+    return meta.indexOf('search') === -1 &&
+      meta.indexOf('login') === -1 &&
+      meta.indexOf('delete') === -1 &&
+      meta.indexOf('cancel') === -1;
+  }
+
+  var scope = findFormScope();
+  var target = null;
+  var matchedSelector = null;
+
+  for (var i = 0; i < saveSelectors.length && !target; i++) {
+    var list = scope.querySelectorAll(saveSelectors[i]);
+    for (var j = 0; j < list.length; j++) {
+      if (isClickableSubmit(list[j])) {
+        target = list[j];
+        matchedSelector = saveSelectors[i];
+        break;
+      }
+    }
+  }
+
+  if (!target && scope !== document) {
+    for (var k = 0; k < saveSelectors.length && !target; k++) {
+      var docList = document.querySelectorAll(saveSelectors[k]);
+      for (var m = 0; m < docList.length; m++) {
+        if (isClickableSubmit(docList[m])) {
+          target = docList[m];
+          matchedSelector = saveSelectors[k];
+          break;
+        }
+      }
+    }
+  }
+
+  if (!target) {
+    return JSON.stringify({ status: 'not_found' });
+  }
+
+  target.click();
+  return JSON.stringify({ status: 'saved', selector: matchedSelector });
 })();
 ''';
   }

@@ -1282,6 +1282,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'Tu sesión se ha cerrado de forma inesperada. Por favor, inicia sesión de nuevo.';
+
+  @override
+  String get tmdbSaveTranslation => 'Guardar en TMDb';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'No se ha encontrado el botón de guardar en esta página.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -2562,4 +2569,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get sessionExpiredMessage =>
       'Tu sesión se ha cerrado de forma inesperada. Por favor, inicia sesión de nuevo.';
+
+  @override
+  String get tmdbSaveTranslation => 'Guardar en TMDb';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'No se encontró el botón de guardar en esta página.';
 }

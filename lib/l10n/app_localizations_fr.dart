@@ -1287,4 +1287,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'Votre session s\'est fermée de manière inattendue. Veuillez vous reconnecter.';
+
+  @override
+  String get tmdbSaveTranslation => 'Enregistrer sur TMDb';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'Le bouton d\'enregistrement est introuvable sur cette page.';
 }

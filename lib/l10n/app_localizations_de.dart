@@ -1284,4 +1284,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'Deine Sitzung wurde unerwartet beendet. Bitte melde dich erneut an.';
+
+  @override
+  String get tmdbSaveTranslation => 'Auf TMDb speichern';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'Speichern-Schaltfläche wurde auf dieser Seite nicht gefunden.';
 }

@@ -861,5 +861,9 @@
   "tmdbFieldsNotFound": "Bearbeitungsfelder wurden hier nicht erkannt. Öffne die Übersetzungsfelder und tippe auf Felder ausfüllen.",
   "@tmdbFieldsNotFound": {},
   "sessionExpiredMessage": "Deine Sitzung wurde unerwartet beendet. Bitte melde dich erneut an.",
-  "@sessionExpiredMessage": {}
+  "@sessionExpiredMessage": {},
+  "tmdbSaveTranslation": "Auf TMDb speichern",
+  "@tmdbSaveTranslation": {},
+  "tmdbSaveButtonNotFound": "Speichern-Schaltfläche wurde auf dieser Seite nicht gefunden.",
+  "@tmdbSaveButtonNotFound": {}
 }

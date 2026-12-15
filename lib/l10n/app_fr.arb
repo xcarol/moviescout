@@ -861,5 +861,9 @@
   "tmdbFieldsNotFound": "Les champs d'édition n'ont pas été détectés ici. Ouvrez les champs de traduction et appuyez sur Remplir les champs.",
   "@tmdbFieldsNotFound": {},
   "sessionExpiredMessage": "Votre session s'est fermée de manière inattendue. Veuillez vous reconnecter.",
-  "@sessionExpiredMessage": {}
+  "@sessionExpiredMessage": {},
+  "tmdbSaveTranslation": "Enregistrer sur TMDb",
+  "@tmdbSaveTranslation": {},
+  "tmdbSaveButtonNotFound": "Le bouton d'enregistrement est introuvable sur cette page.",
+  "@tmdbSaveButtonNotFound": {}
 }

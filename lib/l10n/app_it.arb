@@ -861,5 +861,9 @@
   "tmdbFieldsNotFound": "Campi di modifica non rilevati qui. Apri i campi di traduzione e tocca Compila campi.",
   "@tmdbFieldsNotFound": {},
   "sessionExpiredMessage": "La tua sessione è stata chiusa in modo imprevisto. Effettua nuovamente l'accesso.",
-  "@sessionExpiredMessage": {}
+  "@sessionExpiredMessage": {},
+  "tmdbSaveTranslation": "Salva su TMDb",
+  "@tmdbSaveTranslation": {},
+  "tmdbSaveButtonNotFound": "Pulsante di salvataggio non trovato in questa pagina.",
+  "@tmdbSaveButtonNotFound": {}
 }
