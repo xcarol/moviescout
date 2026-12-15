@@ -859,5 +859,7 @@
   "tmdbTranslationInjected": "Camps omplerts amb la traducció. Revisa'ls i desa els canvis a TMDb.",
   "@tmdbTranslationInjected": {},
   "tmdbFieldsNotFound": "No s'han detectat els camps d'edició aquí. Obre els camps de traducció i prem Omplir camps.",
-  "@tmdbFieldsNotFound": {}
+  "@tmdbFieldsNotFound": {},
+  "sessionExpiredMessage": "La teva sessió s'ha tancat de manera inesperada. Torna a iniciar sessió.",
+  "@sessionExpiredMessage": {}
 }

@@ -859,5 +859,7 @@
   "tmdbTranslationInjected": "Eremuak itzulpenarekin bete dira. Berrikusi eta gorde aldaketak TMDb-n.",
   "@tmdbTranslationInjected": {},
   "tmdbFieldsNotFound": "Editatzeko eremuak ez dira hemen detektatu. Ireki itzulpen-eremuak eta sakatu Bete eremuak.",
-  "@tmdbFieldsNotFound": {}
+  "@tmdbFieldsNotFound": {},
+  "sessionExpiredMessage": "Zure saioa ustekabean itxi da. Mesedez, hasi saioa berriro.",
+  "@sessionExpiredMessage": {}
 }

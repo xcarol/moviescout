@@ -509,10 +509,11 @@
 	}
 
 	.pinned-toggle {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
+		justify-content: flex-start;
 		gap: var(--space-xs);
-		align-self: flex-start;
+		inline-size: 100%;
 		padding: var(--space-sm) var(--space-md) var(--space-xs);
 		border: none;
 		background: transparent;

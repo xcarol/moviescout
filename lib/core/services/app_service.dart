@@ -47,6 +47,10 @@ class AppService extends ChangeNotifier {
     _providerService?.clearProvidersStatus();
     await _aiService?.clearUserSettings();
 
+    final prefs = PreferencesService().prefs;
+    await prefs.remove(AppConstants.pendingNotificationSyncs);
+    await prefs.remove(AppConstants.savedNotifications);
+
     await _discoverlistService?.retrieveDiscoverlist(
       LanguageService().locale,
       forceUpdate: true,

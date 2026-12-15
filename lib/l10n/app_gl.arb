@@ -859,5 +859,7 @@
   "tmdbTranslationInjected": "Campos enchidos coa tradución. Revísaos e garda os cambios en TMDb.",
   "@tmdbTranslationInjected": {},
   "tmdbFieldsNotFound": "Non se detectaron os campos de edición aquí. Abre os campos de tradución e preme Encher campos.",
-  "@tmdbFieldsNotFound": {}
+  "@tmdbFieldsNotFound": {},
+  "sessionExpiredMessage": "A túa sesión pechouse de xeito inesperado. Por favor, inicia sesión de novo.",
+  "@sessionExpiredMessage": {}
 }

@@ -859,5 +859,7 @@
   "tmdbTranslationInjected": "Champs remplis avec la traduction. Vérifiez et enregistrez vos modifications sur TMDb.",
   "@tmdbTranslationInjected": {},
   "tmdbFieldsNotFound": "Les champs d'édition n'ont pas été détectés ici. Ouvrez les champs de traduction et appuyez sur Remplir les champs.",
-  "@tmdbFieldsNotFound": {}
+  "@tmdbFieldsNotFound": {},
+  "sessionExpiredMessage": "Votre session s'est fermée de manière inattendue. Veuillez vous reconnecter.",
+  "@sessionExpiredMessage": {}
 }

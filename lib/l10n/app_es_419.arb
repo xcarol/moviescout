@@ -859,5 +859,7 @@
   "tmdbTranslationInjected": "Campos rellenados con la traducción. Revísalos y guarda los cambios en TMDb.",
   "@tmdbTranslationInjected": {},
   "tmdbFieldsNotFound": "No se han detectado los campos de edición aquí. Abre los campos de traducción y pulsa Rellenar campos.",
-  "@tmdbFieldsNotFound": {}
+  "@tmdbFieldsNotFound": {},
+  "sessionExpiredMessage": "Tu sesión se ha cerrado de forma inesperada. Por favor, inicia sesión de nuevo.",
+  "@sessionExpiredMessage": {}
 }

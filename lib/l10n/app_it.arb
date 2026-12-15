@@ -859,5 +859,7 @@
   "tmdbTranslationInjected": "Campi compilati con la traduzione. Controlla e salva le modifiche su TMDb.",
   "@tmdbTranslationInjected": {},
   "tmdbFieldsNotFound": "Campi di modifica non rilevati qui. Apri i campi di traduzione e tocca Compila campi.",
-  "@tmdbFieldsNotFound": {}
+  "@tmdbFieldsNotFound": {},
+  "sessionExpiredMessage": "La tua sessione è stata chiusa in modo imprevisto. Effettua nuovamente l'accesso.",
+  "@sessionExpiredMessage": {}
 }
