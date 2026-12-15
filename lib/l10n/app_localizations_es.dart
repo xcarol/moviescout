@@ -248,9 +248,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get followingOnly => 'Siguiendo';
 
   @override
-  String get emptyList => 'Nada por aquí.';
-
-  @override
   String get watchlistTitle => 'Por ver';
 
   @override
@@ -1289,6 +1286,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tmdbSaveButtonNotFound =>
       'No se ha encontrado el botón de guardar en esta página.';
+
+  @override
+  String get emptyNotificationsTitle => 'Sin notificaciones';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Aquí verás los avisos cuando algún título de tu lista esté disponible o se estrene una nueva temporada.';
+
+  @override
+  String get emptyRegionsFound => 'Ninguna región encontrada';
+
+  @override
+  String get emptyTranslationsTitle => 'Sin traducciones';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'No se ha encontrado ninguna traducción registrada para este título.';
+
+  @override
+  String get emptyCreditsTitle => 'Sin créditos';
+
+  @override
+  String get emptyCreditsMessage =>
+      'No hay ninguna película ni serie registrada para esta persona en este apartado.';
+
+  @override
+  String get emptyPeopleFound => 'Ninguna persona encontrada';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -1533,9 +1557,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get followingOnly => 'Siguiendo';
-
-  @override
-  String get emptyList => 'Nada por aquí.';
 
   @override
   String get watchlistTitle => 'Por ver';
@@ -2576,4 +2597,31 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get tmdbSaveButtonNotFound =>
       'No se encontró el botón de guardar en esta página.';
+
+  @override
+  String get emptyNotificationsTitle => 'Sin notificaciones';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Aquí verás los avisos cuando algún título de tu lista esté disponible o se estrene una nueva temporada.';
+
+  @override
+  String get emptyRegionsFound => 'Ninguna región encontrada';
+
+  @override
+  String get emptyTranslationsTitle => 'Sin traducciones';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'No se encontró ninguna traducción registrada para este título.';
+
+  @override
+  String get emptyCreditsTitle => 'Sin créditos';
+
+  @override
+  String get emptyCreditsMessage =>
+      'No hay ninguna película ni serie registrada para esta persona en esta sección.';
+
+  @override
+  String get emptyPeopleFound => 'Ninguna persona encontrada';
 }

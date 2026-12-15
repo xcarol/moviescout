@@ -250,9 +250,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get followingOnly => 'Suivi';
 
   @override
-  String get emptyList => 'Rien ici.';
-
-  @override
   String get watchlistTitle => 'Watchlist';
 
   @override
@@ -1294,4 +1291,31 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tmdbSaveButtonNotFound =>
       'Le bouton d\'enregistrement est introuvable sur cette page.';
+
+  @override
+  String get emptyNotificationsTitle => 'Aucune notification';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Vous verrez ici les alertes lorsque des titres de votre liste seront disponibles ou qu\'une nouvelle saison sortira.';
+
+  @override
+  String get emptyRegionsFound => 'Aucune région trouvée';
+
+  @override
+  String get emptyTranslationsTitle => 'Aucune traduction';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'Aucune traduction enregistrée n\'a été trouvée pour ce titre.';
+
+  @override
+  String get emptyCreditsTitle => 'Aucun crédit';
+
+  @override
+  String get emptyCreditsMessage =>
+      'Aucun film ni série n\'a été trouvé pour cette personne dans cette section.';
+
+  @override
+  String get emptyPeopleFound => 'Aucune personne trouvée';
 }

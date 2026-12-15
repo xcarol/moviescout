@@ -249,9 +249,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get followingOnly => 'Seguindo';
 
   @override
-  String get emptyList => 'Nada aqui.';
-
-  @override
   String get watchlistTitle => 'Watchlist';
 
   @override
@@ -1290,6 +1287,33 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get tmdbSaveButtonNotFound =>
       'Botão de salvar não encontrado nesta página.';
+
+  @override
+  String get emptyNotificationsTitle => 'Nenhuma notificação';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Você verá alertas aqui quando títulos da sua lista ficarem disponíveis ou uma nova temporada estrear.';
+
+  @override
+  String get emptyRegionsFound => 'Nenhuma região encontrada';
+
+  @override
+  String get emptyTranslationsTitle => 'Sem traduções';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'Nenhuma tradução registrada foi encontrada para este título.';
+
+  @override
+  String get emptyCreditsTitle => 'Nenhum crédito';
+
+  @override
+  String get emptyCreditsMessage =>
+      'Nenhum filme ou série foi encontrado para esta pessoa nesta seção.';
+
+  @override
+  String get emptyPeopleFound => 'Nenhuma pessoa encontrada';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -1535,9 +1559,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get followingOnly => 'Seguindo';
-
-  @override
-  String get emptyList => 'Nada aqui.';
 
   @override
   String get watchlistTitle => 'Watchlist';
@@ -2577,4 +2598,31 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get tmdbSaveButtonNotFound =>
       'Botão de guardar não encontrado nesta página.';
+
+  @override
+  String get emptyNotificationsTitle => 'Sem notificações';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Verá alertas aqui quando títulos da sua lista ficarem disponíveis ou estrear uma nova temporada.';
+
+  @override
+  String get emptyRegionsFound => 'Nenhuma região encontrada';
+
+  @override
+  String get emptyTranslationsTitle => 'Sem traduções';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'Não foi encontrada nenhuma tradução registada para este título.';
+
+  @override
+  String get emptyCreditsTitle => 'Sem créditos';
+
+  @override
+  String get emptyCreditsMessage =>
+      'Não foram encontrados filmes ou séries para esta pessoa nesta secção.';
+
+  @override
+  String get emptyPeopleFound => 'Nenhuma pessoa encontrada';
 }

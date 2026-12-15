@@ -167,8 +167,8 @@ Never display bare, unstyled `Text` widgets when a list or search result is empt
 ```dart
 AppEmptyState(
   imageAsset: 'assets/empty-search.png',
-  title: localizations.emptyList,
-  message: localizations.emptyListSubtitle, // optional
+  title: localizations.emptySearchTitle,
+  message: localizations.emptySearchMessage, // optional
   actionLabel: localizations.explore,     // optional
   onAction: () => ...                      // optional
 )

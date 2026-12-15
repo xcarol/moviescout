@@ -249,9 +249,6 @@ class AppLocalizationsEu extends AppLocalizations {
   String get followingOnly => 'Jarraian';
 
   @override
-  String get emptyList => 'Hemen ezer ez.';
-
-  @override
   String get watchlistTitle => 'ikusteko';
 
   @override
@@ -1287,4 +1284,31 @@ class AppLocalizationsEu extends AppLocalizations {
   @override
   String get tmdbSaveButtonNotFound =>
       'Ez da gordetzeko botoia aurkitu orri honetan.';
+
+  @override
+  String get emptyNotificationsTitle => 'Jakinarazpenik ez';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Zure zerrendako izenburu bat eskuragarri dagoenean edo denboraldi berri bat estreinatzen denean ikusiko dituzu abisuak hemen.';
+
+  @override
+  String get emptyRegionsFound => 'Ez da eskualderik aurkitu';
+
+  @override
+  String get emptyTranslationsTitle => 'Itzulpenik ez';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'Ez da izenburu honetarako erregistratutako itzulpenik aurkitu.';
+
+  @override
+  String get emptyCreditsTitle => 'Krediturik ez';
+
+  @override
+  String get emptyCreditsMessage =>
+      'Ez da pertsona honen filmik edo telesailik aurkitu atal honetan.';
+
+  @override
+  String get emptyPeopleFound => 'Ez da pertsonarik aurkitu';
 }

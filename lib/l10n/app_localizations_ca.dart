@@ -247,9 +247,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get followingOnly => 'Seguint';
 
   @override
-  String get emptyList => 'No hi ha ningú per aquí.';
-
-  @override
   String get watchlistTitle => 'Per veure';
 
   @override
@@ -1291,4 +1288,31 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get tmdbSaveButtonNotFound =>
       'No s\'ha trobat el botó de desar en aquesta pàgina.';
+
+  @override
+  String get emptyNotificationsTitle => 'Sense notificacions';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Aquí veuràs els avisos quan algun títol de la teva llista estigui disponible o s\'estreni una nova temporada.';
+
+  @override
+  String get emptyRegionsFound => 'Cap regió trobada';
+
+  @override
+  String get emptyTranslationsTitle => 'Sense traduccions';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'No s\'ha trobat cap traducció registrada per a aquest títol.';
+
+  @override
+  String get emptyCreditsTitle => 'Sense crèdits';
+
+  @override
+  String get emptyCreditsMessage =>
+      'No hi ha cap pel·lícula ni sèrie registrada per a aquesta persona en aquest apartat.';
+
+  @override
+  String get emptyPeopleFound => 'Cap persona trobada';
 }

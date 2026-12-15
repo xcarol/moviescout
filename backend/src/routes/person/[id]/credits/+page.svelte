@@ -385,7 +385,10 @@
 	</div>
 
 	{#if filteredCredits.length === 0}
-		<AppEmptyState title={t(data.locale, 'emptyList')} />
+		<AppEmptyState
+			title={localFilterText ? t(data.locale, 'emptySearchTitle') : t(data.locale, 'emptyCreditsTitle')}
+			message={localFilterText ? t(data.locale, 'emptySearchMessage') : t(data.locale, 'emptyCreditsMessage')}
+		/>
 	{:else}
 		<AdaptiveCardGrid>
 			{#each visibleCredits as credit (`${activeRole}-${credit.mediaType}-${credit.id}`)}
