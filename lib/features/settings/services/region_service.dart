@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:moviescout/core/services/error_service.dart';
+import 'package:moviescout/core/services/network_service.dart';
 import 'package:moviescout/features/settings/services/preferences_service.dart';
 import 'package:moviescout/features/settings/services/language_service.dart';
 import 'package:moviescout/features/watchlist/services/update_providers_worker.dart';
@@ -60,38 +61,45 @@ class RegionService with ChangeNotifier {
       UrlConstants.ipInfoUrl,
     ];
 
-    int retryCount = 0;
-    while (retryCount < 5) {
-      for (final url in endpoints) {
-        try {
-          final newRegion = await _fetchRegionFromUrl(url);
-          if (newRegion != null) {
-            if (_detectedRegion != newRegion) {
-              _detectedRegion = newRegion;
-              PreferencesService()
-                  .prefs
-                  .setString('detected_region', newRegion);
-              if (_manualRegion == null) {
-                UpdateProvidersWorker.dispatchAll();
+    if (await NetworkService.hasNetworkInterface()) {
+      const int maxRetries = 2;
+      int retryCount = 0;
+      while (retryCount < maxRetries) {
+        for (final url in endpoints) {
+          try {
+            final newRegion = await _fetchRegionFromUrl(url);
+            if (newRegion != null) {
+              if (_detectedRegion != newRegion) {
+                _detectedRegion = newRegion;
+                PreferencesService()
+                    .prefs
+                    .setString('detected_region', newRegion);
+                if (_manualRegion == null) {
+                  UpdateProvidersWorker.dispatchAll();
+                }
+                notifyListeners();
               }
-              notifyListeners();
+              return;
             }
-            return;
-          }
-        } catch (e, stackTrace) {
-          if (retryCount == 4 && url == endpoints.last) {
-            ErrorService.log(
-              e,
-              stackTrace: stackTrace,
-              userMessage: 'Error detecting region',
-            );
+          } catch (e, stackTrace) {
+            if (!await NetworkService.hasNetworkInterface()) {
+              retryCount = maxRetries;
+              break;
+            }
+            if (retryCount == maxRetries - 1 && url == endpoints.last) {
+              ErrorService.log(
+                e,
+                stackTrace: stackTrace,
+                userMessage: 'Error detecting region',
+              );
+            }
           }
         }
-      }
 
-      retryCount++;
-      if (retryCount < 5) {
-        await Future.delayed(const Duration(seconds: 2));
+        retryCount++;
+        if (retryCount < maxRetries) {
+          await Future.delayed(const Duration(seconds: 1));
+        }
       }
     }
 

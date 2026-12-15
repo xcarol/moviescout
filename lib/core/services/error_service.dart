@@ -5,6 +5,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:moviescout/main.dart';
+import 'package:moviescout/core/navigation/deep_link_service.dart';
 import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/core/utils/app_constants.dart';
@@ -59,7 +60,8 @@ class ErrorService {
     }
 
     if (showSnackBar) {
-      final context = scaffoldMessengerKey.currentContext;
+      final context = DeepLinkService().navigatorKey.currentContext ??
+          scaffoldMessengerKey.currentContext;
       String message = userMessage ?? '';
 
       if (context != null) {

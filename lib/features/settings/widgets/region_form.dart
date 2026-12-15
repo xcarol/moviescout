@@ -242,9 +242,11 @@ class _RegionFormState extends State<RegionForm> {
           child: Text(AppLocalizations.of(context)!.cancel),
         ),
         FilledButton(
-          onPressed: () {
-            Navigator.of(context).pop(_selectedRegion);
-          },
+          onPressed: (_isLoading || _hasError || itemCount == 0)
+              ? null
+              : () {
+                  Navigator.of(context).pop(_selectedRegion);
+                },
           child: Text(AppLocalizations.of(context)!.select),
         ),
       ],
