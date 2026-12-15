@@ -1,20 +1,32 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:moviescout/core/services/app_service.dart';
 import 'package:moviescout/core/services/error_service.dart';
 import 'package:moviescout/core/services/cloud_database_service.dart';
+import 'package:moviescout/core/utils/app_constants.dart';
 import 'package:moviescout/core/utils/save_logs.dart';
+import 'package:moviescout/features/settings/services/preferences_service.dart';
 
 class SupabaseAuthService extends ChangeNotifier {
   static final SupabaseAuthService _instance = SupabaseAuthService._internal();
   factory SupabaseAuthService() => _instance;
 
   Map<String, dynamic>? userProfile;
+  bool _isManualSignOut = false;
+  Future<void>? _activeCleanup;
 
   SupabaseAuthService._internal() {
     if (_supabase.auth.currentUser != null) {
+      unawaited(
+        PreferencesService().prefs.setBool(AppConstants.wasLoggedIn, true),
+      );
       fetchProfile();
+    } else if (PreferencesService().prefs.getBool(AppConstants.wasLoggedIn) ??
+        false) {
+      unawaited(Future.microtask(_handleUnexpectedSignOut));
     }
     _supabase.auth.onAuthStateChange.listen(
       (data) async {
@@ -24,8 +36,15 @@ class SupabaseAuthService extends ChangeNotifier {
             'AuthChangeEvent.signedOut (reason: ${data.signOutReason?.name ?? 'unknown'})',
             '== AUTH ==',
           ]);
+          if (!_isManualSignOut) {
+            await _handleUnexpectedSignOut();
+            return;
+          }
         }
         if (_supabase.auth.currentUser != null) {
+          await PreferencesService()
+              .prefs
+              .setBool(AppConstants.wasLoggedIn, true);
           await fetchProfile();
         } else {
           userProfile = null;
@@ -235,12 +254,44 @@ class SupabaseAuthService extends ChangeNotifier {
     }
   }
 
-  Future<void> signOut() async {
+  Future<void> _handleUnexpectedSignOut() {
+    final inFlight = _activeCleanup;
+    if (inFlight != null) return inFlight;
+
+    final future = _performFullCleanup().whenComplete(() {
+      _activeCleanup = null;
+    });
+    _activeCleanup = future;
+    return future;
+  }
+
+  Future<void> _disconnectGoogleSignIn() async {
+    if (kIsWeb) return;
     try {
-      if (!kIsWeb) {
-        await GoogleSignIn.instance.disconnect();
-      }
+      await GoogleSignIn.instance.disconnect();
+    } catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        stackTrace: stackTrace,
+        reportToCrashlytics: false,
+      );
+    }
+  }
+
+  Future<void> _performFullCleanup() async {
+    userProfile = null;
+    await PreferencesService().prefs.setBool(AppConstants.wasLoggedIn, false);
+    await _disconnectGoogleSignIn();
+    await AppService().clearUserData();
+    notifyListeners();
+  }
+
+  Future<void> signOut() async {
+    _isManualSignOut = true;
+    try {
+      await _disconnectGoogleSignIn();
       await _supabase.auth.signOut();
+      await PreferencesService().prefs.setBool(AppConstants.wasLoggedIn, false);
       userProfile = null;
       notifyListeners();
     } catch (e, stackTrace) {
@@ -249,10 +300,13 @@ class SupabaseAuthService extends ChangeNotifier {
         userMessage: 'Error on sign out',
         stackTrace: stackTrace,
       );
+    } finally {
+      _isManualSignOut = false;
     }
   }
 
   Future<bool> deleteAccount() async {
+    _isManualSignOut = true;
     try {
       final user = _supabase.auth.currentUser;
       if (user == null) return false;
@@ -261,16 +315,10 @@ class SupabaseAuthService extends ChangeNotifier {
         () => _supabase.rpc('delete_user_account'),
       );
 
-      if (!kIsWeb) {
-        try {
-          await GoogleSignIn.instance.disconnect();
-        } catch (e, stackTrace) {
-          ErrorService.log(e,
-              stackTrace: stackTrace, reportToCrashlytics: false);
-        }
-      }
+      await _disconnectGoogleSignIn();
 
       await _supabase.auth.signOut();
+      await PreferencesService().prefs.setBool(AppConstants.wasLoggedIn, false);
       userProfile = null;
       notifyListeners();
       return true;
@@ -281,6 +329,8 @@ class SupabaseAuthService extends ChangeNotifier {
         stackTrace: stackTrace,
       );
       return false;
+    } finally {
+      _isManualSignOut = false;
     }
   }
 }
