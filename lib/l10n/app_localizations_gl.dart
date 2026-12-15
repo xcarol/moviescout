@@ -1283,4 +1283,11 @@ class AppLocalizationsGl extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'A túa sesión pechouse de xeito inesperado. Por favor, inicia sesión de novo.';
+
+  @override
+  String get tmdbSaveTranslation => 'Gardar en TMDb';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'Non se atopou o botón de gardar nesta páxina.';
 }

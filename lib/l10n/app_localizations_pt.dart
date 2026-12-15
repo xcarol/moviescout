@@ -1283,6 +1283,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'Sua sessão foi encerrada inesperadamente. Por favor, faça login novamente.';
+
+  @override
+  String get tmdbSaveTranslation => 'Salvar no TMDb';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'Botão de salvar não encontrado nesta página.';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2563,4 +2570,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get sessionExpiredMessage =>
       'A tua sessão foi encerrada inesperadamente. Por favor, inicia sessão novamente.';
+
+  @override
+  String get tmdbSaveTranslation => 'Guardar no TMDb';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'Botão de guardar não encontrado nesta página.';
 }

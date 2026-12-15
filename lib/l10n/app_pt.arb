@@ -861,5 +861,9 @@
   "tmdbFieldsNotFound": "Campos de edição não detectados aqui. Abra os campos de tradução e toque em Preencher campos.",
   "@tmdbFieldsNotFound": {},
   "sessionExpiredMessage": "Sua sessão foi encerrada inesperadamente. Por favor, faça login novamente.",
-  "@sessionExpiredMessage": {}
+  "@sessionExpiredMessage": {},
+  "tmdbSaveTranslation": "Salvar no TMDb",
+  "@tmdbSaveTranslation": {},
+  "tmdbSaveButtonNotFound": "Botão de salvar não encontrado nesta página.",
+  "@tmdbSaveButtonNotFound": {}
 }

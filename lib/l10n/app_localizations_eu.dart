@@ -1280,4 +1280,11 @@ class AppLocalizationsEu extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'Zure saioa ustekabean itxi da. Mesedez, hasi saioa berriro.';
+
+  @override
+  String get tmdbSaveTranslation => 'Gorde TMDb-n';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'Ez da gordetzeko botoia aurkitu orri honetan.';
 }

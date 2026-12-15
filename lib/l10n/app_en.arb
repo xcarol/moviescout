@@ -861,5 +861,9 @@
   "tmdbFieldsNotFound": "Edit fields were not detected here. Open the translation fields and tap Fill fields.",
   "@tmdbFieldsNotFound": {},
   "sessionExpiredMessage": "Your session was closed unexpectedly. Please sign in again.",
-  "@sessionExpiredMessage": {}
+  "@sessionExpiredMessage": {},
+  "tmdbSaveTranslation": "Save on TMDb",
+  "@tmdbSaveTranslation": {},
+  "tmdbSaveButtonNotFound": "Save button was not found on this page.",
+  "@tmdbSaveButtonNotFound": {}
 }

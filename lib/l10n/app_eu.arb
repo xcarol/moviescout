@@ -861,5 +861,9 @@
   "tmdbFieldsNotFound": "Editatzeko eremuak ez dira hemen detektatu. Ireki itzulpen-eremuak eta sakatu Bete eremuak.",
   "@tmdbFieldsNotFound": {},
   "sessionExpiredMessage": "Zure saioa ustekabean itxi da. Mesedez, hasi saioa berriro.",
-  "@sessionExpiredMessage": {}
+  "@sessionExpiredMessage": {},
+  "tmdbSaveTranslation": "Gorde TMDb-n",
+  "@tmdbSaveTranslation": {},
+  "tmdbSaveButtonNotFound": "Ez da gordetzeko botoia aurkitu orri honetan.",
+  "@tmdbSaveButtonNotFound": {}
 }

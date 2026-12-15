@@ -1278,4 +1278,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sessionExpiredMessage =>
       'La tua sessione è stata chiusa in modo imprevisto. Effettua nuovamente l\'accesso.';
+
+  @override
+  String get tmdbSaveTranslation => 'Salva su TMDb';
+
+  @override
+  String get tmdbSaveButtonNotFound =>
+      'Pulsante di salvataggio non trovato in questa pagina.';
 }

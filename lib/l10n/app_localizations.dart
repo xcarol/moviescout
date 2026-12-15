@@ -2435,6 +2435,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session was closed unexpectedly. Please sign in again.'**
   String get sessionExpiredMessage;
+
+  /// No description provided for @tmdbSaveTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Save on TMDb'**
+  String get tmdbSaveTranslation;
+
+  /// No description provided for @tmdbSaveButtonNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Save button was not found on this page.'**
+  String get tmdbSaveButtonNotFound;
 }
 
 class _AppLocalizationsDelegate

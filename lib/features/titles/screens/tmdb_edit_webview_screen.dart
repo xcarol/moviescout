@@ -123,12 +123,14 @@ class _TmdbEditWebViewScreenState extends State<TmdbEditWebViewScreen>
   late final Uri _initialUri;
   Timer? _retryTimer;
   Timer? _injectedFeedbackTimer;
+  Timer? _savedFeedbackTimer;
   Timer? _insetDebounceTimer;
 
   double _progress = 0.0;
   double _settledBottomInset = 0.0;
   bool _backgroundInitialized = false;
   bool _showInjectedCheck = false;
+  bool _showSavedCheck = false;
   String? _statusBanner;
 
   bool get _hasTranslationToInject =>
@@ -197,6 +199,7 @@ class _TmdbEditWebViewScreenState extends State<TmdbEditWebViewScreen>
     WidgetsBinding.instance.removeObserver(this);
     _retryTimer?.cancel();
     _injectedFeedbackTimer?.cancel();
+    _savedFeedbackTimer?.cancel();
     _insetDebounceTimer?.cancel();
     super.dispose();
   }
@@ -287,6 +290,57 @@ class _TmdbEditWebViewScreenState extends State<TmdbEditWebViewScreen>
     }
   }
 
+  Future<void> _attemptSave() async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+
+    try {
+      final script = TmdbEditScript.buildSaveScript(
+        contentType: widget.contentType,
+      );
+      final raw = await _controller.runJavaScriptReturningResult(script);
+      if (!mounted) return;
+
+      final result = _decodeJsResult(raw);
+      if (kDebugMode) {
+        debugPrint('TMDb save result: $result');
+      }
+      final status = result?['status'] as String?;
+
+      if (status == 'login') {
+        setState(() {
+          _statusBanner = l10n.tmdbEditLoginRequired;
+        });
+        return;
+      }
+
+      if (status == 'saved') {
+        _savedFeedbackTimer?.cancel();
+        setState(() {
+          _statusBanner = null;
+          _showSavedCheck = true;
+        });
+        _savedFeedbackTimer = Timer(const Duration(seconds: 2), () {
+          if (mounted) {
+            setState(() {
+              _showSavedCheck = false;
+            });
+          }
+        });
+        return;
+      }
+
+      setState(() {
+        _statusBanner = l10n.tmdbSaveButtonNotFound;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _statusBanner = l10n.tmdbSaveButtonNotFound;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -308,6 +362,14 @@ class _TmdbEditWebViewScreenState extends State<TmdbEditWebViewScreen>
               ),
               onPressed: () => _attemptInjection(retryCount: 0, manual: true),
             ),
+          IconButton(
+            tooltip: l10n.tmdbSaveTranslation,
+            icon: Icon(
+              _showSavedCheck ? Icons.check : Icons.save,
+              color: _showSavedCheck ? colorScheme.primary : null,
+            ),
+            onPressed: _attemptSave,
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => _controller.reload(),
