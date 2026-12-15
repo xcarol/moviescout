@@ -100,6 +100,7 @@ class SupabaseAuthService extends ChangeNotifier {
         e,
         userMessage: 'Error updating profile privacy',
         stackTrace: stackTrace,
+        showSnackBar: true,
       );
     }
   }

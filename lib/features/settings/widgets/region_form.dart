@@ -8,6 +8,7 @@ import 'package:moviescout/features/settings/services/region_service.dart';
 import 'package:moviescout/features/settings/services/tmdb_provider_service.dart';
 import 'package:moviescout/core/utils/metadata_translator.dart';
 import 'package:moviescout/core/widgets/app_empty_state.dart';
+import 'package:moviescout/core/widgets/app_error_view.dart';
 import 'package:moviescout/core/widgets/text_filter_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -23,6 +24,7 @@ class RegionForm extends StatefulWidget {
 class _RegionFormState extends State<RegionForm> {
   late String? _selectedRegion;
   bool _isLoading = true;
+  bool _hasError = false;
   List<TmdbRegion> _allRegions = [];
   List<TmdbRegion> _filteredRegions = [];
 
@@ -57,6 +59,10 @@ class _RegionFormState extends State<RegionForm> {
   }
 
   Future<void> _loadRegions() async {
+    setState(() {
+      _isLoading = true;
+      _hasError = false;
+    });
     final providerService =
         Provider.of<TmdbProviderService>(context, listen: false);
     final regions = await providerService.getAvailableRegions();
@@ -65,6 +71,7 @@ class _RegionFormState extends State<RegionForm> {
         .compareTo(_normalize(_getRegionDisplayName(b))));
     setState(() {
       _allRegions = regions;
+      _hasError = providerService.regionsHasError && regions.isEmpty;
       _isLoading = false;
       _applyFilter();
     });
@@ -148,70 +155,84 @@ class _RegionFormState extends State<RegionForm> {
         height: MediaQuery.sizeOf(context).height * 0.65,
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
-            : Column(
-                children: [
-                  TextFilterWidget(
-                    controller: _filterController,
-                    focusNode: _focusNode,
-                    hintText: AppLocalizations.of(context)!.searchRegion,
-                    height: 36,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    onChanged: (value) {
-                      setState(() {
-                        _applyFilter(value);
-                      });
-                    },
-                    onCleared: () {
-                      setState(() {
-                        _applyFilter('');
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: itemCount == 0
-                        ? Center(
-                            child: SingleChildScrollView(
-                              child: AppEmptyState(
-                                imageAsset: 'assets/empty-search.png',
-                                imageHeight: 88.0,
-                                title: AppLocalizations.of(context)!
-                                    .emptyRegionsFound,
+            : _hasError
+                ? Center(
+                    child: SingleChildScrollView(
+                      child: AppErrorView(
+                        imageHeight: 88.0,
+                        title:
+                            AppLocalizations.of(context)!.errorMessageGeneric,
+                        message:
+                            AppLocalizations.of(context)!.networkErrorMessage,
+                        onRetry: _loadRegions,
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: [
+                      TextFilterWidget(
+                        controller: _filterController,
+                        focusNode: _focusNode,
+                        hintText: AppLocalizations.of(context)!.searchRegion,
+                        height: 36,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 8),
+                        onChanged: (value) {
+                          setState(() {
+                            _applyFilter(value);
+                          });
+                        },
+                        onCleared: () {
+                          setState(() {
+                            _applyFilter('');
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: itemCount == 0
+                            ? Center(
+                                child: SingleChildScrollView(
+                                  child: AppEmptyState(
+                                    imageAsset: 'assets/empty-search.png',
+                                    imageHeight: 88.0,
+                                    title: AppLocalizations.of(context)!
+                                        .emptyRegionsFound,
+                                  ),
+                                ),
+                              )
+                            : RadioGroup<String?>(
+                                groupValue: _selectedRegion,
+                                onChanged: (newValue) {
+                                  setState(() {
+                                    _selectedRegion = newValue;
+                                  });
+                                },
+                                child: ListView.separated(
+                                  itemCount: itemCount,
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(height: 6),
+                                  itemBuilder: (context, index) {
+                                    if (showAuto && index == 0) {
+                                      return _buildRadioTile(
+                                        value: null,
+                                        title: autoLabel,
+                                      );
+                                    }
+                                    final regionIndex =
+                                        showAuto ? index - 1 : index;
+                                    final region =
+                                        _filteredRegions[regionIndex];
+                                    return _buildRadioTile(
+                                      value: region.isoCode,
+                                      title: _getRegionDisplayName(region),
+                                    );
+                                  },
+                                ),
                               ),
-                            ),
-                          )
-                        : RadioGroup<String?>(
-                            groupValue: _selectedRegion,
-                            onChanged: (newValue) {
-                              setState(() {
-                                _selectedRegion = newValue;
-                              });
-                            },
-                            child: ListView.separated(
-                              itemCount: itemCount,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 6),
-                              itemBuilder: (context, index) {
-                                if (showAuto && index == 0) {
-                                  return _buildRadioTile(
-                                    value: null,
-                                    title: autoLabel,
-                                  );
-                                }
-                                final regionIndex =
-                                    showAuto ? index - 1 : index;
-                                final region = _filteredRegions[regionIndex];
-                                return _buildRadioTile(
-                                  value: region.isoCode,
-                                  title: _getRegionDisplayName(region),
-                                );
-                              },
-                            ),
-                          ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
       ),
       actions: [
         FilledButton.tonal(
@@ -221,9 +242,11 @@ class _RegionFormState extends State<RegionForm> {
           child: Text(AppLocalizations.of(context)!.cancel),
         ),
         FilledButton(
-          onPressed: () {
-            Navigator.of(context).pop(_selectedRegion);
-          },
+          onPressed: (_isLoading || _hasError || itemCount == 0)
+              ? null
+              : () {
+                  Navigator.of(context).pop(_selectedRegion);
+                },
           child: Text(AppLocalizations.of(context)!.select),
         ),
       ],

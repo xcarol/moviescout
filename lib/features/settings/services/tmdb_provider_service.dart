@@ -23,9 +23,13 @@ class TmdbProviderService extends TmdbBaseService with ChangeNotifier {
   Map<int, Map<String, String>> get providers => _providerMap;
   bool _isInitialized = false;
   bool _isInitializing = false;
+  bool _hasError = false;
+  bool _regionsHasError = false;
 
   bool get isInitialized => _isInitialized;
   bool get isInitializing => _isInitializing;
+  bool get hasError => _hasError;
+  bool get regionsHasError => _regionsHasError;
 
   @visibleForTesting
   set isInitialized(bool value) => _isInitialized = value;
@@ -108,24 +112,30 @@ class TmdbProviderService extends TmdbBaseService with ChangeNotifier {
 
     try {
       _isInitializing = true;
+      _hasError = false;
       _providerMap.clear();
 
       if (_getLocalProviders() == false) {
         await _retrieveProviders();
         await fetchProviders();
         _setLocalProviders(_providerMap);
+        _isInitialized = true;
       } else {
         _isInitialized = true;
         await fetchProviders();
       }
     } catch (error, stackTrace) {
+      if (_providerMap.isEmpty) {
+        _hasError = true;
+      } else {
+        _isInitialized = true;
+      }
       ErrorService.log(
         error,
         stackTrace: stackTrace,
         userMessage: 'Error initializing platforms',
       );
     } finally {
-      _isInitialized = true;
       _isInitializing = false;
       notifyListeners();
     }
@@ -328,6 +338,7 @@ class TmdbProviderService extends TmdbBaseService with ChangeNotifier {
       return _availableRegions;
     }
 
+    _regionsHasError = false;
     if (!forceRefresh && _getLocalRegions(currentLanguage)) {
       return _availableRegions;
     }
@@ -354,12 +365,14 @@ class TmdbProviderService extends TmdbBaseService with ChangeNotifier {
         _setLocalRegions(currentLanguage, regions);
         return _availableRegions;
       } else {
+        _regionsHasError = true;
         ErrorService.log(
           'Failed to load available regions: ${response.statusCode}',
           userMessage: 'Error loading regions',
         );
       }
     } catch (error, stackTrace) {
+      _regionsHasError = true;
       ErrorService.log(
         error,
         stackTrace: stackTrace,
@@ -369,6 +382,9 @@ class TmdbProviderService extends TmdbBaseService with ChangeNotifier {
 
     if (_availableRegions.isEmpty) {
       _getLocalRegions(currentLanguage, ignoreExpiry: true);
+    }
+    if (_availableRegions.isNotEmpty) {
+      _regionsHasError = false;
     }
     return _availableRegions;
   }

@@ -75,6 +75,7 @@ class _DiscoverListState extends State<DiscoverList> {
     _discoverlistWidget = ItemList(
       _discoverlistService,
       key: ValueKey('discoverlist'),
+      onRetry: () => _updateDiscoverList(forceUpdate: true),
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {

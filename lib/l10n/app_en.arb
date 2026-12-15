@@ -879,5 +879,7 @@
   "emptyCreditsMessage": "No movies or TV shows were found for this person in this section.",
   "@emptyCreditsMessage": {},
   "emptyPeopleFound": "No people found",
-  "@emptyPeopleFound": {}
+  "@emptyPeopleFound": {},
+  "retry": "Retry",
+  "@retry": {}
 }

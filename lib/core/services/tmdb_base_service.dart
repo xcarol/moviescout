@@ -7,17 +7,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:moviescout/core/services/error_service.dart';
+import 'package:moviescout/core/services/network_service.dart';
 import 'package:moviescout/features/settings/services/language_service.dart';
 import 'package:moviescout/features/settings/services/region_service.dart';
 import 'package:moviescout/features/settings/services/app_lifecycle_service.dart';
-import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/core/utils/app_constants.dart';
 
 enum ApiVersion { v3, v4 }
 
 const int _maxRequestsCount = 20;
-const int _initialDelayMs = 200;
-const int _maxDelayMs = 5000;
+const int _initialDelayMs = 400;
+const int _maxDelayMs = 2000;
+const int _maxRetries = 3;
+const Duration _requestTimeout = Duration(seconds: 8);
 
 class TmdbBaseService {
   static int _requestCount = 0;
@@ -56,11 +58,21 @@ class TmdbBaseService {
     return (delay * 2).compareTo(maxDelay) < 0 ? delay * 2 : maxDelay;
   }
 
+  bool _isTerminalOfflineError(Object error) {
+    final msg = error.toString().toLowerCase();
+    return msg.contains('network is unreachable') ||
+        msg.contains('no route to host');
+  }
+
   Future<dynamic> get(
     String query, {
     ApiVersion version = ApiVersion.v3,
     String accessToken = '',
   }) async {
+    if (!await NetworkService.hasNetworkInterface()) {
+      throw const SocketException('No network connection');
+    }
+
     final token = accessToken.isEmpty || version == ApiVersion.v3
         ? dotenv.env[AppConstants.tmdbApiRat]
         : accessToken;
@@ -82,72 +94,80 @@ class TmdbBaseService {
 
     _requestCount++;
 
-    int retryCount = 0;
-    const int maxRetries = 20;
+    try {
+      int retryCount = 0;
 
-    while (retryCount < maxRetries) {
-      try {
-        // Running in a browser http.get doesn't return a response for a non valid (2xx) server response.
-        // It sends an exception instead. Use android for debugging.
-        final response = await http.get(uri, headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        }).timeout(const Duration(seconds: 10));
+      while (retryCount < _maxRetries) {
+        try {
+          // Running in a browser http.get doesn't return a response for a non valid (2xx) server response.
+          // It sends an exception instead. Use android for debugging.
+          final response = await http.get(uri, headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': 'Bearer $token',
+          }).timeout(_requestTimeout);
 
-        if (response.statusCode == 429) {
-          final retryAfterHeader = response.headers['retry-after'];
-          final retrySeconds = int.tryParse(retryAfterHeader ?? '');
-          final waitDuration = retrySeconds != null && retrySeconds > 0
-              ? Duration(seconds: retrySeconds)
-              : const Duration(seconds: 2);
-          _rateLimitCooldownUntil = DateTime.now().add(waitDuration);
-          delay = await _handleRetry(
-              'TmdbBaseService get status 429', waitDuration, maxDelay);
+          if (response.statusCode == 429) {
+            final retryAfterHeader = response.headers['retry-after'];
+            final retrySeconds = int.tryParse(retryAfterHeader ?? '');
+            final waitDuration = retrySeconds != null && retrySeconds > 0
+                ? Duration(seconds: retrySeconds)
+                : const Duration(seconds: 2);
+            _rateLimitCooldownUntil = DateTime.now().add(waitDuration);
+            retryCount++;
+            if (retryCount >= _maxRetries) break;
+            delay = await _handleRetry(
+                'TmdbBaseService get status 429', waitDuration, maxDelay);
+            continue;
+          }
+
+          if (response.statusCode >= 500 && response.statusCode < 600) {
+            retryCount++;
+            if (retryCount >= _maxRetries) {
+              return response;
+            }
+            delay = await _handleRetry(
+                'TmdbBaseService get status ${response.statusCode}',
+                delay,
+                maxDelay);
+            continue;
+          }
+
+          return response;
+        } catch (error, stackTrace) {
+          final isTransient = error is http.ClientException ||
+              error is HandshakeException ||
+              error is SocketException ||
+              error is TimeoutException;
+
+          if (!isTransient) {
+            ErrorService.log(error, stackTrace: stackTrace);
+            rethrow;
+          }
+
+          final hasInterface = await NetworkService.hasNetworkInterface();
+          if (!hasInterface || _isTerminalOfflineError(error)) {
+            rethrow;
+          }
+
           retryCount++;
-          continue;
-        }
+          if (retryCount >= _maxRetries) {
+            rethrow;
+          }
 
-        if (response.statusCode >= 500 && response.statusCode < 600) {
           delay = await _handleRetry(
-              'TmdbBaseService get status ${response.statusCode}',
-              delay,
-              maxDelay);
-          retryCount++;
-          continue;
+            error.runtimeType.toString(),
+            delay,
+            maxDelay,
+          );
         }
-
-        _requestCount--;
-        return response;
-      } on http.ClientException {
-        delay = await _handleRetry('ClientException', delay, maxDelay);
-        retryCount++;
-      } on HandshakeException {
-        delay = await _handleRetry('HandshakeException', delay, maxDelay);
-        retryCount++;
-      } on SocketException {
-        delay = await _handleRetry('SocketException', delay, maxDelay);
-        retryCount++;
-      } on TimeoutException {
-        delay = await _handleRetry('TimeoutException', delay, maxDelay);
-        retryCount++;
-      } catch (error, stackTrace) {
-        _requestCount--;
-        ErrorService.log(
-          error,
-          stackTrace: stackTrace,
-        );
-        rethrow;
       }
+
+      throw HttpException(
+          'TmdbBaseService get failed after $_maxRetries retries for $uri');
+    } finally {
+      _requestCount--;
     }
-    _requestCount--;
-
-    SnackMessage.showSnackBar(
-      'TmdbBaseService get failed after $maxRetries retries for $uri',
-    );
-
-    throw HttpException(
-        'TmdbBaseService get failed after $maxRetries retries for $uri');
   }
 
   Future<dynamic> post(

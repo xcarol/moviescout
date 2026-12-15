@@ -879,5 +879,7 @@
   "emptyCreditsMessage": "No hi ha cap pel·lícula ni sèrie registrada per a aquesta persona en aquest apartat.",
   "@emptyCreditsMessage": {},
   "emptyPeopleFound": "Cap persona trobada",
-  "@emptyPeopleFound": {}
+  "@emptyPeopleFound": {},
+  "retry": "Torna-ho a provar",
+  "@retry": {}
 }

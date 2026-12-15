@@ -879,5 +879,7 @@
   "emptyCreditsMessage": "Für diese Person wurden in diesem Bereich keine Filme oder Serien gefunden.",
   "@emptyCreditsMessage": {},
   "emptyPeopleFound": "Keine Personen gefunden",
-  "@emptyPeopleFound": {}
+  "@emptyPeopleFound": {},
+  "retry": "Erneut versuchen",
+  "@retry": {}
 }

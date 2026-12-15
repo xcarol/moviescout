@@ -5,6 +5,7 @@ import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/core/theme/app_breakpoints.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/core/widgets/app_empty_state.dart';
+import 'package:moviescout/core/widgets/app_error_view.dart';
 import 'package:moviescout/core/navigation/app_navigator.dart';
 import 'package:moviescout/features/auth/screens/user_search_delegate.dart';
 import 'package:moviescout/features/auth/services/supabase_auth_service.dart';
@@ -79,6 +80,32 @@ class _FollowingListState extends State<FollowingList> {
         }
 
         if (followingService.followingUsers.isEmpty) {
+          if (followingService.hasError) {
+            final loc = AppLocalizations.of(context)!;
+            return CustomRefreshIndicator(
+              onRefresh: () async {
+                await followingService.fetchFollowingUsers(forceUpdate: true);
+              },
+              builder: customRefreshBuilder,
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Center(
+                      child: AppErrorView(
+                        title: loc.errorMessageGeneric,
+                        message: loc.networkErrorMessage,
+                        onRetry: () => followingService.fetchFollowingUsers(
+                            forceUpdate: true),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
           return emptyBody(isNotLoggedIn: false);
         }
 

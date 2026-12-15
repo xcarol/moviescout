@@ -6,6 +6,7 @@ import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/core/theme/app_breakpoints.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/core/widgets/app_empty_state.dart';
+import 'package:moviescout/core/widgets/app_error_view.dart';
 import 'package:moviescout/features/settings/services/preferences_service.dart';
 import 'package:moviescout/features/titles/services/tmdb_title_list_service.dart';
 import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
@@ -40,8 +41,14 @@ import 'package:moviescout/core/utils/ui_utils.dart';
 class ItemList extends StatefulWidget {
   final TmdbBaseListService listService;
   final TmdbTitleListService? titleListServiceSupport;
+  final VoidCallback? onRetry;
 
-  const ItemList(this.listService, {super.key, this.titleListServiceSupport});
+  const ItemList(
+    this.listService, {
+    super.key,
+    this.titleListServiceSupport,
+    this.onRetry,
+  });
 
   @override
   State<ItemList> createState() => _ItemListState();
@@ -156,20 +163,35 @@ class _ItemListState extends SearchableListState<ItemList> {
       ]),
       builder: (context, _) {
         final service = widget.listService;
-        final bool showEmptyMessage = !service.isDataLoading &&
+        final bool showErrorView = !service.isDataLoading &&
+            service.loadedItemCount == 0 &&
+            service.hasError;
+        final bool showEmptyMessage = !showErrorView &&
+            !service.isDataLoading &&
             service.loadedItemCount == 0 &&
             (service is TmdbDiscoverlistService ||
                 service.hasActiveFilter ||
                 (service is TmdbTitleListService && !service.listIsEmpty));
 
         Widget listView;
-        if (showEmptyMessage) {
+        if (showErrorView || showEmptyMessage) {
           final loc = AppLocalizations.of(context)!;
-          final bool isSearch = service is SearchService;
-          final String title =
-              isSearch ? loc.emptySearchTitle : loc.emptyDiscoveryTitle;
-          final String message =
-              isSearch ? loc.emptySearchMessage : loc.emptyDiscoveryMessage;
+          final Widget statusChild;
+          if (showErrorView) {
+            statusChild = AppErrorView(
+              title: loc.errorMessageGeneric,
+              message: loc.networkErrorMessage,
+              onRetry: widget.onRetry,
+            );
+          } else {
+            final bool isSearch = service is SearchService;
+            statusChild = AppEmptyState(
+              imageAsset: 'assets/empty-search.png',
+              title: isSearch ? loc.emptySearchTitle : loc.emptyDiscoveryTitle,
+              message:
+                  isSearch ? loc.emptySearchMessage : loc.emptyDiscoveryMessage,
+            );
+          }
 
           listView = LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
@@ -184,13 +206,7 @@ class _ItemListState extends SearchableListState<ItemList> {
               ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(
-                  child: AppEmptyState(
-                    imageAsset: 'assets/empty-search.png',
-                    title: title,
-                    message: message,
-                  ),
-                ),
+                child: Center(child: statusChild),
               ),
             ),
           );

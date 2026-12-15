@@ -6,6 +6,7 @@ import 'package:moviescout/core/models/translation_content_type.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/core/utils/app_constants.dart';
 import 'package:moviescout/core/utils/tmdb_edit_script.dart';
+import 'package:moviescout/core/widgets/app_error_view.dart';
 import 'package:moviescout/features/settings/services/language_service.dart';
 import 'package:moviescout/features/settings/services/region_service.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
@@ -131,6 +132,7 @@ class _TmdbEditWebViewScreenState extends State<TmdbEditWebViewScreen>
   bool _backgroundInitialized = false;
   bool _showInjectedCheck = false;
   bool _showSavedCheck = false;
+  bool _hasWebError = false;
   String? _statusBanner;
 
   bool get _hasTranslationToInject =>
@@ -159,10 +161,22 @@ class _TmdbEditWebViewScreenState extends State<TmdbEditWebViewScreen>
           },
           onPageStarted: (_) {
             _retryTimer?.cancel();
+            if (mounted && _hasWebError) {
+              setState(() {
+                _hasWebError = false;
+              });
+            }
           },
           onPageFinished: (_) {
             if (_hasTranslationToInject) {
               _attemptInjection(retryCount: 0, manual: false);
+            }
+          },
+          onWebResourceError: (error) {
+            if ((error.isForMainFrame ?? true) && mounted) {
+              setState(() {
+                _hasWebError = true;
+              });
             }
           },
         ),
@@ -372,7 +386,12 @@ class _TmdbEditWebViewScreenState extends State<TmdbEditWebViewScreen>
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () => _controller.reload(),
+            onPressed: () {
+              setState(() {
+                _hasWebError = false;
+              });
+              _controller.reload();
+            },
           ),
         ],
         bottom: _progress < 1.0
@@ -412,7 +431,20 @@ class _TmdbEditWebViewScreenState extends State<TmdbEditWebViewScreen>
                 ),
               ),
             Expanded(
-              child: WebViewWidget(controller: _controller),
+              child: _hasWebError
+                  ? Center(
+                      child: AppErrorView(
+                        title: l10n.errorMessageGeneric,
+                        message: l10n.networkErrorMessage,
+                        onRetry: () {
+                          setState(() {
+                            _hasWebError = false;
+                          });
+                          _controller.loadRequest(_initialUri);
+                        },
+                      ),
+                    )
+                  : WebViewWidget(controller: _controller),
             ),
             if (_settledBottomInset > 0) SizedBox(height: _settledBottomInset),
           ],

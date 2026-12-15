@@ -879,5 +879,7 @@
   "emptyCreditsMessage": "Ez da pertsona honen filmik edo telesailik aurkitu atal honetan.",
   "@emptyCreditsMessage": {},
   "emptyPeopleFound": "Ez da pertsonarik aurkitu",
-  "@emptyPeopleFound": {}
+  "@emptyPeopleFound": {},
+  "retry": "Saiatu berriro",
+  "@retry": {}
 }
