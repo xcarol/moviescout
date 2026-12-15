@@ -1314,6 +1314,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get emptyPeopleFound => 'Nenhuma pessoa encontrada';
+
+  @override
+  String get retry => 'Tentar novamente';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2625,4 +2628,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get emptyPeopleFound => 'Nenhuma pessoa encontrada';
+
+  @override
+  String get retry => 'Tentar novamente';
 }

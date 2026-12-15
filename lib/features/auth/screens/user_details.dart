@@ -11,6 +11,7 @@ import 'package:moviescout/features/watchlist/services/user_following_service.da
 import 'package:moviescout/features/watchlist/services/watchlist_service.dart';
 import 'package:moviescout/features/watchlist/widgets/user_title_chip.dart';
 import 'package:moviescout/features/titles/widgets/title_chip.dart';
+import 'package:moviescout/core/widgets/app_error_view.dart';
 import 'package:moviescout/core/widgets/app_poster_image.dart';
 import 'package:provider/provider.dart';
 
@@ -29,6 +30,7 @@ class UserDetails extends StatefulWidget {
 class _UserDetailsState extends State<UserDetails> {
   late UserProfile _user;
   bool _isLoading = true;
+  bool _hasError = false;
   bool _isPublic = true;
   List<TmdbTitle> _pinnedTitles = [];
   List<TmdbTitle> _latestRatedTitles = [];
@@ -42,6 +44,10 @@ class _UserDetailsState extends State<UserDetails> {
   }
 
   Future<void> _loadUserDetails() async {
+    setState(() {
+      _isLoading = true;
+      _hasError = false;
+    });
     final followingService =
         Provider.of<UserFollowingService>(context, listen: false);
     final data = await followingService.fetchUserDetails(_user.id);
@@ -51,6 +57,7 @@ class _UserDetailsState extends State<UserDetails> {
         if (data['profile'] is UserProfile) {
           _user = data['profile'] as UserProfile;
         }
+        _hasError = (data['hasError'] as bool?) ?? false;
         _isPublic = (data['isPublic'] as bool?) ?? _user.isPublic;
         _pinnedTitles = (data['pinnedTitles'] as List<TmdbTitle>?) ?? [];
         _latestRatedTitles =
@@ -83,7 +90,13 @@ class _UserDetailsState extends State<UserDetails> {
               children: [
                 _profileHeader(context, isCurrentUser),
                 Divider(color: customColors.dividerColor),
-                if (!isCurrentUser && !_isPublic)
+                if (_hasError)
+                  AppErrorView(
+                    title: AppLocalizations.of(context)!.errorMessageGeneric,
+                    message: AppLocalizations.of(context)!.networkErrorMessage,
+                    onRetry: _loadUserDetails,
+                  )
+                else if (!isCurrentUser && !_isPublic)
                   _privateProfileNotice(context)
                 else ...[
                   _pinnedSection(context),

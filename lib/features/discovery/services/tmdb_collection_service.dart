@@ -17,7 +17,7 @@ class TmdbCollectionService extends TmdbBaseService {
 
     final response = futures[0];
     if (response.statusCode != 200) {
-      return {};
+      throw Exception('Failed to load collection: ${response.statusCode}');
     }
 
     final data = body(response);

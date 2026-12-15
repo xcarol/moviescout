@@ -267,6 +267,7 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
   Future<void> retrieveSearchlist(String searchTerm, Locale locale) async {
     final searchId = ++_activeSearchId;
     isLoading.value = true;
+    hasError = false;
     filterText = searchTerm;
     notifyListeners();
 
@@ -288,6 +289,10 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
 
       await filterItems();
     } catch (e, stackTrace) {
+      if (searchId == _activeSearchId) {
+        hasError = true;
+        anyFilterApplied = true;
+      }
       ErrorService.log(e, stackTrace: stackTrace, reportToCrashlytics: false);
     } finally {
       if (searchId == _activeSearchId) {
@@ -304,6 +309,7 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
     String? thinkingLevel,
   }) async {
     isLoading.value = true;
+    hasError = false;
     filterText = searchTerm;
     notifyListeners();
 
@@ -320,6 +326,10 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
       );
 
       await filterItems();
+    } catch (e) {
+      hasError = true;
+      anyFilterApplied = true;
+      rethrow;
     } finally {
       isLoading.value = false;
       notifyListeners();
@@ -452,17 +462,18 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
 
       if (_activeSearchChanged(searchId)) return;
 
-      if (response.statusCode == 200) {
-        final Map responseBody = body(response);
-        if (responseBody['total_pages'] != null) {
-          totalPages =
-              _totalPagesFromResponse(response, AppConstants.maxSearchMovies);
-        }
-        if (responseBody['results'] != null) {
-          for (var item in responseBody['results']) {
-            item[TmdbTitleFields.mediaType] = ApiConstants.movie;
-            rawItems.add(item);
-          }
+      if (response.statusCode != 200) {
+        throw Exception('Search movies failed: ${response.statusCode}');
+      }
+      final Map responseBody = body(response);
+      if (responseBody['total_pages'] != null) {
+        totalPages =
+            _totalPagesFromResponse(response, AppConstants.maxSearchMovies);
+      }
+      if (responseBody['results'] != null) {
+        for (var item in responseBody['results']) {
+          item[TmdbTitleFields.mediaType] = ApiConstants.movie;
+          rawItems.add(item);
         }
       }
     } while (page++ < totalPages);
@@ -495,17 +506,18 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
 
       if (_activeSearchChanged(searchId)) return;
 
-      if (response.statusCode == 200) {
-        final Map responseBody = body(response);
-        if (responseBody['total_pages'] != null) {
-          totalPages =
-              _totalPagesFromResponse(response, AppConstants.maxSearchTvShows);
-        }
-        if (responseBody['results'] != null) {
-          for (var item in responseBody['results']) {
-            item[TmdbTitleFields.mediaType] = ApiConstants.tv;
-            rawItems.add(item);
-          }
+      if (response.statusCode != 200) {
+        throw Exception('Search TV shows failed: ${response.statusCode}');
+      }
+      final Map responseBody = body(response);
+      if (responseBody['total_pages'] != null) {
+        totalPages =
+            _totalPagesFromResponse(response, AppConstants.maxSearchTvShows);
+      }
+      if (responseBody['results'] != null) {
+        for (var item in responseBody['results']) {
+          item[TmdbTitleFields.mediaType] = ApiConstants.tv;
+          rawItems.add(item);
         }
       }
     } while (page++ < totalPages);
@@ -538,17 +550,18 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
 
       if (_activeSearchChanged(searchId)) return;
 
-      if (response.statusCode == 200) {
-        final Map responseBody = body(response);
-        if (responseBody['total_pages'] != null) {
-          totalPages =
-              _totalPagesFromResponse(response, AppConstants.maxSearchPersons);
-        }
-        if (responseBody['results'] != null) {
-          for (var item in responseBody['results']) {
-            final person = TmdbPerson.fromMap(person: item);
-            persons.add(person);
-          }
+      if (response.statusCode != 200) {
+        throw Exception('Search persons failed: ${response.statusCode}');
+      }
+      final Map responseBody = body(response);
+      if (responseBody['total_pages'] != null) {
+        totalPages =
+            _totalPagesFromResponse(response, AppConstants.maxSearchPersons);
+      }
+      if (responseBody['results'] != null) {
+        for (var item in responseBody['results']) {
+          final person = TmdbPerson.fromMap(person: item);
+          persons.add(person);
         }
       }
     } while (page++ < totalPages);
@@ -578,17 +591,18 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
 
       if (_activeSearchChanged(searchId)) return;
 
-      if (response.statusCode == 200) {
-        final Map responseBody = body(response);
-        if (responseBody['total_pages'] != null) {
-          totalPages = _totalPagesFromResponse(
-              response, AppConstants.maxSearchCollections);
-        }
-        if (responseBody['results'] != null) {
-          for (var item in responseBody['results']) {
-            final collection = TmdbCollection.fromMap(collection: item);
-            collections.add(collection);
-          }
+      if (response.statusCode != 200) {
+        throw Exception('Search collections failed: ${response.statusCode}');
+      }
+      final Map responseBody = body(response);
+      if (responseBody['total_pages'] != null) {
+        totalPages = _totalPagesFromResponse(
+            response, AppConstants.maxSearchCollections);
+      }
+      if (responseBody['results'] != null) {
+        for (var item in responseBody['results']) {
+          final collection = TmdbCollection.fromMap(collection: item);
+          collections.add(collection);
         }
       }
     } while (page++ < totalPages);

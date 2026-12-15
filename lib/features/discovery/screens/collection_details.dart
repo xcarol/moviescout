@@ -8,6 +8,7 @@ import 'package:moviescout/features/titles/services/tmdb_title_list_service.dart
 import 'package:moviescout/core/widgets/media_carousel.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/core/widgets/action_menu.dart';
+import 'package:moviescout/core/widgets/app_error_view.dart';
 import 'package:moviescout/core/services/tmdb_translation_service.dart';
 import 'package:moviescout/core/utils/url_constants.dart';
 import 'package:moviescout/core/models/translation_context.dart';
@@ -60,8 +61,23 @@ class _CollectionDetailsState extends State<CollectionDetails> {
       body: FutureBuilder<Map<String, dynamic>>(
         future: _collectionFuture,
         builder: (context, snapshot) {
-          if (!snapshot.hasData) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError || !snapshot.hasData) {
+            final loc = AppLocalizations.of(context)!;
+            return Center(
+              child: AppErrorView(
+                title: loc.errorMessageGeneric,
+                message: loc.networkErrorMessage,
+                onRetry: () {
+                  setState(() {
+                    _loadCollection();
+                  });
+                },
+              ),
+            );
           }
 
           final data = snapshot.data!;

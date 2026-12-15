@@ -83,6 +83,7 @@ class TmdbDiscoverlistService extends TmdbTitleListService {
   bool _isRefreshPaused = false;
   bool _refreshPending = false;
   bool _retrievePending = false;
+  bool _lastDiscoverNetworkError = false;
 
   bool get retrievePending => _retrievePending;
   bool get refreshPending => _refreshPending;
@@ -161,6 +162,8 @@ class TmdbDiscoverlistService extends TmdbTitleListService {
     }
 
     isRefreshing.value = true;
+    hasError = false;
+    _lastDiscoverNetworkError = false;
     try {
       await retrieveList(
         forceUpdate: forceUpdate,
@@ -176,8 +179,12 @@ class TmdbDiscoverlistService extends TmdbTitleListService {
           return titles;
         },
       );
+      if (loadedItemCount == 0 && _lastDiscoverNetworkError) {
+        hasError = true;
+      }
     } finally {
       isRefreshing.value = false;
+      notifyListeners();
     }
   }
 
@@ -567,9 +574,11 @@ class TmdbDiscoverlistService extends TmdbTitleListService {
             }
           }
         } else {
+          _lastDiscoverNetworkError = true;
           break;
         }
       } catch (_) {
+        _lastDiscoverNetworkError = true;
         break;
       }
       page++;

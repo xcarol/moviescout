@@ -16,6 +16,7 @@ import 'package:moviescout/core/utils/app_constants.dart';
 import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/core/utils/url_constants.dart';
 import 'package:moviescout/core/widgets/action_menu.dart';
+import 'package:moviescout/core/widgets/app_error_view.dart';
 import 'package:moviescout/core/models/translation_context.dart';
 import 'package:moviescout/features/titles/widgets/title_comments_section.dart';
 import 'package:moviescout/features/notifications/widgets/notify_dialog.dart';
@@ -44,6 +45,7 @@ class _TitleDetailsState extends State<TitleDetails> {
   late TmdbTitle _currentTitle;
   bool _isUpdating = false;
   bool _isUpdatingRatings = false;
+  bool _hasError = false;
   List<Map<String, dynamic>>? _omdbRatings;
 
   @override
@@ -84,6 +86,7 @@ class _TitleDetailsState extends State<TitleDetails> {
   Future<void> _updateDetails() async {
     setState(() {
       _isUpdating = true;
+      _hasError = false;
     });
 
     try {
@@ -94,10 +97,17 @@ class _TitleDetailsState extends State<TitleDetails> {
       );
 
       if (mounted) {
+        final failedToLoad = updated.lastUpdated == AppConstants.defaultDate;
         setState(() {
           _currentTitle = updated;
           _isUpdating = false;
+          _hasError = failedToLoad;
         });
+
+        if (failedToLoad) {
+          _isUpdatingRatings = false;
+          return;
+        }
 
         if (_isUpdatingRatings) {
           if (updated.imdbId.isNotEmpty) {
@@ -129,6 +139,7 @@ class _TitleDetailsState extends State<TitleDetails> {
         setState(() {
           _isUpdating = false;
           _isUpdatingRatings = false;
+          _hasError = true;
         });
       }
     }
@@ -181,13 +192,28 @@ class _TitleDetailsState extends State<TitleDetails> {
   }
 
   Widget _detailsBody(TmdbTitle title) {
-    if (title.lastUpdated == AppConstants.defaultDate && _isUpdating) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 100.0),
-        child: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+    if (title.lastUpdated == AppConstants.defaultDate) {
+      if (_isUpdating) {
+        return const Padding(
+          padding: EdgeInsets.only(top: 100.0),
+          child: Center(
+            child: CircularProgressIndicator(),
+          ),
+        );
+      }
+      if (_hasError) {
+        final loc = AppLocalizations.of(context)!;
+        return Padding(
+          padding: const EdgeInsets.only(top: 80.0),
+          child: Center(
+            child: AppErrorView(
+              title: loc.errorMessageGeneric,
+              message: loc.networkErrorMessage,
+              onRetry: _updateDetails,
+            ),
+          ),
+        );
+      }
     }
 
     final dividerColor =

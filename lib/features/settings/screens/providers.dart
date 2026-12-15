@@ -6,6 +6,8 @@ import 'package:moviescout/features/settings/models/tmdb_provider.dart';
 import 'package:moviescout/features/settings/services/tmdb_provider_service.dart';
 import 'package:provider/provider.dart';
 import 'package:moviescout/core/theme/title_list_theme.dart';
+import 'package:moviescout/core/widgets/app_empty_state.dart';
+import 'package:moviescout/core/widgets/app_error_view.dart';
 import 'package:moviescout/core/widgets/text_filter_widget.dart';
 
 class ProvidersScreen extends StatefulWidget {
@@ -120,21 +122,30 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
   }
 
   Widget _body(BuildContext context, TmdbProviderService providerService) {
+    final loc = AppLocalizations.of(context)!;
+
     if (providerService.isInitializing) {
       return const Center(
         child: CircularProgressIndicator(),
       );
     }
 
-    if (_sortedProviders.isEmpty) {
+    if (providerService.hasError && _sortedProviders.isEmpty) {
       return Center(
-        child: Text(AppLocalizations.of(context)!.noProvidersAvailable),
+        child: AppErrorView(
+          title: loc.errorMessageGeneric,
+          message: loc.networkErrorMessage,
+          onRetry: () => providerService.setup(),
+        ),
       );
     }
 
-    if (_filteredProviders.isEmpty) {
+    if (_sortedProviders.isEmpty || _filteredProviders.isEmpty) {
       return Center(
-        child: Text(AppLocalizations.of(context)!.noProvidersAvailable),
+        child: AppEmptyState(
+          imageAsset: 'assets/empty-search.png',
+          title: loc.noProvidersAvailable,
+        ),
       );
     }
 

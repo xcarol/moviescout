@@ -1,3 +1,4 @@
+import 'package:moviescout/core/utils/app_constants.dart';
 import 'package:moviescout/core/utils/url_constants.dart';
 import 'package:moviescout/features/people/models/tmdb_person.dart';
 import 'package:moviescout/core/services/error_service.dart';
@@ -40,6 +41,10 @@ class TmdbPersonService extends TmdbBaseService {
         'Failed to retrieve person details for ${person.tmdbId} - ${result.statusCode} - ${result.body}',
         userMessage: 'Failed to retrieve person details',
       );
+      if (person.lastUpdated == AppConstants.defaultDate) {
+        throw Exception(
+            'Failed to retrieve person details: ${result.statusCode}');
+      }
       return person;
     }
 

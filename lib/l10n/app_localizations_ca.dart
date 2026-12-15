@@ -1315,4 +1315,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get emptyPeopleFound => 'Cap persona trobada';
+
+  @override
+  String get retry => 'Torna-ho a provar';
 }

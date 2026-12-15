@@ -24,6 +24,7 @@ abstract class TmdbBaseListService<T> extends TmdbBaseService
   @protected
   bool isDbLoading = false;
   ValueNotifier<bool> isLoading = ValueNotifier(false);
+  bool hasError = false;
 
   @protected
   bool hasMoreVal = true;
@@ -103,6 +104,7 @@ abstract class TmdbBaseListService<T> extends TmdbBaseService
     }
     anyFilterApplied = false;
     hasMoreVal = true;
+    hasError = false;
     pageVal = 0;
   }
 

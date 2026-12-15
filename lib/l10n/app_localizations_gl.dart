@@ -1314,4 +1314,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get emptyPeopleFound => 'Ningunha persoa atopada';
+
+  @override
+  String get retry => 'Reintentar';
 }

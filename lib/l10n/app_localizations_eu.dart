@@ -1311,4 +1311,7 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get emptyPeopleFound => 'Ez da pertsonarik aurkitu';
+
+  @override
+  String get retry => 'Saiatu berriro';
 }

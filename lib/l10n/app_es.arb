@@ -879,5 +879,7 @@
   "emptyCreditsMessage": "No hay ninguna película ni serie registrada para esta persona en este apartado.",
   "@emptyCreditsMessage": {},
   "emptyPeopleFound": "Ninguna persona encontrada",
-  "@emptyPeopleFound": {}
+  "@emptyPeopleFound": {},
+  "retry": "Reintentar",
+  "@retry": {}
 }

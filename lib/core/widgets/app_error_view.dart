@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
+import 'package:moviescout/l10n/app_localizations.dart';
 
 class AppErrorView extends StatelessWidget {
   final String title;
@@ -73,7 +74,9 @@ class AppErrorView extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh, size: 18),
-                label: Text(retryLabel ?? 'Retry'),
+                label: Text(
+                  retryLabel ?? AppLocalizations.of(context)?.retry ?? 'Retry',
+                ),
               ),
             ],
           ],

@@ -1318,4 +1318,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get emptyPeopleFound => 'Aucune personne trouvée';
+
+  @override
+  String get retry => 'Réessayer';
 }

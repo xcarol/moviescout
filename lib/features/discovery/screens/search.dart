@@ -61,6 +61,10 @@ class _SearchState extends State<Search> {
     _searchWidget = ItemList(
       _searchService,
       titleListServiceSupport: _titleListServiceSupport,
+      onRetry: () {
+        _resetLastSearch();
+        searchTitle(_controller.text);
+      },
       key: const ValueKey('search'),
     );
 

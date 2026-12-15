@@ -24,6 +24,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:moviescout/core/widgets/media_carousel.dart';
 import 'package:moviescout/core/widgets/action_menu.dart';
+import 'package:moviescout/core/widgets/app_error_view.dart';
 import 'package:moviescout/core/services/tmdb_translation_service.dart';
 import 'package:moviescout/core/widgets/social_link.dart';
 import 'package:moviescout/core/navigation/home_screen_shortcut_service.dart';
@@ -99,9 +100,29 @@ class _PersonDetailsState extends State<PersonDetails> {
     return FutureBuilder(
       future: _personFuture,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Scaffold(
-              body: Center(child: CircularProgressIndicator()));
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Scaffold(
+            appBar: AppBar(title: Text(appTitle)),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (snapshot.hasError || !snapshot.hasData) {
+          final loc = AppLocalizations.of(context)!;
+          return Scaffold(
+            appBar: AppBar(title: Text(appTitle)),
+            body: Center(
+              child: AppErrorView(
+                title: loc.errorMessageGeneric,
+                message: loc.networkErrorMessage,
+                onRetry: () {
+                  setState(() {
+                    _personFuture = _loadPersonAndRates(force: true);
+                  });
+                },
+              ),
+            ),
+          );
         }
 
         final person = snapshot.data as TmdbPerson;

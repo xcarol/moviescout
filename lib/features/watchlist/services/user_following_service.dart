@@ -10,11 +10,13 @@ class UserFollowingService with ChangeNotifier {
   List<UserProfile> _followingUsers = [];
   final Set<String> _followingIds = {};
   bool _isLoading = false;
+  bool _hasError = false;
   String? _lastUserId = CloudDatabaseService.currentUser?.id;
 
   List<UserProfile> get followingUsers => _followingUsers;
   Set<String> get followingIds => _followingIds;
   bool get isLoading => _isLoading;
+  bool get hasError => _hasError;
 
   bool isFollowing(String userId) => _followingIds.contains(userId);
 
@@ -29,6 +31,7 @@ class UserFollowingService with ChangeNotifier {
 
     if (_isLoading) return;
     _isLoading = true;
+    _hasError = false;
     notifyListeners();
 
     try {
@@ -71,6 +74,7 @@ class UserFollowingService with ChangeNotifier {
             .toList();
       }
     } catch (e, stackTrace) {
+      _hasError = true;
       ErrorService.log(
         e,
         stackTrace: stackTrace,
@@ -198,6 +202,7 @@ class UserFollowingService with ChangeNotifier {
     List<TmdbTitle> pinnedTitles = [];
     List<TmdbTitle> latestRatedTitles = [];
     UserProfile? profile;
+    bool hasError = false;
 
     try {
       final profileResponse = await CloudDatabaseService.retryOnFutureJwt(
@@ -273,6 +278,7 @@ class UserFollowingService with ChangeNotifier {
       pinnedTitles = _mapUserTitles(titlesResponse[0] as List<dynamic>);
       latestRatedTitles = _mapUserTitles(titlesResponse[1] as List<dynamic>);
     } catch (e, stackTrace) {
+      hasError = true;
       ErrorService.log(
         e,
         stackTrace: stackTrace,
@@ -290,6 +296,7 @@ class UserFollowingService with ChangeNotifier {
       'pinnedTitles': pinnedTitles,
       'latestRatedTitles': latestRatedTitles,
       'isPublic': profile?.isPublic ?? false,
+      'hasError': hasError,
     };
   }
 
