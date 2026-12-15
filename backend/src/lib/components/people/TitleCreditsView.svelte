@@ -313,7 +313,10 @@
 	<p role="status" class="visually-hidden">{statusAnnouncement}</p>
 
 	{#if filteredPeople.length === 0}
-		<AppEmptyState title={t(locale, 'emptyList')} />
+		<AppEmptyState
+			title={t(locale, 'emptyPeopleFound')}
+			message={searchText ? t(locale, 'emptySearchMessage') : ''}
+		/>
 	{:else if isGridView}
 		<div class="chips-grid">
 			{#each visiblePeople as person (`${activeRole}-chip-${person.id}`)}

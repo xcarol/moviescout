@@ -87,7 +87,8 @@ class _NotificationsScreenState extends State<NotificationsScreen>
           ? Center(
               child: AppEmptyState(
                 imageAsset: 'assets/empty-notifications.png',
-                title: localizations.emptyList,
+                title: localizations.emptyNotificationsTitle,
+                message: localizations.emptyNotificationsMessage,
               ),
             )
           : Center(

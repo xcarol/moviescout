@@ -1208,7 +1208,8 @@ class _TranslationPageContentState extends State<_TranslationPageContent>
       return Center(
         child: AppEmptyState(
           imageAsset: 'assets/empty-search.png',
-          title: l10n.emptyList,
+          title: l10n.emptyTranslationsTitle,
+          message: l10n.emptyTranslationsMessage,
         ),
       );
     }

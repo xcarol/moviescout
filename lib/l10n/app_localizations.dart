@@ -582,12 +582,6 @@ abstract class AppLocalizations {
   /// **'Following'**
   String get followingOnly;
 
-  /// No description provided for @emptyList.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing here.'**
-  String get emptyList;
-
   /// No description provided for @watchlistTitle.
   ///
   /// In en, this message translates to:
@@ -2447,6 +2441,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save button was not found on this page.'**
   String get tmdbSaveButtonNotFound;
+
+  /// No description provided for @emptyNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get emptyNotificationsTitle;
+
+  /// No description provided for @emptyNotificationsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll see alerts here when titles from your watchlist become available or a new season airs.'**
+  String get emptyNotificationsMessage;
+
+  /// No description provided for @emptyRegionsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No regions found'**
+  String get emptyRegionsFound;
+
+  /// No description provided for @emptyTranslationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No translations available'**
+  String get emptyTranslationsTitle;
+
+  /// No description provided for @emptyTranslationsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No translations were found for this title.'**
+  String get emptyTranslationsMessage;
+
+  /// No description provided for @emptyCreditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No credits found'**
+  String get emptyCreditsTitle;
+
+  /// No description provided for @emptyCreditsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No movies or TV shows were found for this person in this section.'**
+  String get emptyCreditsMessage;
+
+  /// No description provided for @emptyPeopleFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No people found'**
+  String get emptyPeopleFound;
 }
 
 class _AppLocalizationsDelegate

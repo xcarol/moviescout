@@ -81,10 +81,12 @@ class _PersonTitlesState extends State<PersonTitles> {
   }
 
   Widget emptyBody() {
+    final loc = AppLocalizations.of(context)!;
     return Center(
       child: AppEmptyState(
         imageAsset: 'assets/empty-search.png',
-        title: AppLocalizations.of(context)!.emptyList,
+        title: loc.emptyCreditsTitle,
+        message: loc.emptyCreditsMessage,
       ),
     );
   }

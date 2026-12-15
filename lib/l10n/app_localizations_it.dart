@@ -248,9 +248,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get followingOnly => 'Seguiti';
 
   @override
-  String get emptyList => 'Non c\'è niente qui.';
-
-  @override
   String get watchlistTitle => 'Watchlist';
 
   @override
@@ -1285,4 +1282,31 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get tmdbSaveButtonNotFound =>
       'Pulsante di salvataggio non trovato in questa pagina.';
+
+  @override
+  String get emptyNotificationsTitle => 'Nessuna notifica';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Qui vedrai gli avvisi quando un titolo della tua lista sarà disponibile o uscirà una nuova stagione.';
+
+  @override
+  String get emptyRegionsFound => 'Nessuna regione trovata';
+
+  @override
+  String get emptyTranslationsTitle => 'Nessuna traduzione';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'Nessuna traduzione registrata trovata per questo titolo.';
+
+  @override
+  String get emptyCreditsTitle => 'Nessun credito';
+
+  @override
+  String get emptyCreditsMessage =>
+      'Nessun film o serie TV trovata per questa persona in questa sezione.';
+
+  @override
+  String get emptyPeopleFound => 'Nessuna persona trovata';
 }

@@ -248,9 +248,6 @@ class AppLocalizationsGl extends AppLocalizations {
   String get followingOnly => 'Seguindo';
 
   @override
-  String get emptyList => 'Aquí nada.';
-
-  @override
   String get watchlistTitle => 'para ver';
 
   @override
@@ -1290,4 +1287,31 @@ class AppLocalizationsGl extends AppLocalizations {
   @override
   String get tmdbSaveButtonNotFound =>
       'Non se atopou o botón de gardar nesta páxina.';
+
+  @override
+  String get emptyNotificationsTitle => 'Sen notificacións';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Aquí verás os avisos cando algún título da túa lista estea dispoñible ou se estree unha nova tempada.';
+
+  @override
+  String get emptyRegionsFound => 'Ningunha rexión atopada';
+
+  @override
+  String get emptyTranslationsTitle => 'Sen traducións';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'Non se atopou ningunha tradución rexistrada para este título.';
+
+  @override
+  String get emptyCreditsTitle => 'Sen créditos';
+
+  @override
+  String get emptyCreditsMessage =>
+      'Non hai ningún filme nin serie rexistrada para esta persoa neste apartado.';
+
+  @override
+  String get emptyPeopleFound => 'Ningunha persoa atopada';
 }

@@ -7,6 +7,7 @@ import 'package:moviescout/features/settings/services/language_service.dart';
 import 'package:moviescout/features/settings/services/region_service.dart';
 import 'package:moviescout/features/settings/services/tmdb_provider_service.dart';
 import 'package:moviescout/core/utils/metadata_translator.dart';
+import 'package:moviescout/core/widgets/app_empty_state.dart';
 import 'package:moviescout/core/widgets/text_filter_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -171,8 +172,13 @@ class _RegionFormState extends State<RegionForm> {
                   Expanded(
                     child: itemCount == 0
                         ? Center(
-                            child: Text(
-                              AppLocalizations.of(context)!.emptyList,
+                            child: SingleChildScrollView(
+                              child: AppEmptyState(
+                                imageAsset: 'assets/empty-search.png',
+                                imageHeight: 88.0,
+                                title: AppLocalizations.of(context)!
+                                    .emptyRegionsFound,
+                              ),
                             ),
                           )
                         : RadioGroup<String?>(

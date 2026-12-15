@@ -140,7 +140,7 @@
 
 	<div class="options-list" role="radiogroup" aria-labelledby={headingId}>
 		{#if !showAutoOption && filteredCountries.length === 0}
-			<p class="empty-msg">{t(locale, 'emptyList')}</p>
+			<p class="empty-msg">{t(locale, 'emptyRegionsFound')}</p>
 		{:else}
 			{#if showAutoOption}
 				<label class="radio-row" class:is-selected={selected === null}>

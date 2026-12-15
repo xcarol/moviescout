@@ -251,9 +251,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get followingOnly => 'Gefolgt';
 
   @override
-  String get emptyList => 'Hier ist nichts.';
-
-  @override
   String get watchlistTitle => 'Watchlist';
 
   @override
@@ -1291,4 +1288,31 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get tmdbSaveButtonNotFound =>
       'Speichern-Schaltfläche wurde auf dieser Seite nicht gefunden.';
+
+  @override
+  String get emptyNotificationsTitle => 'Keine Benachrichtigungen';
+
+  @override
+  String get emptyNotificationsMessage =>
+      'Hier erscheinen Hinweise, sobald Titel auf deiner Merkliste verfügbar sind oder eine neue Staffel startet.';
+
+  @override
+  String get emptyRegionsFound => 'Keine Regionen gefunden';
+
+  @override
+  String get emptyTranslationsTitle => 'Keine Übersetzungen';
+
+  @override
+  String get emptyTranslationsMessage =>
+      'Für diesen Titel wurden keine Übersetzungen gefunden.';
+
+  @override
+  String get emptyCreditsTitle => 'Keine Mitwirkungen';
+
+  @override
+  String get emptyCreditsMessage =>
+      'Für diese Person wurden in diesem Bereich keine Filme oder Serien gefunden.';
+
+  @override
+  String get emptyPeopleFound => 'Keine Personen gefunden';
 }
