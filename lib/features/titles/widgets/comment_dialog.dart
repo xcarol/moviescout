@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:moviescout/core/theme/app_breakpoints.dart';
+import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/features/titles/models/title_comment.dart';
 import 'package:moviescout/features/titles/models/tmdb_title.dart';
@@ -16,6 +18,26 @@ class CommentDialog extends StatefulWidget {
     required this.onSave,
     this.onDelete,
   });
+
+  static Future<void> show(
+    BuildContext context, {
+    required TmdbTitle title,
+    TitleComment? initialComment,
+    required Future<void> Function(String comment) onSave,
+    Future<void> Function()? onDelete,
+  }) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => CommentDialog(
+          title: title,
+          initialComment: initialComment,
+          onSave: onSave,
+          onDelete: onDelete,
+        ),
+      ),
+    );
+  }
 
   @override
   State<CommentDialog> createState() => _CommentDialogState();
@@ -157,11 +179,30 @@ class _CommentDialogState extends State<CommentDialog> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
 
-    return RepaintBoundary(
-      child: AlertDialog(
-        title: _dialogTitle(loc),
-        content: _dialogContent(loc),
-        actions: _dialogActions(loc),
+    return PopScope(
+      canPop: !_isLoading,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+          ),
+          title: _dialogTitle(loc),
+          actions: _dialogActions(loc),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppBreakpoints.maxContentWidth,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: _dialogContent(loc),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -171,16 +212,13 @@ class _CommentDialogState extends State<CommentDialog> {
   }
 
   Widget _dialogContent(AppLocalizations loc) {
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _dialogContentHeader(loc),
-          const SizedBox(height: 12),
-          _commentInputField(loc),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _dialogContentHeader(loc),
+        const SizedBox(height: AppSpacing.md),
+        Expanded(child: _commentInputField(loc)),
+      ],
     );
   }
 
@@ -192,22 +230,20 @@ class _CommentDialogState extends State<CommentDialog> {
             widget.title.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
         ),
-        if (_hasText && !_isLoading) ...[
-          const SizedBox(width: 8),
-          IconButton(
-            icon: const Icon(Icons.clear, size: 18),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-            onPressed: () => _controller.clear(),
-          ),
-        ],
+        const SizedBox(width: AppSpacing.sm),
+        IconButton(
+          icon: const Icon(Icons.clear, size: 18),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(),
+          tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+          onPressed:
+              (_hasText && !_isLoading) ? () => _controller.clear() : null,
+        ),
       ],
     );
   }
@@ -217,9 +253,11 @@ class _CommentDialogState extends State<CommentDialog> {
       controller: _controller,
       focusNode: _focusNode,
       enabled: !_isLoading,
-      maxLines: 6,
-      minLines: 3,
+      expands: true,
+      maxLines: null,
+      minLines: null,
       maxLength: 1000,
+      textAlignVertical: TextAlignVertical.top,
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(
         hintText: loc.writeComment,
@@ -231,8 +269,10 @@ class _CommentDialogState extends State<CommentDialog> {
   List<Widget> _dialogActions(AppLocalizations loc) {
     return [
       if (_isEditing && widget.onDelete != null) _deleteButton(loc),
-      _cancelButton(loc),
-      _saveButton(loc),
+      Padding(
+        padding: const EdgeInsets.only(right: AppSpacing.sm),
+        child: _saveButton(loc),
+      ),
     ];
   }
 
@@ -244,13 +284,6 @@ class _CommentDialogState extends State<CommentDialog> {
       ),
       tooltip: loc.deleteComment,
       onPressed: _isLoading ? null : _confirmDelete,
-    );
-  }
-
-  Widget _cancelButton(AppLocalizations loc) {
-    return FilledButton.tonal(
-      onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-      child: Text(loc.cancel),
     );
   }
 

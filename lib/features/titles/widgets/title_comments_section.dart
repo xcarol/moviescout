@@ -285,24 +285,20 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
       return;
     }
 
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => CommentDialog(
-        title: widget.title,
-        onSave: (text) => _saveComment(text),
-      ),
+    CommentDialog.show(
+      context,
+      title: widget.title,
+      onSave: (text) => _saveComment(text),
     );
   }
 
   void _openEditCommentDialog(TitleComment comment) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => CommentDialog(
-        title: widget.title,
-        initialComment: comment,
-        onSave: (text) => _saveComment(text, existingComment: comment),
-        onDelete: () => _deleteComment(comment),
-      ),
+    CommentDialog.show(
+      context,
+      title: widget.title,
+      initialComment: comment,
+      onSave: (text) => _saveComment(text, existingComment: comment),
+      onDelete: () => _deleteComment(comment),
     );
   }
 
