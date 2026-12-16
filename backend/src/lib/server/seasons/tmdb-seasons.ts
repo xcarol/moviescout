@@ -74,8 +74,10 @@ function mergeEpisodesFallback(episodes: EpisodeSummary[], fallbackRaw: unknown)
 		if (!fb) continue;
 		if (!ep.overview.trim() && typeof fb.overview === 'string' && fb.overview.trim()) {
 			ep.overview = fb.overview.trim();
-		}
-		if (!ep.name.trim() && typeof fb.name === 'string' && fb.name.trim()) {
+			if (typeof fb.name === 'string' && fb.name.trim()) {
+				ep.name = fb.name.trim();
+			}
+		} else if (!ep.name.trim() && typeof fb.name === 'string' && fb.name.trim()) {
 			ep.name = fb.name.trim();
 		}
 	}
@@ -176,8 +178,10 @@ export async function getSeasonDetails(
 
 			if (!overview.trim() && typeof brief.overview === 'string' && brief.overview.trim()) {
 				overview = brief.overview.trim();
-			}
-			if (!name.trim() && typeof brief.name === 'string' && brief.name.trim()) {
+				if (typeof brief.name === 'string' && brief.name.trim()) {
+					name = brief.name.trim();
+				}
+			} else if (!name.trim() && typeof brief.name === 'string' && brief.name.trim()) {
 				name = brief.name.trim();
 			}
 			if (images.length === 0) {
@@ -198,7 +202,7 @@ export async function getSeasonDetails(
 			);
 			if (fallbackTranslation) {
 				overview = fallbackTranslation.overview;
-				if (!name.trim() && fallbackTranslation.name) {
+				if (fallbackTranslation.name) {
 					name = fallbackTranslation.name;
 				}
 			}
@@ -279,8 +283,10 @@ export async function getEpisodeDetails(
 
 			if (!overview.trim() && typeof brief.overview === 'string' && brief.overview.trim()) {
 				overview = brief.overview.trim();
-			}
-			if (!name.trim() && typeof brief.name === 'string' && brief.name.trim()) {
+				if (typeof brief.name === 'string' && brief.name.trim()) {
+					name = brief.name.trim();
+				}
+			} else if (!name.trim() && typeof brief.name === 'string' && brief.name.trim()) {
 				name = brief.name.trim();
 			}
 			if (images.length === 0) {
@@ -300,7 +306,7 @@ export async function getEpisodeDetails(
 			);
 			if (fallbackTranslation) {
 				overview = fallbackTranslation.overview;
-				if (!name.trim() && fallbackTranslation.name) {
+				if (fallbackTranslation.name) {
 					name = fallbackTranslation.name;
 				}
 			}
