@@ -67,16 +67,14 @@ void _handleCommentPressed(
     return;
   }
 
-  showDialog<void>(
-    context: context,
-    builder: (dialogContext) => CommentDialog(
-      title: title,
-      initialComment: userComment,
-      onSave: (text) => _saveComment(title, user, userComment, text),
-      onDelete: userComment != null
-          ? () => _deleteComment(title, user, userComment)
-          : null,
-    ),
+  CommentDialog.show(
+    context,
+    title: title,
+    initialComment: userComment,
+    onSave: (text) => _saveComment(title, user, userComment, text),
+    onDelete: userComment != null
+        ? () => _deleteComment(title, user, userComment)
+        : null,
   );
 }
 
