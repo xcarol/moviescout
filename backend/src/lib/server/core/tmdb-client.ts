@@ -206,32 +206,36 @@ export function applyTranslationFallback(
 	region: string,
 	mediaType: MediaType | 'collection'
 ): void {
-	if (!Array.isArray(translations)) return;
+	target.title = target.title.trim();
+	target.overview = target.overview.trim();
+
+	if (target.overview || !Array.isArray(translations)) return;
+
 	const fallbacks = Array.from(
 		new Set([locale.split('-')[0].toLowerCase(), region.toLowerCase(), 'en'])
 	);
 
 	for (const lang of fallbacks) {
-		if (target.overview && target.title) break;
 		const match = translations.find(
 			(item: RawRecord) => String(item?.iso_639_1 ?? '').toLowerCase() === lang
 		);
 		const data = match?.data as RawRecord | undefined;
 		if (!data) continue;
 
-		if (!target.overview && typeof data.overview === 'string' && data.overview.trim()) {
-			target.overview = data.overview.trim();
-		}
+		const fallbackOverview = typeof data.overview === 'string' ? data.overview.trim() : '';
+		if (!fallbackOverview) continue;
 
-		const candidateTitle =
+		target.overview = fallbackOverview;
+		const rawTitle =
 			mediaType === 'movie'
 				? data.title
 				: mediaType === 'tv'
 					? data.name
 					: data.name || data.title;
-		if (!target.title && typeof candidateTitle === 'string' && candidateTitle.trim()) {
-			target.title = candidateTitle.trim();
+		if (typeof rawTitle === 'string' && rawTitle.trim()) {
+			target.title = rawTitle.trim();
 		}
+		break;
 	}
 }
 
