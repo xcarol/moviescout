@@ -1310,4 +1310,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get publicCommentTitle => 'Public comment';
+
+  @override
+  String get privateCommentTitle => 'Private comment';
+
+  @override
+  String get publicCommentSubtitle => 'Visible to everyone';
+
+  @override
+  String get privateCommentSubtitle => 'Only visible to you';
+
+  @override
+  String get publicCommentBadge => 'Public';
+
+  @override
+  String get privateCommentBadge => 'Private';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesMessage =>
+      'You have unsaved changes. If you leave now, they will be lost.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get makeCommentPublic => 'Make public';
+
+  @override
+  String get makeCommentPrivate => 'Make private';
 }

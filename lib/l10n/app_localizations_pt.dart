@@ -1317,6 +1317,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get retry => 'Tentar novamente';
+
+  @override
+  String get publicCommentTitle => 'Comentário público';
+
+  @override
+  String get privateCommentTitle => 'Comentário privado';
+
+  @override
+  String get publicCommentSubtitle => 'Visível para todos';
+
+  @override
+  String get privateCommentSubtitle => 'Visível apenas para você';
+
+  @override
+  String get publicCommentBadge => 'Público';
+
+  @override
+  String get privateCommentBadge => 'Privado';
+
+  @override
+  String get discardChangesTitle => 'Descartar alterações?';
+
+  @override
+  String get discardChangesMessage =>
+      'Você tem alterações não salvas. Se sair agora, elas serão perdidas.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get makeCommentPublic => 'Tornar público';
+
+  @override
+  String get makeCommentPrivate => 'Tornar privado';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2631,4 +2665,38 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get retry => 'Tentar novamente';
+
+  @override
+  String get publicCommentTitle => 'Comentário público';
+
+  @override
+  String get privateCommentTitle => 'Comentário privado';
+
+  @override
+  String get publicCommentSubtitle => 'Visível para todos';
+
+  @override
+  String get privateCommentSubtitle => 'Visível apenas para si';
+
+  @override
+  String get publicCommentBadge => 'Público';
+
+  @override
+  String get privateCommentBadge => 'Privado';
+
+  @override
+  String get discardChangesTitle => 'Descartar alterações?';
+
+  @override
+  String get discardChangesMessage =>
+      'Tem alterações por guardar. Se sair agora, serão perdidas.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get makeCommentPublic => 'Tornar público';
+
+  @override
+  String get makeCommentPrivate => 'Tornar privado';
 }

@@ -172,6 +172,7 @@ class TitleComments extends Table {
   IntColumn get tmdbId => integer()();
   TextColumn get mediaType => text()();
   TextColumn get comment => text()();
+  BoolColumn get isPublic => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 

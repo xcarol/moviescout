@@ -4089,6 +4089,16 @@ class $TitleCommentsTable extends TitleComments
   late final GeneratedColumn<String> comment = GeneratedColumn<String>(
       'comment', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _isPublicMeta =
+      const VerificationMeta('isPublic');
+  @override
+  late final GeneratedColumn<bool> isPublic = GeneratedColumn<bool>(
+      'is_public', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_public" IN (0, 1))'),
+      defaultValue: const Constant(false));
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -4106,8 +4116,17 @@ class $TitleCommentsTable extends TitleComments
       requiredDuringInsert: false,
       defaultValue: currentDateAndTime);
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, userId, username, tmdbId, mediaType, comment, createdAt, updatedAt];
+  List<GeneratedColumn> get $columns => [
+        id,
+        userId,
+        username,
+        tmdbId,
+        mediaType,
+        comment,
+        isPublic,
+        createdAt,
+        updatedAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4151,6 +4170,10 @@ class $TitleCommentsTable extends TitleComments
     } else if (isInserting) {
       context.missing(_commentMeta);
     }
+    if (data.containsKey('is_public')) {
+      context.handle(_isPublicMeta,
+          isPublic.isAcceptableOrUnknown(data['is_public']!, _isPublicMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -4180,6 +4203,8 @@ class $TitleCommentsTable extends TitleComments
           .read(DriftSqlType.string, data['${effectivePrefix}media_type'])!,
       comment: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}comment'])!,
+      isPublic: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_public'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping
@@ -4201,6 +4226,7 @@ class TitleCommentData extends DataClass
   final int tmdbId;
   final String mediaType;
   final String comment;
+  final bool isPublic;
   final DateTime createdAt;
   final DateTime updatedAt;
   const TitleCommentData(
@@ -4210,6 +4236,7 @@ class TitleCommentData extends DataClass
       required this.tmdbId,
       required this.mediaType,
       required this.comment,
+      required this.isPublic,
       required this.createdAt,
       required this.updatedAt});
   @override
@@ -4223,6 +4250,7 @@ class TitleCommentData extends DataClass
     map['tmdb_id'] = Variable<int>(tmdbId);
     map['media_type'] = Variable<String>(mediaType);
     map['comment'] = Variable<String>(comment);
+    map['is_public'] = Variable<bool>(isPublic);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -4238,6 +4266,7 @@ class TitleCommentData extends DataClass
       tmdbId: Value(tmdbId),
       mediaType: Value(mediaType),
       comment: Value(comment),
+      isPublic: Value(isPublic),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -4253,6 +4282,7 @@ class TitleCommentData extends DataClass
       tmdbId: serializer.fromJson<int>(json['tmdbId']),
       mediaType: serializer.fromJson<String>(json['mediaType']),
       comment: serializer.fromJson<String>(json['comment']),
+      isPublic: serializer.fromJson<bool>(json['isPublic']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -4267,6 +4297,7 @@ class TitleCommentData extends DataClass
       'tmdbId': serializer.toJson<int>(tmdbId),
       'mediaType': serializer.toJson<String>(mediaType),
       'comment': serializer.toJson<String>(comment),
+      'isPublic': serializer.toJson<bool>(isPublic),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -4279,6 +4310,7 @@ class TitleCommentData extends DataClass
           int? tmdbId,
           String? mediaType,
           String? comment,
+          bool? isPublic,
           DateTime? createdAt,
           DateTime? updatedAt}) =>
       TitleCommentData(
@@ -4288,6 +4320,7 @@ class TitleCommentData extends DataClass
         tmdbId: tmdbId ?? this.tmdbId,
         mediaType: mediaType ?? this.mediaType,
         comment: comment ?? this.comment,
+        isPublic: isPublic ?? this.isPublic,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
       );
@@ -4299,6 +4332,7 @@ class TitleCommentData extends DataClass
       tmdbId: data.tmdbId.present ? data.tmdbId.value : this.tmdbId,
       mediaType: data.mediaType.present ? data.mediaType.value : this.mediaType,
       comment: data.comment.present ? data.comment.value : this.comment,
+      isPublic: data.isPublic.present ? data.isPublic.value : this.isPublic,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -4313,6 +4347,7 @@ class TitleCommentData extends DataClass
           ..write('tmdbId: $tmdbId, ')
           ..write('mediaType: $mediaType, ')
           ..write('comment: $comment, ')
+          ..write('isPublic: $isPublic, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4320,8 +4355,8 @@ class TitleCommentData extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, userId, username, tmdbId, mediaType, comment, createdAt, updatedAt);
+  int get hashCode => Object.hash(id, userId, username, tmdbId, mediaType,
+      comment, isPublic, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4332,6 +4367,7 @@ class TitleCommentData extends DataClass
           other.tmdbId == this.tmdbId &&
           other.mediaType == this.mediaType &&
           other.comment == this.comment &&
+          other.isPublic == this.isPublic &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -4343,6 +4379,7 @@ class TitleCommentsCompanion extends UpdateCompanion<TitleCommentData> {
   final Value<int> tmdbId;
   final Value<String> mediaType;
   final Value<String> comment;
+  final Value<bool> isPublic;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -4353,6 +4390,7 @@ class TitleCommentsCompanion extends UpdateCompanion<TitleCommentData> {
     this.tmdbId = const Value.absent(),
     this.mediaType = const Value.absent(),
     this.comment = const Value.absent(),
+    this.isPublic = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4364,6 +4402,7 @@ class TitleCommentsCompanion extends UpdateCompanion<TitleCommentData> {
     required int tmdbId,
     required String mediaType,
     required String comment,
+    this.isPublic = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4379,6 +4418,7 @@ class TitleCommentsCompanion extends UpdateCompanion<TitleCommentData> {
     Expression<int>? tmdbId,
     Expression<String>? mediaType,
     Expression<String>? comment,
+    Expression<bool>? isPublic,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -4390,6 +4430,7 @@ class TitleCommentsCompanion extends UpdateCompanion<TitleCommentData> {
       if (tmdbId != null) 'tmdb_id': tmdbId,
       if (mediaType != null) 'media_type': mediaType,
       if (comment != null) 'comment': comment,
+      if (isPublic != null) 'is_public': isPublic,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -4403,6 +4444,7 @@ class TitleCommentsCompanion extends UpdateCompanion<TitleCommentData> {
       Value<int>? tmdbId,
       Value<String>? mediaType,
       Value<String>? comment,
+      Value<bool>? isPublic,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt,
       Value<int>? rowid}) {
@@ -4413,6 +4455,7 @@ class TitleCommentsCompanion extends UpdateCompanion<TitleCommentData> {
       tmdbId: tmdbId ?? this.tmdbId,
       mediaType: mediaType ?? this.mediaType,
       comment: comment ?? this.comment,
+      isPublic: isPublic ?? this.isPublic,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -4440,6 +4483,9 @@ class TitleCommentsCompanion extends UpdateCompanion<TitleCommentData> {
     if (comment.present) {
       map['comment'] = Variable<String>(comment.value);
     }
+    if (isPublic.present) {
+      map['is_public'] = Variable<bool>(isPublic.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4461,6 +4507,7 @@ class TitleCommentsCompanion extends UpdateCompanion<TitleCommentData> {
           ..write('tmdbId: $tmdbId, ')
           ..write('mediaType: $mediaType, ')
           ..write('comment: $comment, ')
+          ..write('isPublic: $isPublic, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -6253,6 +6300,7 @@ typedef $$TitleCommentsTableCreateCompanionBuilder = TitleCommentsCompanion
   required int tmdbId,
   required String mediaType,
   required String comment,
+  Value<bool> isPublic,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -6265,6 +6313,7 @@ typedef $$TitleCommentsTableUpdateCompanionBuilder = TitleCommentsCompanion
   Value<int> tmdbId,
   Value<String> mediaType,
   Value<String> comment,
+  Value<bool> isPublic,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -6296,6 +6345,9 @@ class $$TitleCommentsTableFilterComposer
 
   ColumnFilters<String> get comment => $composableBuilder(
       column: $table.comment, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isPublic => $composableBuilder(
+      column: $table.isPublic, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -6331,6 +6383,9 @@ class $$TitleCommentsTableOrderingComposer
   ColumnOrderings<String> get comment => $composableBuilder(
       column: $table.comment, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get isPublic => $composableBuilder(
+      column: $table.isPublic, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -6364,6 +6419,9 @@ class $$TitleCommentsTableAnnotationComposer
 
   GeneratedColumn<String> get comment =>
       $composableBuilder(column: $table.comment, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPublic =>
+      $composableBuilder(column: $table.isPublic, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -6404,6 +6462,7 @@ class $$TitleCommentsTableTableManager extends RootTableManager<
             Value<int> tmdbId = const Value.absent(),
             Value<String> mediaType = const Value.absent(),
             Value<String> comment = const Value.absent(),
+            Value<bool> isPublic = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -6415,6 +6474,7 @@ class $$TitleCommentsTableTableManager extends RootTableManager<
             tmdbId: tmdbId,
             mediaType: mediaType,
             comment: comment,
+            isPublic: isPublic,
             createdAt: createdAt,
             updatedAt: updatedAt,
             rowid: rowid,
@@ -6426,6 +6486,7 @@ class $$TitleCommentsTableTableManager extends RootTableManager<
             required int tmdbId,
             required String mediaType,
             required String comment,
+            Value<bool> isPublic = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -6437,6 +6498,7 @@ class $$TitleCommentsTableTableManager extends RootTableManager<
             tmdbId: tmdbId,
             mediaType: mediaType,
             comment: comment,
+            isPublic: isPublic,
             createdAt: createdAt,
             updatedAt: updatedAt,
             rowid: rowid,

@@ -1316,6 +1316,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get retry => 'Reintentar';
+
+  @override
+  String get publicCommentTitle => 'Comentario público';
+
+  @override
+  String get privateCommentTitle => 'Comentario privado';
+
+  @override
+  String get publicCommentSubtitle => 'Visible para todos';
+
+  @override
+  String get privateCommentSubtitle => 'Solo visible para ti';
+
+  @override
+  String get publicCommentBadge => 'Público';
+
+  @override
+  String get privateCommentBadge => 'Privado';
+
+  @override
+  String get discardChangesTitle => '¿Descartar los cambios?';
+
+  @override
+  String get discardChangesMessage =>
+      'Tienes cambios sin guardar. Si sales ahora, se perderán.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get makeCommentPublic => 'Hacer público';
+
+  @override
+  String get makeCommentPrivate => 'Hacer privado';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -2630,4 +2664,38 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get retry => 'Reintentar';
+
+  @override
+  String get publicCommentTitle => 'Comentario público';
+
+  @override
+  String get privateCommentTitle => 'Comentario privado';
+
+  @override
+  String get publicCommentSubtitle => 'Visible para todos';
+
+  @override
+  String get privateCommentSubtitle => 'Solo visible para ti';
+
+  @override
+  String get publicCommentBadge => 'Público';
+
+  @override
+  String get privateCommentBadge => 'Privado';
+
+  @override
+  String get discardChangesTitle => '¿Descartar los cambios?';
+
+  @override
+  String get discardChangesMessage =>
+      'Tienes cambios sin guardar. Si sales ahora, se perderán.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get makeCommentPublic => 'Hacer público';
+
+  @override
+  String get makeCommentPrivate => 'Hacer privado';
 }

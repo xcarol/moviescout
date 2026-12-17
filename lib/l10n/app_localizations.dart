@@ -2495,6 +2495,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
+
+  /// No description provided for @publicCommentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Public comment'**
+  String get publicCommentTitle;
+
+  /// No description provided for @privateCommentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private comment'**
+  String get privateCommentTitle;
+
+  /// No description provided for @publicCommentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to everyone'**
+  String get publicCommentSubtitle;
+
+  /// No description provided for @privateCommentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only visible to you'**
+  String get privateCommentSubtitle;
+
+  /// No description provided for @publicCommentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get publicCommentBadge;
+
+  /// No description provided for @privateCommentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get privateCommentBadge;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes. If you leave now, they will be lost.'**
+  String get discardChangesMessage;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @makeCommentPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Make public'**
+  String get makeCommentPublic;
+
+  /// No description provided for @makeCommentPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Make private'**
+  String get makeCommentPrivate;
 }
 
 class _AppLocalizationsDelegate

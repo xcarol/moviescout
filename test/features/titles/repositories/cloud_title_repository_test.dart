@@ -380,6 +380,7 @@ void main() {
             'tmdb_id': 100,
             'media_type': ApiConstants.movie,
             'comment': 'Awesome!',
+            'is_public': true,
             'created_at': '2026-10-01T12:00:00Z',
             'updated_at': '2026-10-01T12:00:00Z',
             'profiles': {'username': 'movie_buff'},
@@ -395,6 +396,7 @@ void main() {
       expect(comments.length, 1);
       expect(comments.first.id, 'c1');
       expect(comments.first.comment, 'Awesome!');
+      expect(comments.first.isPublic, isTrue);
       expect(comments.first.username, 'movie_buff');
       verify(() => mockClient.from('user_comments')).called(1);
     });
@@ -406,6 +408,7 @@ void main() {
         'tmdb_id': 100,
         'media_type': ApiConstants.movie,
         'comment': 'Updated comment',
+        'is_public': true,
         'created_at': '2026-10-01T12:00:00Z',
         'updated_at': '2026-10-01T12:00:00Z',
         'profiles': {'username': 'movie_buff'},
@@ -418,10 +421,12 @@ void main() {
         tmdbId: 100,
         mediaType: ApiConstants.movie,
         comment: 'Updated comment',
+        isPublic: true,
       );
 
       expect(comment.id, 'c2');
       expect(comment.comment, 'Updated comment');
+      expect(comment.isPublic, isTrue);
       verify(() => mockClient.from('user_comments')).called(1);
     });
 

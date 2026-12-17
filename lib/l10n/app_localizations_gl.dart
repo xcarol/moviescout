@@ -1317,4 +1317,38 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get retry => 'Reintentar';
+
+  @override
+  String get publicCommentTitle => 'Comentario público';
+
+  @override
+  String get privateCommentTitle => 'Comentario privado';
+
+  @override
+  String get publicCommentSubtitle => 'Visible para todos';
+
+  @override
+  String get privateCommentSubtitle => 'Só visible para ti';
+
+  @override
+  String get publicCommentBadge => 'Público';
+
+  @override
+  String get privateCommentBadge => 'Privado';
+
+  @override
+  String get discardChangesTitle => 'Descartar os cambios?';
+
+  @override
+  String get discardChangesMessage =>
+      'Tes cambios sen gardar. Se saes agora, perderanse.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get makeCommentPublic => 'Facer público';
+
+  @override
+  String get makeCommentPrivate => 'Facer privado';
 }

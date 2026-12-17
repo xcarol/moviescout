@@ -1321,4 +1321,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get retry => 'Réessayer';
+
+  @override
+  String get publicCommentTitle => 'Commentaire public';
+
+  @override
+  String get privateCommentTitle => 'Commentaire privé';
+
+  @override
+  String get publicCommentSubtitle => 'Visible par tout le monde';
+
+  @override
+  String get privateCommentSubtitle => 'Visible uniquement par vous';
+
+  @override
+  String get publicCommentBadge => 'Public';
+
+  @override
+  String get privateCommentBadge => 'Privé';
+
+  @override
+  String get discardChangesTitle => 'Ignorer les modifications ?';
+
+  @override
+  String get discardChangesMessage =>
+      'Vous avez des modifications non enregistrées. Si vous quittez maintenant, elles seront perdues.';
+
+  @override
+  String get discard => 'Ignorer';
+
+  @override
+  String get makeCommentPublic => 'Rendre public';
+
+  @override
+  String get makeCommentPrivate => 'Rendre privé';
 }

@@ -2,6 +2,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moviescout/core/services/cloud_database_service.dart';
+import 'package:moviescout/core/services/network_service.dart';
 import 'package:moviescout/features/settings/services/preferences_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -33,9 +34,11 @@ void main() {
       mockSession = MockSession();
 
       when(() => mockClient.auth).thenReturn(mockAuth);
+      NetworkService.checkNetworkOverride = () async => true;
     });
 
     tearDown(() {
+      NetworkService.checkNetworkOverride = null;
       CloudDatabaseService.reset();
     });
 
@@ -161,8 +164,8 @@ void main() {
     test('retryOnFutureJwt rethrows immediately for non-JWT PostgrestException',
         () async {
       int calls = 0;
-      expect(
-        () => CloudDatabaseService.retryOnFutureJwt(() async {
+      await expectLater(
+        CloudDatabaseService.retryOnFutureJwt(() async {
           calls++;
           throw const PostgrestException(
             message: 'Row not found',
@@ -177,8 +180,8 @@ void main() {
     test('retryOnFutureJwt rethrows non-PostgrestException immediately',
         () async {
       int calls = 0;
-      expect(
-        () => CloudDatabaseService.retryOnFutureJwt(() async {
+      await expectLater(
+        CloudDatabaseService.retryOnFutureJwt(() async {
           calls++;
           throw Exception('network failure');
         }),

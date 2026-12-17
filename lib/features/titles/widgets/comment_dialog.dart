@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:moviescout/core/theme/app_breakpoints.dart';
+import 'package:moviescout/core/theme/app_radius.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/features/titles/models/title_comment.dart';
@@ -8,8 +9,8 @@ import 'package:moviescout/features/titles/models/tmdb_title.dart';
 class CommentDialog extends StatefulWidget {
   final TmdbTitle title;
   final TitleComment? initialComment;
-  final Future<void> Function(String comment) onSave;
-  final Future<void> Function()? onDelete;
+  final Future<bool> Function(String comment, bool isPublic) onSave;
+  final Future<bool> Function()? onDelete;
 
   const CommentDialog({
     super.key,
@@ -23,8 +24,8 @@ class CommentDialog extends StatefulWidget {
     BuildContext context, {
     required TmdbTitle title,
     TitleComment? initialComment,
-    required Future<void> Function(String comment) onSave,
-    Future<void> Function()? onDelete,
+    required Future<bool> Function(String comment, bool isPublic) onSave,
+    Future<bool> Function()? onDelete,
   }) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -49,18 +50,30 @@ class _CommentDialogState extends State<CommentDialog> {
   Animation<double>? _routeAnimation;
   bool _focusRequested = false;
   bool _isLoading = false;
-  late bool _canSave;
-  late bool _hasText;
+  late final String _initialText;
+  late final bool _initialIsPublic;
+  late bool _isPublic;
 
   bool get _isEditing => widget.initialComment != null;
+
+  bool get _hasChanges =>
+      _controller.text.trim() != _initialText.trim() ||
+      _isPublic != _initialIsPublic;
+
+  bool get _canSave => _controller.text.trim().isNotEmpty && _hasChanges;
+
+  bool get _hasText => _controller.text.isNotEmpty;
+
+  bool get _hasUnsavedChanges =>
+      _isEditing ? _hasChanges : _controller.text.trim().isNotEmpty;
 
   @override
   void initState() {
     super.initState();
-    final initialText = widget.initialComment?.comment ?? '';
-    _controller = TextEditingController(text: initialText);
-    _canSave = initialText.trim().isNotEmpty;
-    _hasText = initialText.isNotEmpty;
+    _initialText = widget.initialComment?.comment ?? '';
+    _initialIsPublic = widget.initialComment?.isPublic ?? false;
+    _controller = TextEditingController(text: _initialText);
+    _isPublic = _initialIsPublic;
     _controller.addListener(_handleTextChanged);
   }
 
@@ -93,14 +106,7 @@ class _CommentDialogState extends State<CommentDialog> {
   }
 
   void _handleTextChanged() {
-    final canSave = _controller.text.trim().isNotEmpty;
-    final hasText = _controller.text.isNotEmpty;
-    if (canSave != _canSave || hasText != _hasText) {
-      setState(() {
-        _canSave = canSave;
-        _hasText = hasText;
-      });
-    }
+    setState(() {});
   }
 
   @override
@@ -114,18 +120,34 @@ class _CommentDialogState extends State<CommentDialog> {
 
   Future<void> _submit() async {
     final text = _controller.text.trim();
-    if (text.isEmpty || _isLoading) return;
+    if (text.isEmpty || !_hasChanges || _isLoading) return;
 
     setState(() => _isLoading = true);
     try {
-      await widget.onSave(text);
-      if (mounted) {
+      final saved = await widget.onSave(text, _isPublic);
+      if (saved && mounted) {
         Navigator.of(context).pop();
       }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
       }
+    }
+  }
+
+  Future<void> _handleClose() async {
+    if (_isLoading) return;
+    if (!_hasUnsavedChanges) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    final discard = await _showDiscardConfirmation(
+      context,
+      AppLocalizations.of(context)!,
+    );
+    if (discard == true && mounted) {
+      Navigator.of(context).pop();
     }
   }
 
@@ -136,8 +158,8 @@ class _CommentDialogState extends State<CommentDialog> {
     if (confirm == true && mounted && widget.onDelete != null) {
       setState(() => _isLoading = true);
       try {
-        await widget.onDelete!();
-        if (mounted) {
+        final deleted = await widget.onDelete!();
+        if (deleted && mounted) {
           Navigator.of(context).pop();
         }
       } finally {
@@ -146,6 +168,33 @@ class _CommentDialogState extends State<CommentDialog> {
         }
       }
     }
+  }
+
+  Future<bool?> _showDiscardConfirmation(
+    BuildContext context,
+    AppLocalizations loc,
+  ) {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(loc.discardChangesTitle),
+        content: Text(loc.discardChangesMessage),
+        actions: [
+          FilledButton.tonal(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(loc.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(loc.discard),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<bool?> _showDeleteConfirmation(
@@ -180,12 +229,17 @@ class _CommentDialogState extends State<CommentDialog> {
     final loc = AppLocalizations.of(context)!;
 
     return PopScope(
-      canPop: !_isLoading,
+      canPop: !_isLoading && !_hasUnsavedChanges,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_isLoading) {
+          _handleClose();
+        }
+      },
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.close),
-            onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+            onPressed: _isLoading ? null : _handleClose,
           ),
           title: _dialogTitle(loc),
           actions: _dialogActions(loc),
@@ -218,7 +272,53 @@ class _CommentDialogState extends State<CommentDialog> {
         _dialogContentHeader(loc),
         const SizedBox(height: AppSpacing.md),
         Expanded(child: _commentInputField(loc)),
+        const SizedBox(height: AppSpacing.md),
+        _visibilitySwitch(loc),
       ],
+    );
+  }
+
+  Widget _visibilitySwitch(AppLocalizations loc) {
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        borderRadius: AppRadius.borderSm,
+        border: Border.all(
+          color: _isPublic
+              ? theme.colorScheme.primary.withValues(alpha: 0.5)
+              : theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
+        ),
+      ),
+      child: SwitchListTile(
+        dense: true,
+        secondary: Icon(
+          _isPublic ? Icons.public : Icons.lock_outline,
+          color: _isPublic
+              ? theme.colorScheme.primary
+              : theme.colorScheme.onSurfaceVariant,
+        ),
+        title: Text(
+          _isPublic ? loc.publicCommentTitle : loc.privateCommentTitle,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(
+          _isPublic ? loc.publicCommentSubtitle : loc.privateCommentSubtitle,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        value: _isPublic,
+        onChanged: _isLoading
+            ? null
+            : (value) {
+                setState(() {
+                  _isPublic = value;
+                });
+              },
+      ),
     );
   }
 

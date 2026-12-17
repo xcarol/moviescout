@@ -997,7 +997,29 @@ void main() {
         expect(comments.length, 1);
         expect(comments.first.id, 'c1');
         expect(comments.first.comment, 'Great movie!');
+        expect(comments.first.isPublic, isFalse);
         expect(comments.first.username, 'alice');
+      });
+
+      test('saveComment persists isPublic flag', () async {
+        final comment = TitleComment(
+          id: 'c-pub',
+          userId: 'u1',
+          tmdbId: 101,
+          mediaType: ApiConstants.movie,
+          comment: 'Public note',
+          isPublic: true,
+          createdAt: DateTime.now().toUtc(),
+          updatedAt: DateTime.now().toUtc(),
+          username: 'alice',
+        );
+
+        await repository.saveComment(comment);
+        final comments =
+            await repository.getCommentsForTitle(101, ApiConstants.movie);
+
+        expect(comments.length, 1);
+        expect(comments.first.isPublic, isTrue);
       });
 
       test('saveComments with batch and empty list', () async {
@@ -1077,6 +1099,37 @@ void main() {
         await repository.deleteComment('del-1');
         expect(await repository.getCommentsForTitle(400, ApiConstants.movie),
             isEmpty);
+      });
+
+      test('syncCommentsForTitle removes stale remote comments', () async {
+        final stale = TitleComment(
+          id: 'c-stale',
+          userId: 'u2',
+          tmdbId: 500,
+          mediaType: ApiConstants.movie,
+          comment: 'Now private',
+          isPublic: true,
+          createdAt: DateTime.now().toUtc(),
+          updatedAt: DateTime.now().toUtc(),
+        );
+        final kept = TitleComment(
+          id: 'c-kept',
+          userId: 'u3',
+          tmdbId: 500,
+          mediaType: ApiConstants.movie,
+          comment: 'Still public',
+          isPublic: true,
+          createdAt: DateTime.now().toUtc(),
+          updatedAt: DateTime.now().toUtc(),
+        );
+
+        await repository.saveComments([stale, kept]);
+        await repository.syncCommentsForTitle(500, ApiConstants.movie, [kept]);
+
+        final comments =
+            await repository.getCommentsForTitle(500, ApiConstants.movie);
+        expect(comments.length, 1);
+        expect(comments.first.id, 'c-kept');
       });
     });
   });
