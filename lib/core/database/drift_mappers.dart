@@ -226,6 +226,7 @@ class DriftMapper {
       tmdbId: data.tmdbId,
       mediaType: data.mediaType,
       comment: data.comment,
+      isPublic: data.isPublic,
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
     );
@@ -239,6 +240,7 @@ class DriftMapper {
       tmdbId: Value(domainObj.tmdbId),
       mediaType: Value(domainObj.mediaType),
       comment: Value(domainObj.comment),
+      isPublic: Value(domainObj.isPublic),
       createdAt: Value(domainObj.createdAt),
       updatedAt: Value(domainObj.updatedAt),
     );

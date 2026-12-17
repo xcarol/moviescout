@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:moviescout/core/theme/app_radius.dart';
+import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/features/titles/models/title_comment.dart';
 import 'package:moviescout/features/titles/models/tmdb_title.dart';
-import 'package:moviescout/features/titles/repositories/cloud_title_repository.dart';
 import 'package:moviescout/features/titles/repositories/local_title_repository.dart';
+import 'package:moviescout/features/titles/services/title_comment_service.dart';
 import 'package:moviescout/features/auth/services/supabase_auth_service.dart';
-import 'package:moviescout/core/services/error_service.dart';
 import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/features/titles/widgets/comment_dialog.dart';
 import 'package:moviescout/core/widgets/expandable_text.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class TitleCommentsSection extends StatefulWidget {
   final TmdbTitle title;
@@ -25,6 +27,8 @@ class TitleCommentsSection extends StatefulWidget {
 }
 
 class _TitleCommentsSectionState extends State<TitleCommentsSection> {
+  bool _isTogglingVisibility = false;
+
   @override
   void initState() {
     super.initState();
@@ -41,17 +45,10 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
   }
 
   Future<void> _fetchAndSyncComments() async {
-    try {
-      final cloudRepo = CloudTitleRepository();
-      final comments = await cloudRepo.fetchTitleComments(
-        tmdbId: widget.title.tmdbId,
-        mediaType: widget.title.mediaType,
-      );
-      final localRepo = LocalTitleRepository();
-      await localRepo.saveComments(comments);
-    } catch (e, s) {
-      ErrorService.log(e, stackTrace: s);
-    }
+    await TitleCommentService.fetchAndSyncComments(
+      tmdbId: widget.title.tmdbId,
+      mediaType: widget.title.mediaType,
+    );
   }
 
   @override
@@ -67,7 +64,12 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
         widget.title.mediaType,
       ),
       builder: (context, snapshot) {
-        final comments = snapshot.data ?? const [];
+        final allComments = snapshot.data ?? const [];
+        final comments = allComments
+            .where((c) =>
+                c.isPublic ||
+                (currentUser != null && c.userId == currentUser.id))
+            .toList();
         final TitleComment? userComment = currentUser != null
             ? comments.where((c) => c.userId == currentUser.id).firstOrNull
             : null;
@@ -76,7 +78,7 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _commentsHeader(loc, comments.length, userComment),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.md),
             if (comments.isEmpty)
               _emptyCommentsPlaceholder(loc)
             else
@@ -97,7 +99,7 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
       children: [
         Text(
           '${loc.comments} ($commentCount)',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          style: Theme.of(context).textTheme.titleMedium,
         ),
         if (userComment == null)
           IconButton(
@@ -111,27 +113,27 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
 
   Widget _emptyCommentsPlaceholder(AppLocalizations loc) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16.0),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       child: Text(
         loc.noCommentsYet,
-        style: TextStyle(
-          fontStyle: FontStyle.italic,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontStyle: FontStyle.italic,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
       ),
     );
   }
 
   Widget _commentsList(
     List<TitleComment> comments,
-    dynamic currentUser,
+    User? currentUser,
   ) {
     final loc = AppLocalizations.of(context)!;
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: comments.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (context, index) {
         final comment = comments[index];
         final isAuthor =
@@ -147,13 +149,16 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
     AppLocalizations loc,
   ) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       decoration: _commentCardDecoration(isAuthor),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _commentCardHeader(comment, isAuthor, loc),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           _commentCardBody(comment),
         ],
       ),
@@ -161,19 +166,14 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
   }
 
   BoxDecoration _commentCardDecoration(bool isAuthor) {
+    final colorScheme = Theme.of(context).colorScheme;
     return BoxDecoration(
-      color: Theme.of(context)
-          .colorScheme
-          .surfaceContainerHighest
-          .withValues(alpha: 0.5),
-      borderRadius: BorderRadius.circular(10),
+      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+      borderRadius: AppRadius.borderMd,
       border: Border.all(
         color: isAuthor
-            ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
-            : Theme.of(context)
-                .colorScheme
-                .outlineVariant
-                .withValues(alpha: 0.3),
+            ? colorScheme.primary.withValues(alpha: 0.5)
+            : colorScheme.outlineVariant.withValues(alpha: 0.3),
         width: isAuthor ? 1.5 : 1,
       ),
     );
@@ -188,99 +188,214 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
         ? loc.you
         : (comment.username != null && comment.username!.isNotEmpty
             ? comment.username!
-            : 'User');
+            : loc.user);
 
     final localeTag = Localizations.localeOf(context).toLanguageTag();
     final dateStr =
         DateFormat.yMMMMd(localeTag).add_Hm().format(comment.updatedAt);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _commentAuthorBadge(authorName, isAuthor),
-        _commentMetaAndActions(comment, dateStr, isAuthor, loc),
+        Row(
+          children: [
+            Expanded(
+              child: _commentAuthorBadge(
+                authorName,
+                isAuthor,
+                comment.isPublic,
+                loc,
+              ),
+            ),
+            if (isAuthor) ...[
+              const SizedBox(width: AppSpacing.sm),
+              _commentActions(comment, loc),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(
+          dateStr,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
       ],
     );
   }
 
-  Widget _commentAuthorBadge(String authorName, bool isAuthor) {
+  Widget _commentAuthorBadge(
+    String authorName,
+    bool isAuthor,
+    bool isPublic,
+    AppLocalizations loc,
+  ) {
+    final theme = Theme.of(context);
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(
           Icons.account_circle,
           size: 20,
           color: isAuthor
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).colorScheme.onSurfaceVariant,
+              ? theme.colorScheme.primary
+              : theme.colorScheme.onSurfaceVariant,
         ),
-        const SizedBox(width: 6),
-        Text(
-          authorName,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-            color: isAuthor
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.onSurface,
+        const SizedBox(width: AppSpacing.xs),
+        Flexible(
+          child: Text(
+            authorName,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              color: isAuthor
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurface,
+            ),
           ),
+        ),
+        if (isAuthor) ...[
+          const SizedBox(width: AppSpacing.sm),
+          _visibilityBadge(isPublic, loc),
+        ],
+      ],
+    );
+  }
+
+  Widget _visibilityBadge(bool isPublic, AppLocalizations loc) {
+    final theme = Theme.of(context);
+    final color = isPublic
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
+      decoration: BoxDecoration(
+        color: isPublic
+            ? theme.colorScheme.primary.withValues(alpha: 0.15)
+            : theme.colorScheme.surfaceContainerHighest,
+        borderRadius: AppRadius.borderXs,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isPublic ? Icons.public : Icons.lock_outline,
+            size: 12,
+            color: color,
+          ),
+          const SizedBox(width: AppSpacing.xxs),
+          Text(
+            isPublic ? loc.publicCommentBadge : loc.privateCommentBadge,
+            style: theme.textTheme.labelSmall?.copyWith(color: color),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _commentActions(
+    TitleComment comment,
+    AppLocalizations loc,
+  ) {
+    final theme = Theme.of(context);
+    final compactStyle = IconButton.styleFrom(
+      minimumSize: const Size(24, 24),
+      padding: EdgeInsets.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_isTogglingVisibility)
+          const SizedBox(
+            width: 24,
+            height: 24,
+            child: Padding(
+              padding: EdgeInsets.all(3),
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
+        else
+          IconButton(
+            icon: Icon(
+              comment.isPublic ? Icons.public : Icons.lock_outline,
+              size: 18,
+              color: comment.isPublic
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+            style: compactStyle,
+            tooltip: comment.isPublic
+                ? loc.makeCommentPrivate
+                : loc.makeCommentPublic,
+            onPressed: () => _toggleCommentVisibility(comment),
+          ),
+        const SizedBox(width: AppSpacing.sm),
+        IconButton(
+          icon: const Icon(Icons.edit_outlined, size: 18),
+          style: compactStyle,
+          tooltip: loc.editComment,
+          onPressed: _isTogglingVisibility
+              ? null
+              : () => _openEditCommentDialog(comment),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        IconButton(
+          icon: Icon(
+            Icons.delete_outline,
+            size: 18,
+            color: theme.colorScheme.error,
+          ),
+          style: compactStyle,
+          tooltip: loc.deleteComment,
+          onPressed: _isTogglingVisibility
+              ? null
+              : () => _confirmAndDeleteComment(comment),
         ),
       ],
     );
   }
 
-  Widget _commentMetaAndActions(
-    TitleComment comment,
-    String dateStr,
-    bool isAuthor,
-    AppLocalizations loc,
-  ) {
-    return Row(
-      children: [
-        Text(
-          dateStr,
-          style: TextStyle(
-            fontSize: 11,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        if (isAuthor) ...[
-          const SizedBox(width: 4),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined, size: 18),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            tooltip: loc.editComment,
-            onPressed: () => _openEditCommentDialog(comment),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            icon: Icon(
-              Icons.delete_outline,
-              size: 18,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            tooltip: loc.deleteComment,
-            onPressed: () => _confirmAndDeleteComment(comment),
-          ),
-        ],
-      ],
-    );
+  Future<void> _toggleCommentVisibility(TitleComment comment) async {
+    if (_isTogglingVisibility) return;
+    final currentUser =
+        Provider.of<SupabaseAuthService>(context, listen: false).currentUser;
+    if (currentUser == null) return;
+
+    setState(() => _isTogglingVisibility = true);
+    try {
+      await TitleCommentService.saveComment(
+        title: widget.title,
+        user: currentUser,
+        comment: comment.comment,
+        isPublic: !comment.isPublic,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isTogglingVisibility = false);
+      }
+    }
   }
 
   Widget _commentCardBody(TitleComment comment) {
     return ExpandableText(
       text: comment.comment,
       initialMaxLines: 3,
-      style: const TextStyle(fontSize: 14),
+      style: Theme.of(context).textTheme.bodyMedium,
     );
   }
 
   void _openAddCommentDialog() {
     final authService =
         Provider.of<SupabaseAuthService>(context, listen: false);
-    if (!authService.isLoggedIn) {
+    final currentUser = authService.currentUser;
+    if (currentUser == null) {
       SnackMessage.showSnackBar(AppLocalizations.of(context)!.signInToComment);
       return;
     }
@@ -288,79 +403,43 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
     CommentDialog.show(
       context,
       title: widget.title,
-      onSave: (text) => _saveComment(text),
+      onSave: (text, isPublic) => TitleCommentService.saveComment(
+        title: widget.title,
+        user: currentUser,
+        comment: text,
+        isPublic: isPublic,
+      ),
     );
   }
 
   void _openEditCommentDialog(TitleComment comment) {
+    final currentUser =
+        Provider.of<SupabaseAuthService>(context, listen: false).currentUser;
+    if (currentUser == null) return;
+
     CommentDialog.show(
       context,
       title: widget.title,
       initialComment: comment,
-      onSave: (text) => _saveComment(text, existingComment: comment),
-      onDelete: () => _deleteComment(comment),
+      onSave: (text, isPublic) => TitleCommentService.saveComment(
+        title: widget.title,
+        user: currentUser,
+        comment: text,
+        isPublic: isPublic,
+      ),
+      onDelete: () => TitleCommentService.deleteComment(
+        title: widget.title,
+        user: currentUser,
+        existingComment: comment,
+      ),
     );
   }
 
-  Future<void> _saveComment(
-    String text, {
-    TitleComment? existingComment,
-  }) async {
-    final authService =
-        Provider.of<SupabaseAuthService>(context, listen: false);
-    final currentUser = authService.currentUser;
-    if (currentUser == null) return;
-
-    final localRepo = LocalTitleRepository();
-    try {
-      final cloudRepo = CloudTitleRepository();
-      final saved = await cloudRepo.upsertComment(
-        userId: currentUser.id,
-        tmdbId: widget.title.tmdbId,
-        mediaType: widget.title.mediaType,
-        comment: text,
-      );
-      await localRepo.saveComment(saved);
-    } catch (error, stackTrace) {
-      ErrorService.log(error, stackTrace: stackTrace);
-      final fallback = TitleComment(
-        id: existingComment?.id.isNotEmpty == true
-            ? existingComment!.id
-            : '${currentUser.id}_${widget.title.tmdbId}_${widget.title.mediaType}',
-        userId: currentUser.id,
-        username:
-            currentUser.userMetadata?['name'] as String? ?? currentUser.email,
-        tmdbId: widget.title.tmdbId,
-        mediaType: widget.title.mediaType,
-        comment: text,
-        createdAt: existingComment?.createdAt ?? DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
-      await localRepo.saveComment(fallback);
-    }
-  }
-
-  Future<void> _deleteComment(TitleComment comment) async {
-    final authService =
-        Provider.of<SupabaseAuthService>(context, listen: false);
-    final currentUser = authService.currentUser;
-    if (currentUser == null) return;
-
-    final localRepo = LocalTitleRepository();
-    try {
-      final cloudRepo = CloudTitleRepository();
-      await cloudRepo.deleteComment(
-        userId: currentUser.id,
-        tmdbId: widget.title.tmdbId,
-        mediaType: widget.title.mediaType,
-      );
-    } catch (error, stackTrace) {
-      ErrorService.log(error, stackTrace: stackTrace);
-    }
-    await localRepo.deleteComment(comment.id);
-  }
-
   Future<void> _confirmAndDeleteComment(TitleComment comment) async {
+    final currentUser =
+        Provider.of<SupabaseAuthService>(context, listen: false).currentUser;
+    if (currentUser == null) return;
+
     final loc = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
@@ -385,7 +464,11 @@ class _TitleCommentsSectionState extends State<TitleCommentsSection> {
     );
 
     if (confirm == true && mounted) {
-      await _deleteComment(comment);
+      await TitleCommentService.deleteComment(
+        title: widget.title,
+        user: currentUser,
+        existingComment: comment,
+      );
     }
   }
 }

@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/features/titles/models/title_comment.dart';
 import 'package:moviescout/features/titles/models/tmdb_title.dart';
-import 'package:moviescout/features/titles/repositories/cloud_title_repository.dart';
 import 'package:moviescout/features/titles/repositories/local_title_repository.dart';
+import 'package:moviescout/features/titles/services/title_comment_service.dart';
 import 'package:moviescout/features/auth/services/supabase_auth_service.dart';
-import 'package:moviescout/core/services/error_service.dart';
 import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/features/titles/widgets/comment_dialog.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 Widget commentButton(
   BuildContext context,
@@ -58,7 +58,7 @@ Widget commentButton(
 void _handleCommentPressed(
   BuildContext context,
   TmdbTitle title,
-  dynamic user,
+  User? user,
   TitleComment? userComment,
   AppLocalizations loc,
 ) {
@@ -71,62 +71,18 @@ void _handleCommentPressed(
     context,
     title: title,
     initialComment: userComment,
-    onSave: (text) => _saveComment(title, user, userComment, text),
+    onSave: (text, isPublic) => TitleCommentService.saveComment(
+      title: title,
+      user: user,
+      comment: text,
+      isPublic: isPublic,
+    ),
     onDelete: userComment != null
-        ? () => _deleteComment(title, user, userComment)
+        ? () => TitleCommentService.deleteComment(
+              title: title,
+              user: user,
+              existingComment: userComment,
+            )
         : null,
   );
-}
-
-Future<void> _saveComment(
-  TmdbTitle title,
-  dynamic user,
-  TitleComment? userComment,
-  String text,
-) async {
-  final localRepo = LocalTitleRepository();
-  try {
-    final cloudRepo = CloudTitleRepository();
-    final saved = await cloudRepo.upsertComment(
-      userId: user.id,
-      tmdbId: title.tmdbId,
-      mediaType: title.mediaType,
-      comment: text,
-    );
-    await localRepo.saveComment(saved);
-  } catch (error, stackTrace) {
-    ErrorService.log(error, stackTrace: stackTrace);
-    final fallback = TitleComment(
-      id: userComment?.id.isNotEmpty == true
-          ? userComment!.id
-          : '${user.id}_${title.tmdbId}_${title.mediaType}',
-      userId: user.id,
-      username: user.userMetadata?['name'] as String? ?? user.email,
-      tmdbId: title.tmdbId,
-      mediaType: title.mediaType,
-      comment: text,
-      createdAt: userComment?.createdAt ?? DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
-    await localRepo.saveComment(fallback);
-  }
-}
-
-Future<void> _deleteComment(
-  TmdbTitle title,
-  dynamic user,
-  TitleComment userComment,
-) async {
-  final localRepo = LocalTitleRepository();
-  try {
-    final cloudRepo = CloudTitleRepository();
-    await cloudRepo.deleteComment(
-      userId: user.id,
-      tmdbId: title.tmdbId,
-      mediaType: title.mediaType,
-    );
-  } catch (error, stackTrace) {
-    ErrorService.log(error, stackTrace: stackTrace);
-  }
-  await localRepo.deleteComment(userComment.id);
 }

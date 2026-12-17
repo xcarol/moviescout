@@ -1318,4 +1318,38 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get retry => 'Torna-ho a provar';
+
+  @override
+  String get publicCommentTitle => 'Comentari públic';
+
+  @override
+  String get privateCommentTitle => 'Comentari privat';
+
+  @override
+  String get publicCommentSubtitle => 'Visible per a tothom';
+
+  @override
+  String get privateCommentSubtitle => 'Només visible per a tu';
+
+  @override
+  String get publicCommentBadge => 'Públic';
+
+  @override
+  String get privateCommentBadge => 'Privat';
+
+  @override
+  String get discardChangesTitle => 'Descartar els canvis?';
+
+  @override
+  String get discardChangesMessage =>
+      'Tens canvis sense desar. Si surts ara, es perdran.';
+
+  @override
+  String get discard => 'Descarta';
+
+  @override
+  String get makeCommentPublic => 'Fer públic';
+
+  @override
+  String get makeCommentPrivate => 'Fer privat';
 }

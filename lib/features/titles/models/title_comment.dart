@@ -5,6 +5,7 @@ class TitleComment {
   final int tmdbId;
   final String mediaType;
   final String comment;
+  final bool isPublic;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -15,6 +16,7 @@ class TitleComment {
     required this.tmdbId,
     required this.mediaType,
     required this.comment,
+    this.isPublic = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -35,6 +37,7 @@ class TitleComment {
       tmdbId: (map['tmdb_id'] as num?)?.toInt() ?? 0,
       mediaType: map['media_type']?.toString() ?? '',
       comment: map['comment']?.toString() ?? '',
+      isPublic: map['is_public'] as bool? ?? false,
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'] as String)?.toLocal() ??
               DateTime.now()
@@ -53,6 +56,7 @@ class TitleComment {
       'tmdb_id': tmdbId,
       'media_type': mediaType,
       'comment': comment,
+      'is_public': isPublic,
       'created_at': createdAt.toUtc().toIso8601String(),
       'updated_at': updatedAt.toUtc().toIso8601String(),
     };
@@ -65,6 +69,7 @@ class TitleComment {
     int? tmdbId,
     String? mediaType,
     String? comment,
+    bool? isPublic,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -75,6 +80,7 @@ class TitleComment {
       tmdbId: tmdbId ?? this.tmdbId,
       mediaType: mediaType ?? this.mediaType,
       comment: comment ?? this.comment,
+      isPublic: isPublic ?? this.isPublic,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

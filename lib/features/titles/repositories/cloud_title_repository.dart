@@ -347,7 +347,7 @@ class CloudTitleRepository {
       final response = await _client
           .from('user_comments')
           .select(
-              'id, user_id, tmdb_id, media_type, comment, created_at, updated_at, profiles(username)')
+              'id, user_id, tmdb_id, media_type, comment, is_public, created_at, updated_at, profiles(username)')
           .eq('tmdb_id', tmdbId)
           .eq('media_type', mediaType)
           .order('created_at', ascending: false);
@@ -363,6 +363,7 @@ class CloudTitleRepository {
     required int tmdbId,
     required String mediaType,
     required String comment,
+    bool isPublic = false,
   }) async {
     return _retryOnFutureJwt(() async {
       final response = await _client
@@ -372,10 +373,11 @@ class CloudTitleRepository {
             'tmdb_id': tmdbId,
             'media_type': mediaType,
             'comment': comment,
+            'is_public': isPublic,
             'updated_at': DateTime.now().toUtc().toIso8601String(),
           }, onConflict: 'user_id, tmdb_id, media_type')
           .select(
-              'id, user_id, tmdb_id, media_type, comment, created_at, updated_at, profiles(username)')
+              'id, user_id, tmdb_id, media_type, comment, is_public, created_at, updated_at, profiles(username)')
           .single();
 
       return TitleComment.fromMap(response);

@@ -774,11 +774,57 @@ class LocalTitleRepository {
     });
   }
 
+  Future<void> syncCommentsForTitle(
+    int tmdbId,
+    String mediaType,
+    List<TitleComment> remoteComments,
+  ) async {
+    await _retryOnLocked(() async {
+      await _db.transaction(() async {
+        final remoteIds = remoteComments.map((c) => c.id).toSet();
+
+        final existing = await (_db.select(_db.titleComments)
+              ..where((c) =>
+                  c.tmdbId.equals(tmdbId) & c.mediaType.equals(mediaType)))
+            .get();
+
+        for (final row in existing) {
+          if (!remoteIds.contains(row.id)) {
+            await (_db.delete(_db.titleComments)
+                  ..where((c) => c.id.equals(row.id)))
+                .go();
+          }
+        }
+
+        if (remoteComments.isNotEmpty) {
+          await _db.batch((batch) {
+            for (final comment in remoteComments) {
+              batch.insert(
+                _db.titleComments,
+                DriftMapper.toCompanionComment(comment),
+                mode: InsertMode.insertOrReplace,
+              );
+            }
+          });
+        }
+      });
+    });
+  }
+
   Future<void> saveComment(TitleComment comment) async {
     await _retryOnLocked(() async {
-      await _db
-          .into(_db.titleComments)
-          .insertOnConflictUpdate(DriftMapper.toCompanionComment(comment));
+      await _db.transaction(() async {
+        await (_db.delete(_db.titleComments)
+              ..where((c) =>
+                  c.userId.equals(comment.userId) &
+                  c.tmdbId.equals(comment.tmdbId) &
+                  c.mediaType.equals(comment.mediaType) &
+                  c.id.equals(comment.id).not()))
+            .go();
+        await _db
+            .into(_db.titleComments)
+            .insertOnConflictUpdate(DriftMapper.toCompanionComment(comment));
+      });
     });
   }
 

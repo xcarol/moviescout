@@ -1318,4 +1318,38 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get retry => 'Erneut versuchen';
+
+  @override
+  String get publicCommentTitle => 'Öffentlicher Kommentar';
+
+  @override
+  String get privateCommentTitle => 'Privater Kommentar';
+
+  @override
+  String get publicCommentSubtitle => 'Für alle sichtbar';
+
+  @override
+  String get privateCommentSubtitle => 'Nur für dich sichtbar';
+
+  @override
+  String get publicCommentBadge => 'Öffentlich';
+
+  @override
+  String get privateCommentBadge => 'Privat';
+
+  @override
+  String get discardChangesTitle => 'Änderungen verwerfen?';
+
+  @override
+  String get discardChangesMessage =>
+      'Du hast ungespeicherte Änderungen. Wenn du jetzt gehst, gehen sie verloren.';
+
+  @override
+  String get discard => 'Verwerfen';
+
+  @override
+  String get makeCommentPublic => 'Öffentlich machen';
+
+  @override
+  String get makeCommentPrivate => 'Privat machen';
 }

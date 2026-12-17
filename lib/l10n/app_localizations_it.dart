@@ -1312,4 +1312,38 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get retry => 'Riprova';
+
+  @override
+  String get publicCommentTitle => 'Commento pubblico';
+
+  @override
+  String get privateCommentTitle => 'Commento privato';
+
+  @override
+  String get publicCommentSubtitle => 'Visibile a tutti';
+
+  @override
+  String get privateCommentSubtitle => 'Visibile solo a te';
+
+  @override
+  String get publicCommentBadge => 'Pubblico';
+
+  @override
+  String get privateCommentBadge => 'Privato';
+
+  @override
+  String get discardChangesTitle => 'Scartare le modifiche?';
+
+  @override
+  String get discardChangesMessage =>
+      'Hai modifiche non salvate. Se esci ora, andranno perse.';
+
+  @override
+  String get discard => 'Scarta';
+
+  @override
+  String get makeCommentPublic => 'Rendi pubblico';
+
+  @override
+  String get makeCommentPrivate => 'Rendi privato';
 }

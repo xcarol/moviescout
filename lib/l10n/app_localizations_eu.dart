@@ -1314,4 +1314,38 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get retry => 'Saiatu berriro';
+
+  @override
+  String get publicCommentTitle => 'Iruzkin publikoa';
+
+  @override
+  String get privateCommentTitle => 'Iruzkin pribatua';
+
+  @override
+  String get publicCommentSubtitle => 'Guztiontzat ikusgai';
+
+  @override
+  String get privateCommentSubtitle => 'Zuretzat bakarrik ikusgai';
+
+  @override
+  String get publicCommentBadge => 'Publikoa';
+
+  @override
+  String get privateCommentBadge => 'Pribatua';
+
+  @override
+  String get discardChangesTitle => 'Aldaketak baztertu?';
+
+  @override
+  String get discardChangesMessage =>
+      'Gorde gabeko aldaketak dituzu. Orain irteten bazara, galdu egingo dira.';
+
+  @override
+  String get discard => 'Baztertu';
+
+  @override
+  String get makeCommentPublic => 'Publiko egin';
+
+  @override
+  String get makeCommentPrivate => 'Pribatu egin';
 }
