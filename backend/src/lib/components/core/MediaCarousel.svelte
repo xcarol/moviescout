@@ -24,26 +24,42 @@
 	}: Props = $props();
 
 	let trackEl: HTMLDivElement | undefined = $state();
-	let prevBtnEl: HTMLButtonElement | undefined = $state();
-	let nextBtnEl: HTMLButtonElement | undefined = $state();
 
 	let currentIndex = $state(0);
 	let settledIndex = $state(0);
 	let announcement = $state('');
 	let hasUserInteracted = $state(false);
-	let pendingTarget: number | null = $state(null);
+	let centerRingPos = 0;
+	let pendingRingPos: number | null = $state(null);
+	let isCompensating = false;
 	let scrollDebounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let rafPending = false;
 
 	const count = $derived(images.length);
-	const isFiniteCarousel = $derived(count === 2);
+	const ringImages = $derived(count === 2 ? [...images, ...images] : images);
+	const ringCount = $derived(ringImages.length);
 
 	function getSlideElements(): HTMLElement[] {
 		if (!trackEl) return [];
 		return Array.from(trackEl.children) as HTMLElement[];
 	}
 
-	function getNearestSlideIndex(): number {
+	function computeRingOrder(ringPos: number, activeRingPos: number, total: number): number {
+		let offset = (ringPos - activeRingPos + total) % total;
+		if (offset > Math.floor(total / 2)) {
+			offset -= total;
+		}
+		return offset;
+	}
+
+	function applyRingOrders(slides: HTMLElement[], activeRingPos: number) {
+		const total = slides.length;
+		for (let i = 0; i < total; i++) {
+			slides[i].style.order = String(computeRingOrder(i, activeRingPos, total));
+		}
+	}
+
+	function getNearestRingPos(): number {
 		if (!trackEl) return 0;
 		const slides = getSlideElements();
 		if (slides.length === 0) return 0;
@@ -64,110 +80,88 @@
 		return bestIdx;
 	}
 
-	function getVisualOrderedSlides(): Array<{ el: HTMLElement; index: number }> {
-		return getSlideElements()
-			.map((el, index) => ({
-				el,
-				index,
-				left: el.offsetLeft
-			}))
-			.sort((a, b) => a.left - b.left)
-			.map(({ el, index }) => ({ el, index }));
-	}
+	function recenterRing(targetRingPos: number) {
+		if (!trackEl || ringCount < 3) return;
+		if (targetRingPos === centerRingPos) return;
 
-	function scrollToSlide(targetIndex: number, behavior: ScrollBehavior) {
-		if (!trackEl) return;
 		const slides = getSlideElements();
-		const target = slides[targetIndex];
-		if (!target) return;
+		const anchor = slides[targetRingPos];
+		if (!anchor) return;
 
-		const delta = target.offsetLeft - trackEl.scrollLeft;
-		trackEl.scrollBy({ left: delta, behavior });
-	}
-
-	function applyInstantCompensation(updateVar: () => void, anchor: HTMLElement | undefined) {
-		if (!trackEl || !anchor) return;
-
+		isCompensating = true;
 		const beforeLeft = anchor.offsetLeft;
 		const prevSnap = trackEl.style.scrollSnapType;
 		const prevBehavior = trackEl.style.scrollBehavior;
 
 		trackEl.style.scrollSnapType = 'none';
 		trackEl.style.scrollBehavior = 'auto';
-		updateVar();
+
+		centerRingPos = targetRingPos;
+		applyRingOrders(slides, targetRingPos);
 
 		const afterLeft = anchor.offsetLeft;
 		const diff = afterLeft - beforeLeft;
 		if (diff !== 0) {
 			trackEl.scrollTo({ left: trackEl.scrollLeft + diff, behavior: 'instant' });
 		}
-		trackEl.style.scrollBehavior = prevBehavior;
 
-		requestAnimationFrame(() => {
-			if (!trackEl) return;
-			trackEl.style.scrollSnapType = prevSnap;
-		});
+		trackEl.style.scrollBehavior = prevBehavior;
+		trackEl.style.scrollSnapType = prevSnap;
+		isCompensating = false;
 	}
 
-	function syncParking(activeIdx: number) {
-		if (!trackEl || count < 3) return;
+	function scrollToRingPos(targetRingPos: number, behavior: ScrollBehavior) {
+		if (!trackEl) return;
 		const slides = getSlideElements();
-		const anchor = slides[activeIdx];
-		if (!anchor) return;
+		const target = slides[targetRingPos];
+		if (!target) return;
 
-		const prevVar = trackEl.style.getPropertyValue('--current');
-		if (prevVar === String(activeIdx)) return;
-
-		applyInstantCompensation(() => {
-			trackEl?.style.setProperty('--current', String(activeIdx));
-		}, anchor);
+		trackEl.scrollTo({ left: target.offsetLeft, behavior });
 	}
 
 	function handleSettled() {
-		if (!trackEl) return;
-		const nearest = getNearestSlideIndex();
+		if (!trackEl || isCompensating) return;
+		const nearestRingPos = getNearestRingPos();
 
-		if (pendingTarget !== null && nearest !== pendingTarget) {
+		if (pendingRingPos !== null && nearestRingPos !== pendingRingPos) {
 			return;
 		}
 
-		pendingTarget = null;
-		currentIndex = nearest;
+		pendingRingPos = null;
+		recenterRing(nearestRingPos);
 
-		if (count >= 3) {
-			syncParking(nearest);
-		}
+		const logicalIdx = nearestRingPos % count;
+		currentIndex = logicalIdx;
 
-		if (hasUserInteracted && nearest !== settledIndex) {
-			settledIndex = nearest;
-			announcement = `${nearest + 1} / ${count}`;
+		if (hasUserInteracted && logicalIdx !== settledIndex) {
+			settledIndex = logicalIdx;
+			announcement = `${logicalIdx + 1} / ${count}`;
 		} else {
-			settledIndex = nearest;
-		}
-
-		if (isFiniteCarousel) {
-			if (nearest === 0 && document.activeElement === prevBtnEl) {
-				nextBtnEl?.focus();
-			} else if (nearest === count - 1 && document.activeElement === nextBtnEl) {
-				prevBtnEl?.focus();
-			}
+			settledIndex = logicalIdx;
 		}
 	}
 
 	function handleScroll() {
-		if (!trackEl) return;
+		if (!trackEl || isCompensating) return;
 
-		if (pendingTarget === null && !rafPending) {
-			rafPending = true;
-			requestAnimationFrame(() => {
-				rafPending = false;
-				if (pendingTarget === null) {
-					const nearest = getNearestSlideIndex();
-					if (nearest !== currentIndex) {
-						currentIndex = nearest;
+		if (pendingRingPos === null) {
+			const nearestRingPos = getNearestRingPos();
+			const logicalIdx = nearestRingPos % count;
+			if (logicalIdx !== currentIndex) {
+				currentIndex = logicalIdx;
+			}
+			if (nearestRingPos !== centerRingPos && !rafPending) {
+				rafPending = true;
+				requestAnimationFrame(() => {
+					rafPending = false;
+					if (pendingRingPos === null && !isCompensating) {
+						const latest = getNearestRingPos();
+						if (latest !== centerRingPos) {
+							recenterRing(latest);
+						}
 					}
-				}
-			});
+				});
+			}
 		}
 
 		if (!('onscrollend' in window)) {
@@ -180,61 +174,34 @@
 		if (!trackEl || count < 2) return;
 		hasUserInteracted = true;
 
-		const baseIndex = pendingTarget ?? currentIndex;
+		const baseRingPos = pendingRingPos ?? getNearestRingPos();
+		recenterRing(baseRingPos);
 
-		if (isFiniteCarousel) {
-			const next = Math.max(0, Math.min(count - 1, baseIndex + direction));
-			if (next === baseIndex) return;
-			pendingTarget = next;
-			currentIndex = next;
-			scrollToSlide(next, getScrollBehavior());
-			return;
-		}
-
-		const ordered = getVisualOrderedSlides();
-		const visualPos = ordered.findIndex((item) => item.index === baseIndex);
-		if (visualPos === -1) return;
-
-		const nextVisualPos = visualPos + direction;
-		if (nextVisualPos < 0 || nextVisualPos >= ordered.length) return;
-
-		const target = ordered[nextVisualPos];
-		pendingTarget = target.index;
-		currentIndex = target.index;
-		const delta = target.el.offsetLeft - trackEl.scrollLeft;
-		trackEl.scrollBy({ left: delta, behavior: getScrollBehavior() });
+		const nextRingPos = (baseRingPos + direction + ringCount) % ringCount;
+		pendingRingPos = nextRingPos;
+		currentIndex = nextRingPos % count;
+		scrollToRingPos(nextRingPos, getScrollBehavior());
 	}
 
 	function jumpToMarker(targetIndex: number) {
 		if (!trackEl || targetIndex === currentIndex) return;
 		hasUserInteracted = true;
 
-		if (count >= 3) {
-			const slides = getSlideElements();
-			const anchor = slides[currentIndex];
-			if (anchor) {
-				const beforeLeft = anchor.offsetLeft;
-				const prevSnap = trackEl.style.scrollSnapType;
-				const prevBehavior = trackEl.style.scrollBehavior;
+		const baseRingPos = getNearestRingPos();
+		pendingRingPos = null;
+		recenterRing(baseRingPos);
 
-				trackEl.style.scrollSnapType = 'none';
-				trackEl.style.scrollBehavior = 'auto';
-				trackEl.style.setProperty('--current', 'initial');
-				const afterLeft = anchor.offsetLeft;
-				if (afterLeft !== beforeLeft) {
-					trackEl.scrollTo({
-						left: trackEl.scrollLeft + (afterLeft - beforeLeft),
-						behavior: 'instant'
-					});
-				}
-				trackEl.style.scrollBehavior = prevBehavior;
-				trackEl.style.scrollSnapType = prevSnap;
-			}
+		let targetRingPos = targetIndex;
+		if (count === 2) {
+			const altRingPos = targetIndex + 2;
+			const orderA = Math.abs(computeRingOrder(targetIndex, centerRingPos, ringCount));
+			const orderB = Math.abs(computeRingOrder(altRingPos, centerRingPos, ringCount));
+			targetRingPos = orderB < orderA ? altRingPos : targetIndex;
 		}
 
-		pendingTarget = targetIndex;
+		pendingRingPos = targetRingPos;
 		currentIndex = targetIndex;
-		scrollToSlide(targetIndex, getScrollBehavior());
+		scrollToRingPos(targetRingPos, getScrollBehavior());
 	}
 
 	function getScrollBehavior(): ScrollBehavior {
@@ -246,15 +213,29 @@
 
 	$effect(() => {
 		const track = trackEl;
+		void images;
 		if (!track || count < 2) return;
 
-		if (!CSS.supports('order: sibling-count()')) {
-			track.style.setProperty('--children-count', String(count));
-		}
+		const slides = getSlideElements();
+		if (slides.length === 0) return;
 
-		if (count >= 3) {
-			syncParking(0);
-		}
+		isCompensating = true;
+		centerRingPos = 0;
+		pendingRingPos = null;
+		currentIndex = 0;
+		settledIndex = 0;
+
+		const prevSnap = track.style.scrollSnapType;
+		const prevBehavior = track.style.scrollBehavior;
+		track.style.scrollSnapType = 'none';
+		track.style.scrollBehavior = 'auto';
+
+		applyRingOrders(slides, 0);
+		track.scrollTo({ left: slides[0].offsetLeft, behavior: 'instant' });
+
+		track.style.scrollBehavior = prevBehavior;
+		track.style.scrollSnapType = prevSnap;
+		isCompensating = false;
 
 		return () => {
 			clearTimeout(scrollDebounceTimer);
@@ -279,11 +260,9 @@
 		<div class="carousel-stage" style:border-radius={radius}>
 			<div class="carousel-controls">
 				<button
-					bind:this={prevBtnEl}
 					type="button"
 					class="nav-btn"
 					aria-label="Previous slide"
-					disabled={isFiniteCarousel && currentIndex === 0}
 					onclick={() => step(-1)}
 				>
 					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
@@ -291,11 +270,9 @@
 					</svg>
 				</button>
 				<button
-					bind:this={nextBtnEl}
 					type="button"
 					class="nav-btn"
 					aria-label="Next slide"
-					disabled={isFiniteCarousel && currentIndex === count - 1}
 					onclick={() => step(1)}
 				>
 					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
@@ -312,20 +289,24 @@
 				onscroll={handleScroll}
 				onscrollend={handleSettled}
 			>
-				{#each images as imgPath, idx (imgPath)}
+				{#each ringImages as imgPath, idx (`${idx}-${imgPath}`)}
+					{@const logicalIdx = idx % count}
+					{@const isDuplicate = count === 2 && idx >= count}
 					<div
 						class="carousel-slide"
-						role="group"
-						aria-roledescription="slide"
-						aria-label={`${idx + 1} / ${count}`}
+						role={isDuplicate ? undefined : 'group'}
+						aria-roledescription={isDuplicate ? undefined : 'slide'}
+						aria-label={isDuplicate ? undefined : `${logicalIdx + 1} / ${count}`}
+						aria-hidden={isDuplicate ? 'true' : undefined}
 					>
 						<PosterImage
 							path={imgPath}
 							{fallbackType}
-							alt={`${alt} (${idx + 1})`}
+							alt={isDuplicate ? '' : `${alt} (${logicalIdx + 1})`}
+							decorative={isDuplicate}
 							{aspectRatio}
 							{size}
-							priority={idx === 0 ? firstPriority : 'low'}
+							priority={idx === 0 ? firstPriority : 'normal'}
 							radius="0px"
 						/>
 					</div>
@@ -333,7 +314,7 @@
 			</div>
 
 			<nav class="carousel-markers" aria-label={label}>
-				{#each images as imgPath, idx (imgPath)}
+				{#each images as imgPath, idx (`${idx}-${imgPath}`)}
 					<button
 						type="button"
 						class="marker-btn"
@@ -410,15 +391,10 @@
 		cursor: pointer;
 	}
 
-	.nav-btn:hover:not(:disabled) {
+	.nav-btn:hover {
 		background-color: var(--color-primary);
 		color: var(--color-on-primary);
 		border-color: var(--color-primary);
-	}
-
-	.nav-btn:disabled {
-		opacity: 0.35;
-		cursor: default;
 	}
 
 	.carousel-track {
@@ -443,14 +419,6 @@
 	.carousel-slide {
 		flex: 0 0 100%;
 		scroll-snap-align: center;
-	}
-
-	.carousel-track > :first-child {
-		order: clamp(0, var(--current) - (var(--children-count, sibling-count()) - 3), 1);
-	}
-
-	.carousel-track > :last-child {
-		order: calc(-1 * clamp(0, 2 - var(--current), 1));
 	}
 
 	.carousel-markers {
