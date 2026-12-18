@@ -2,16 +2,32 @@
 	import { TMDB_IMAGE_SIZE } from '$lib/constants/urls';
 	import { translateDepartment, translateJob, type SupportedLocale } from '$lib/i18n';
 	import type { PersonSummary } from '$lib/types/tmdb';
+	import { buildPersonHref } from '$lib/utils/person-link';
 	import PosterImage from '../core/PosterImage.svelte';
 
 	interface Props {
 		person: PersonSummary;
 		locale: SupportedLocale;
 		isCrew?: boolean;
+		contextTitle?: string;
 		lazy?: boolean;
 	}
 
-	let { person, locale, isCrew = false, lazy = true }: Props = $props();
+	let { person, locale, isCrew = false, contextTitle = '', lazy = true }: Props = $props();
+
+	const href = $derived(
+		buildPersonHref(
+			person.id,
+			contextTitle
+				? {
+						title: contextTitle,
+						role: person.role,
+						department: person.department,
+						isCrew
+					}
+				: undefined
+		)
+	);
 
 	const roleLines = $derived.by(() => {
 		const lines: string[] = [];
@@ -29,7 +45,7 @@
 	});
 </script>
 
-<a class="person-card-link" href={`/person/${person.id}`}>
+<a class="person-card-link" {href}>
 	<article class="person-card">
 		<div class="card-poster">
 			<PosterImage

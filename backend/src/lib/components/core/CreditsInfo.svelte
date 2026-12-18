@@ -8,9 +8,10 @@
 		crew: PersonSummary[];
 		mediaType: MediaType;
 		locale: SupportedLocale;
+		contextTitle?: string;
 	}
 
-	let { crew, mediaType, locale }: Props = $props();
+	let { crew, mediaType, locale, contextTitle = '' }: Props = $props();
 
 	const isMovie = $derived(mediaType === 'movie');
 	const primaryCreators = $derived(isMovie ? getDirectors(crew) : getCreators(crew));
@@ -22,14 +23,14 @@
 		{#if primaryCreators.length > 0}
 			<div class="meta-field">
 				<span class="field-label">{isMovie ? t(locale, 'director') : t(locale, 'creator')}</span>
-				<ClickableNames people={primaryCreators} {locale} />
+				<ClickableNames people={primaryCreators} {locale} {contextTitle} />
 			</div>
 		{/if}
 
 		{#if writers.length > 0}
 			<div class="meta-field">
 				<span class="field-label">{t(locale, 'writer')}</span>
-				<ClickableNames people={writers} {locale} />
+				<ClickableNames people={writers} {locale} {contextTitle} />
 			</div>
 		{/if}
 	</section>

@@ -1,20 +1,36 @@
 <script lang="ts">
 	import { TMDB_IMAGE_SIZE } from '$lib/constants/urls';
 	import type { PersonSummary } from '$lib/types/tmdb';
+	import { buildPersonHref } from '$lib/utils/person-link';
 	import PosterImage from '../core/PosterImage.svelte';
 
 	interface Props {
 		person: PersonSummary;
 		roleText?: string;
+		contextTitle?: string;
+		isCrew?: boolean;
 		lazy?: boolean;
 	}
 
-	let { person, roleText, lazy = true }: Props = $props();
+	let { person, roleText, contextTitle = '', isCrew = false, lazy = true }: Props = $props();
 
 	const resolvedRole = $derived(roleText ?? person.role);
+	const href = $derived(
+		buildPersonHref(
+			person.id,
+			contextTitle
+				? {
+						title: contextTitle,
+						role: person.role,
+						department: person.department,
+						isCrew
+					}
+				: undefined
+		)
+	);
 </script>
 
-<a class="person-chip" href={`/person/${person.id}`}>
+<a class="person-chip" {href}>
 	<PosterImage
 		path={person.profilePath}
 		fallbackType="person"

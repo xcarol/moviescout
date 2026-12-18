@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import AppPromoBanner from '$lib/components/core/AppPromoBanner.svelte';
 	import ExpandableText from '$lib/components/core/ExpandableText.svelte';
 	import ExternalLinks from '$lib/components/core/ExternalLinks.svelte';
@@ -27,6 +28,26 @@
 	const deceasedAge = $derived(
 		person.deathday ? calculateAge(person.birthday, person.deathday) : null
 	);
+
+	const roleContextText = $derived.by(() => {
+		const contextTitle = page.url.searchParams.get('in')?.trim();
+		if (!contextTitle) return '';
+
+		const rawRole = page.url.searchParams.get('role')?.trim() ?? '';
+		const isCrew = page.url.searchParams.get('crew') === '1';
+		const rawDept = page.url.searchParams.get('dept')?.trim() ?? '';
+
+		const roles: string[] = [];
+		if (isCrew) {
+			if (rawRole) roles.push(translateJob(rawRole, data.locale));
+			if (rawDept) roles.push(translateDepartment(rawDept, data.locale));
+		} else if (rawRole) {
+			roles.push(rawRole);
+		}
+
+		if (roles.length === 0) return '';
+		return `${roles.join(', ')}${t(data.locale, 'inRoleContext', { context: contextTitle })}`;
+	});
 </script>
 
 <SeoHead
@@ -88,6 +109,10 @@
 			</dl>
 		</div>
 	</header>
+
+	{#if roleContextText}
+		<p class="role-context">{roleContextText}</p>
+	{/if}
 
 	{#if person.biography}
 		<section class="section-block" aria-labelledby="bio-heading">
@@ -219,6 +244,13 @@
 		flex-direction: column;
 		gap: var(--space-sm);
 		margin: 0;
+	}
+
+	.role-context {
+		margin: 0;
+		font-size: var(--text-body-md);
+		font-style: italic;
+		color: var(--color-text-muted);
 	}
 
 	.meta-item {

@@ -188,7 +188,12 @@
 						{#if headerCredit}
 							<div class="header-credit">
 								<span class="header-credit-label">{t(locale, headerCredit.labelKey)}</span>
-								<ClickableNames people={headerCredit.people} {locale} useEllipsis={true} />
+								<ClickableNames
+									people={headerCredit.people}
+									{locale}
+									useEllipsis={true}
+									contextTitle={details.title}
+								/>
 							</div>
 						{/if}
 					</div>
@@ -279,7 +284,12 @@
 				</div>
 			{/if}
 
-			<CreditsInfo crew={details.crew} mediaType={details.mediaType} {locale} />
+			<CreditsInfo
+				crew={details.crew}
+				mediaType={details.mediaType}
+				{locale}
+				contextTitle={details.title}
+			/>
 		</section>
 	{/if}
 
@@ -367,7 +377,7 @@
 		<section class="section-block">
 			<HorizontalRail title={t(locale, 'cast')} action={seeAllCast}>
 				{#each details.cast.slice(0, 20) as person (person.id)}
-					<PersonChip {person} />
+					<PersonChip {person} contextTitle={details.title} />
 				{/each}
 			</HorizontalRail>
 		</section>
@@ -392,7 +402,12 @@
 		<section class="section-block">
 			<HorizontalRail title={t(locale, 'crew')} action={seeAllCrew}>
 				{#each details.crew.slice(0, 20) as person (person.id)}
-					<PersonChip {person} roleText={translateJob(person.role, locale)} />
+					<PersonChip
+						{person}
+						roleText={translateJob(person.role, locale)}
+						contextTitle={details.title}
+						isCrew={true}
+					/>
 				{/each}
 			</HorizontalRail>
 		</section>

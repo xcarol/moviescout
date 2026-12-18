@@ -1,18 +1,33 @@
 <script lang="ts">
 	import { tw, type SupportedLocale } from '$lib/i18n';
+	import { buildPersonHref } from '$lib/utils/person-link';
 	import ExpandableText from './ExpandableText.svelte';
 
 	interface Props {
-		people: Array<{ id: number; name: string }>;
+		people: Array<{ id: number; name: string; role?: string; department?: string }>;
 		locale: SupportedLocale;
 		useEllipsis?: boolean;
+		contextTitle?: string;
 	}
 
-	let { people, locale, useEllipsis = false }: Props = $props();
+	let { people, locale, useEllipsis = false, contextTitle = '' }: Props = $props();
 </script>
 
 {#snippet namesList()}
-	{#each people as person, i (person.id)}<a class="credit-link" href={`/person/${person.id}`}>{person.name}</a>{#if i < people.length - 1},{' '}{/if}{/each}
+	{#each people as person, i (person.id)}<a
+			class="credit-link"
+			href={buildPersonHref(
+				person.id,
+				contextTitle
+					? {
+							title: contextTitle,
+							role: person.role,
+							department: person.department,
+							isCrew: true
+						}
+					: undefined
+			)}>{person.name}</a
+		>{#if i < people.length - 1},{' '}{/if}{/each}
 {/snippet}
 
 {#if people.length > 0}
