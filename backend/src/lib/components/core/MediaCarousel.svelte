@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ImageLightboxModal from './ImageLightboxModal.svelte';
 	import PosterImage, { type PosterFallbackType } from './PosterImage.svelte';
 
 	interface Props {
@@ -34,6 +35,17 @@
 	let isCompensating = false;
 	let scrollDebounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let rafPending = false;
+	let lightboxOpen = $state(false);
+	let lightboxInitialIndex = $state(0);
+	let pointerDownX = 0;
+	let pointerDownY = 0;
+	let wasSlideDragged = false;
+
+	function openLightbox(index: number) {
+		if (count === 0) return;
+		lightboxInitialIndex = index;
+		lightboxOpen = true;
+	}
 
 	const count = $derived(images.length);
 	const ringImages = $derived(count === 2 ? [...images, ...images] : images);
@@ -246,15 +258,22 @@
 {#if count === 0}
 	<PosterImage path={null} {fallbackType} {alt} {aspectRatio} {size} {radius} />
 {:else if count === 1}
-	<PosterImage
-		path={images[0]}
-		{fallbackType}
-		{alt}
-		{aspectRatio}
-		{size}
-		priority={firstPriority}
-		{radius}
-	/>
+	<button
+		type="button"
+		class="single-image-trigger"
+		aria-label={`${alt} — ${label}`}
+		onclick={() => openLightbox(0)}
+	>
+		<PosterImage
+			path={images[0]}
+			{fallbackType}
+			{alt}
+			{aspectRatio}
+			{size}
+			priority={firstPriority}
+			{radius}
+		/>
+	</button>
 {:else}
 	<section class="carousel" aria-roledescription="carousel" aria-label={label}>
 		<div class="carousel-stage" style:border-radius={radius}>
@@ -299,16 +318,38 @@
 						aria-label={isDuplicate ? undefined : `${logicalIdx + 1} / ${count}`}
 						aria-hidden={isDuplicate ? 'true' : undefined}
 					>
-						<PosterImage
-							path={imgPath}
-							{fallbackType}
-							alt={isDuplicate ? '' : `${alt} (${logicalIdx + 1})`}
-							decorative={isDuplicate}
-							{aspectRatio}
-							{size}
-							priority={idx === 0 ? firstPriority : 'normal'}
-							radius="0px"
-						/>
+						<button
+							type="button"
+							class="slide-trigger"
+							tabindex={isDuplicate ? -1 : undefined}
+							aria-label={isDuplicate ? undefined : `${alt} (${logicalIdx + 1} / ${count})`}
+							onpointerdown={(e) => {
+								pointerDownX = e.clientX;
+								pointerDownY = e.clientY;
+								wasSlideDragged = false;
+							}}
+							onpointermove={(e) => {
+								if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > 8) {
+									wasSlideDragged = true;
+								}
+							}}
+							onclick={() => {
+								if (!wasSlideDragged) {
+									openLightbox(logicalIdx);
+								}
+							}}
+						>
+							<PosterImage
+								path={imgPath}
+								{fallbackType}
+								alt={isDuplicate ? '' : `${alt} (${logicalIdx + 1})`}
+								decorative={isDuplicate}
+								{aspectRatio}
+								{size}
+								priority={idx === 0 ? firstPriority : 'normal'}
+								radius="0px"
+							/>
+						</button>
 					</div>
 				{/each}
 			</div>
@@ -330,6 +371,16 @@
 
 		<p class="visually-hidden" role="status" aria-live="polite">{announcement}</p>
 	</section>
+{/if}
+
+{#if count > 0}
+	<ImageLightboxModal
+		{images}
+		initialIndex={lightboxInitialIndex}
+		{alt}
+		open={lightboxOpen}
+		onClose={() => (lightboxOpen = false)}
+	/>
 {/if}
 
 <style>
@@ -419,6 +470,18 @@
 	.carousel-slide {
 		flex: 0 0 100%;
 		scroll-snap-align: center;
+	}
+
+	.single-image-trigger,
+	.slide-trigger {
+		display: block;
+		width: 100%;
+		padding: 0;
+		margin: 0;
+		border: none;
+		background: transparent;
+		cursor: zoom-in;
+		text-align: inherit;
 	}
 
 	.carousel-markers {

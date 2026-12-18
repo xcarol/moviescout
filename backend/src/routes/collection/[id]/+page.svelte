@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AppPromoBanner from '$lib/components/core/AppPromoBanner.svelte';
 	import ExpandableText from '$lib/components/core/ExpandableText.svelte';
+	import ImageLightboxModal from '$lib/components/core/ImageLightboxModal.svelte';
 	import MediaCarousel from '$lib/components/core/MediaCarousel.svelte';
 	import PosterImage from '$lib/components/core/PosterImage.svelte';
 	import SeoHead from '$lib/components/core/SeoHead.svelte';
@@ -15,6 +16,7 @@
 
 	let { data }: Props = $props();
 	const collection = $derived(data.collection);
+	let posterLightboxOpen = $state(false);
 
 	const heroImages = $derived.by(() => {
 		if (collection.images.length > 0) return collection.images;
@@ -49,15 +51,34 @@
 		<header class="collection-header">
 			<div class="header-main">
 				<div class="poster-col">
-					<PosterImage
-						path={collection.posterPath}
-						fallbackType="movie"
-						alt={collection.name}
-						size={TMDB_IMAGE_SIZE.w500}
-						aspectRatio="2 / 3"
-						radius="var(--radius-card)"
-						priority={heroImages.length === 0 ? 'high' : 'normal'}
-					/>
+					{#if collection.posterPath}
+						<button
+							type="button"
+							class="poster-trigger"
+							aria-label={collection.name}
+							onclick={() => (posterLightboxOpen = true)}
+						>
+							<PosterImage
+								path={collection.posterPath}
+								fallbackType="movie"
+								alt={collection.name}
+								size={TMDB_IMAGE_SIZE.w500}
+								aspectRatio="2 / 3"
+								radius="var(--radius-card)"
+								priority={heroImages.length === 0 ? 'high' : 'normal'}
+							/>
+						</button>
+					{:else}
+						<PosterImage
+							path={null}
+							fallbackType="movie"
+							alt={collection.name}
+							size={TMDB_IMAGE_SIZE.w500}
+							aspectRatio="2 / 3"
+							radius="var(--radius-card)"
+							priority={heroImages.length === 0 ? 'high' : 'normal'}
+						/>
+					{/if}
 				</div>
 
 				<div class="summary-col">
@@ -99,6 +120,15 @@
 	</section>
 </article>
 
+{#if collection.posterPath}
+	<ImageLightboxModal
+		images={[collection.posterPath]}
+		alt={collection.name}
+		open={posterLightboxOpen}
+		onClose={() => (posterLightboxOpen = false)}
+	/>
+{/if}
+
 <style>
 	.collection-page {
 		display: flex;
@@ -139,6 +169,16 @@
 		margin-block-start: -28px;
 		border: var(--space-xs) solid var(--color-bg);
 		background-color: var(--color-bg);
+	}
+
+	.poster-trigger {
+		display: block;
+		width: 100%;
+		padding: 0;
+		margin: 0;
+		border: none;
+		background: transparent;
+		cursor: zoom-in;
 	}
 
 	.summary-col {
