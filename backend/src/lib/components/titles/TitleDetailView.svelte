@@ -19,6 +19,7 @@
 	import ExpandableText from '../core/ExpandableText.svelte';
 	import ExternalLinks from '../core/ExternalLinks.svelte';
 	import HorizontalRail from '../core/HorizontalRail.svelte';
+	import ImageLightboxModal from '../core/ImageLightboxModal.svelte';
 	import MediaCarousel from '../core/MediaCarousel.svelte';
 	import PosterImage from '../core/PosterImage.svelte';
 	import PersonChip from '../people/PersonChip.svelte';
@@ -35,6 +36,8 @@
 	}
 
 	let { details, locale }: Props = $props();
+
+	let posterLightboxOpen = $state(false);
 
 	const hasProviders = $derived(
 		details.providers.free.length > 0 ||
@@ -141,15 +144,34 @@
 		<header class="title-header">
 			<div class="header-main">
 				<div class="poster-col">
-					<PosterImage
-						path={details.posterPath}
-						fallbackType={isMovie ? 'movie' : 'tvshow'}
-						alt={details.title}
-						size={TMDB_IMAGE_SIZE.w500}
-						aspectRatio="2 / 3"
-						radius="var(--radius-card)"
-						priority={heroImages.length === 0 ? 'high' : 'normal'}
-					/>
+					{#if details.posterPath}
+						<button
+							type="button"
+							class="poster-trigger"
+							aria-label={details.title}
+							onclick={() => (posterLightboxOpen = true)}
+						>
+							<PosterImage
+								path={details.posterPath}
+								fallbackType={isMovie ? 'movie' : 'tvshow'}
+								alt={details.title}
+								size={TMDB_IMAGE_SIZE.w500}
+								aspectRatio="2 / 3"
+								radius="var(--radius-card)"
+								priority={heroImages.length === 0 ? 'high' : 'normal'}
+							/>
+						</button>
+					{:else}
+						<PosterImage
+							path={null}
+							fallbackType={isMovie ? 'movie' : 'tvshow'}
+							alt={details.title}
+							size={TMDB_IMAGE_SIZE.w500}
+							aspectRatio="2 / 3"
+							radius="var(--radius-card)"
+							priority={heroImages.length === 0 ? 'high' : 'normal'}
+						/>
+					{/if}
 				</div>
 
 				<div class="summary-col">
@@ -378,6 +400,15 @@
 
 </article>
 
+{#if details.posterPath}
+	<ImageLightboxModal
+		images={[details.posterPath]}
+		alt={details.title}
+		open={posterLightboxOpen}
+		onClose={() => (posterLightboxOpen = false)}
+	/>
+{/if}
+
 <style>
 	.detail-page {
 		display: flex;
@@ -419,6 +450,16 @@
 		margin-block-start: -28px;
 		border: var(--space-xs) solid var(--color-bg);
 		background-color: var(--color-bg);
+	}
+
+	.poster-trigger {
+		display: block;
+		width: 100%;
+		padding: 0;
+		margin: 0;
+		border: none;
+		background: transparent;
+		cursor: zoom-in;
 	}
 
 	.summary-col {
