@@ -21,6 +21,9 @@
 
 	let { data }: Props = $props();
 	const ep = $derived(data.episode);
+	const episodeContextTitle = $derived(
+		`${ep.seriesName} - ${t(data.locale, 'seasonLabel', { count: ep.seasonNumber })}, ${t(data.locale, 'episodeLabel', { count: ep.episodeNumber })}`
+	);
 	let rateDialog: RateDialog | undefined = $state();
 
 	const userEpEntry = $derived(
@@ -187,7 +190,7 @@
 		<section class="section-block">
 			<HorizontalRail title={t(data.locale, 'cast')} action={seeAllEpisodeCast}>
 				{#each ep.cast.slice(0, 20) as person (person.id)}
-					<PersonChip {person} />
+					<PersonChip {person} contextTitle={episodeContextTitle} />
 				{/each}
 			</HorizontalRail>
 		</section>
@@ -205,7 +208,12 @@
 		<section class="section-block">
 			<HorizontalRail title={t(data.locale, 'crew')} action={seeAllEpisodeCrew}>
 				{#each ep.crew.slice(0, 20) as person (person.id)}
-					<PersonChip {person} roleText={translateJob(person.role, data.locale)} />
+					<PersonChip
+						{person}
+						roleText={translateJob(person.role, data.locale)}
+						contextTitle={episodeContextTitle}
+						isCrew={true}
+					/>
 				{/each}
 			</HorizontalRail>
 		</section>

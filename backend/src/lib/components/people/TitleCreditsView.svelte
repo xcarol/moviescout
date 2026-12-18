@@ -323,6 +323,8 @@
 				<PersonChip
 					{person}
 					roleText={activeRole === 'crew' ? translateJob(person.role, locale) : person.role}
+					contextTitle={heading}
+					isCrew={activeRole === 'crew'}
 				/>
 			{/each}
 		</div>
@@ -330,7 +332,12 @@
 	{:else}
 		<AdaptiveCardGrid>
 			{#each visiblePeople as person (`${activeRole}-card-${person.id}`)}
-				<PersonCard {person} {locale} isCrew={activeRole === 'crew'} />
+				<PersonCard
+					{person}
+					{locale}
+					isCrew={activeRole === 'crew'}
+					contextTitle={heading}
+				/>
 			{/each}
 		</AdaptiveCardGrid>
 		<InfiniteScrollSentinel {hasMore} onLoadMore={loadMore} />
