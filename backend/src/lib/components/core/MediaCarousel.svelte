@@ -35,20 +35,24 @@
 	let isCompensating = false;
 	let scrollDebounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let rafPending = false;
-	let lightboxOpen = $state(false);
-	let lightboxInitialIndex = $state(0);
+	let lightboxModal: ImageLightboxModal | undefined = $state();
 	let pointerDownX = 0;
 	let pointerDownY = 0;
 	let wasSlideDragged = false;
 
 	function openLightbox(index: number) {
 		if (count === 0) return;
-		lightboxInitialIndex = index;
-		lightboxOpen = true;
+		lightboxModal?.openAt(index);
 	}
 
 	const count = $derived(images.length);
-	const ringImages = $derived(count === 2 ? [...images, ...images] : images);
+	const ringImages = $derived(
+		count === 2
+			? [...images, ...images, ...images]
+			: count === 3
+				? [...images, ...images]
+				: images
+	);
 	const ringCount = $derived(ringImages.length);
 
 	function getSlideElements(): HTMLElement[] {
@@ -157,19 +161,14 @@
 		if (!trackEl || isCompensating) return;
 
 		if (pendingRingPos === null) {
-			const nearestRingPos = getNearestRingPos();
-			const logicalIdx = nearestRingPos % count;
-			if (logicalIdx !== currentIndex) {
-				currentIndex = logicalIdx;
-			}
-			if (nearestRingPos !== centerRingPos && !rafPending) {
+			if (!rafPending) {
 				rafPending = true;
 				requestAnimationFrame(() => {
 					rafPending = false;
 					if (pendingRingPos === null && !isCompensating) {
-						const latest = getNearestRingPos();
-						if (latest !== centerRingPos) {
-							recenterRing(latest);
+						const logicalIdx = getNearestRingPos() % count;
+						if (logicalIdx !== currentIndex) {
+							currentIndex = logicalIdx;
 						}
 					}
 				});
@@ -204,11 +203,15 @@
 		recenterRing(baseRingPos);
 
 		let targetRingPos = targetIndex;
-		if (count === 2) {
-			const altRingPos = targetIndex + 2;
-			const orderA = Math.abs(computeRingOrder(targetIndex, centerRingPos, ringCount));
-			const orderB = Math.abs(computeRingOrder(altRingPos, centerRingPos, ringCount));
-			targetRingPos = orderB < orderA ? altRingPos : targetIndex;
+		if (ringCount > count) {
+			let bestDist = Number.POSITIVE_INFINITY;
+			for (let r = targetIndex; r < ringCount; r += count) {
+				const dist = Math.abs(computeRingOrder(r, centerRingPos, ringCount));
+				if (dist < bestDist) {
+					bestDist = dist;
+					targetRingPos = r;
+				}
+			}
 		}
 
 		pendingRingPos = targetRingPos;
@@ -310,7 +313,7 @@
 			>
 				{#each ringImages as imgPath, idx (`${idx}-${imgPath}`)}
 					{@const logicalIdx = idx % count}
-					{@const isDuplicate = count === 2 && idx >= count}
+					{@const isDuplicate = idx >= count}
 					<div
 						class="carousel-slide"
 						role={isDuplicate ? undefined : 'group'}
@@ -374,13 +377,7 @@
 {/if}
 
 {#if count > 0}
-	<ImageLightboxModal
-		{images}
-		initialIndex={lightboxInitialIndex}
-		{alt}
-		open={lightboxOpen}
-		onClose={() => (lightboxOpen = false)}
-	/>
+	<ImageLightboxModal bind:this={lightboxModal} {images} {alt} />
 {/if}
 
 <style>
@@ -470,6 +467,7 @@
 	.carousel-slide {
 		flex: 0 0 100%;
 		scroll-snap-align: center;
+		scroll-snap-stop: always;
 	}
 
 	.single-image-trigger,

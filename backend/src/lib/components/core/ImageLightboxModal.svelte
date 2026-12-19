@@ -3,10 +3,7 @@
 
 	interface Props {
 		images: string[];
-		initialIndex?: number;
 		alt: string;
-		open: boolean;
-		onClose: () => void;
 	}
 
 	const MIN_SCALE = 1;
@@ -14,11 +11,12 @@
 	const DOUBLE_TAP_SCALE = 2.5;
 	const ZOOM_THRESHOLD = 1.01;
 
-	let { images, initialIndex = 0, alt, open, onClose }: Props = $props();
+	let { images, alt }: Props = $props();
 
 	let dialogEl: HTMLDialogElement | undefined = $state();
 	let trackEl: HTMLDivElement | undefined = $state();
 
+	let isOpen = $state(false);
 	let activeIndex = $state(0);
 	let scale = $state(1);
 	let tx = $state(0);
@@ -29,6 +27,7 @@
 	let centerRingPos = $state(0);
 	let pendingRingPos: number | null = $state(null);
 	let isCompensating = false;
+	let weEnteredFullscreen = false;
 	let scrollDebounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let rafPending = false;
 
@@ -44,9 +43,60 @@
 	let lastTapY = 0;
 
 	const count = $derived(images.length);
-	const ringImages = $derived(count === 2 ? [...images, ...images] : images);
+	const ringImages = $derived(
+		count === 2
+			? [...images, ...images, ...images]
+			: count === 3
+				? [...images, ...images]
+				: images
+	);
 	const ringCount = $derived(ringImages.length);
 	const isZoomed = $derived(scale > ZOOM_THRESHOLD);
+
+	export function openAt(index = 0) {
+		if (!dialogEl || images.length === 0) return;
+
+		const startIdx = Math.max(0, Math.min(images.length - 1, index));
+		isOpen = true;
+		activeIndex = startIdx;
+		failedIndices = {};
+		resetZoom();
+
+		if (!dialogEl.open) {
+			dialogEl.showModal();
+		}
+
+		// Request fullscreen on the document root synchronously inside the click handler;
+		// calling requestFullscreen() directly on a modal <dialog> is rejected by browsers
+		// because showModal() already places the dialog in the top layer.
+		if (document.fullscreenEnabled && !document.fullscreenElement) {
+			weEnteredFullscreen = true;
+			void document.documentElement.requestFullscreen().catch(() => {
+				weEnteredFullscreen = false;
+			});
+		}
+
+		if (trackEl && count >= 2) {
+			const slides = getSlideElements();
+			if (slides.length > 0) {
+				isCompensating = true;
+				centerRingPos = startIdx;
+				pendingRingPos = null;
+
+				const prevSnap = trackEl.style.scrollSnapType;
+				const prevBehavior = trackEl.style.scrollBehavior;
+				trackEl.style.scrollSnapType = 'none';
+				trackEl.style.scrollBehavior = 'auto';
+
+				applyRingOrders(slides, startIdx);
+				trackEl.scrollTo({ left: slides[startIdx].offsetLeft, behavior: 'instant' });
+
+				trackEl.style.scrollBehavior = prevBehavior;
+				trackEl.style.scrollSnapType = prevSnap;
+				isCompensating = false;
+			}
+		}
+	}
 
 	function resolveImageSrc(path: string, logicalIdx: number): string {
 		if (!path || failedIndices[logicalIdx]) return '/assets/backdrop-placeholder.png';
@@ -213,19 +263,14 @@
 		if (!trackEl || isCompensating || isZoomed) return;
 
 		if (pendingRingPos === null) {
-			const nearestRingPos = getNearestRingPos();
-			const logicalIdx = nearestRingPos % count;
-			if (logicalIdx !== activeIndex) {
-				activeIndex = logicalIdx;
-			}
-			if (nearestRingPos !== centerRingPos && !rafPending) {
+			if (!rafPending) {
 				rafPending = true;
 				requestAnimationFrame(() => {
 					rafPending = false;
 					if (pendingRingPos === null && !isCompensating && !isZoomed) {
-						const latest = getNearestRingPos();
-						if (latest !== centerRingPos) {
-							recenterRing(latest);
+						const logicalIdx = getNearestRingPos() % count;
+						if (logicalIdx !== activeIndex) {
+							activeIndex = logicalIdx;
 						}
 					}
 				});
@@ -258,11 +303,15 @@
 		recenterRing(baseRingPos);
 
 		let targetRingPos = targetIndex;
-		if (count === 2) {
-			const altRingPos = targetIndex + 2;
-			const orderA = Math.abs(computeRingOrder(targetIndex, centerRingPos, ringCount));
-			const orderB = Math.abs(computeRingOrder(altRingPos, centerRingPos, ringCount));
-			targetRingPos = orderB < orderA ? altRingPos : targetIndex;
+		if (ringCount > count) {
+			let bestDist = Number.POSITIVE_INFINITY;
+			for (let r = targetIndex; r < ringCount; r += count) {
+				const dist = Math.abs(computeRingOrder(r, centerRingPos, ringCount));
+				if (dist < bestDist) {
+					bestDist = dist;
+					targetRingPos = r;
+				}
+			}
 		}
 
 		pendingRingPos = targetRingPos;
@@ -271,7 +320,7 @@
 	}
 
 	function handleWheel(e: WheelEvent) {
-		if (!open) return;
+		if (!isOpen) return;
 		if (e.ctrlKey) {
 			e.preventDefault();
 			setZoomAroundPoint(scale * (1 - e.deltaY * 0.01), e.clientX, e.clientY);
@@ -362,7 +411,7 @@
 	}
 
 	function handleKeyDown(e: KeyboardEvent) {
-		if (!open) return;
+		if (!isOpen) return;
 		if (e.key === 'ArrowLeft' && !isZoomed && count > 1) {
 			e.preventDefault();
 			step(-1);
@@ -387,54 +436,54 @@
 		}
 	}
 
-	$effect(() => {
+	function alignTrackToCenter() {
+		if (!trackEl || count < 2) return;
+		const slides = getSlideElements();
+		const target = slides[centerRingPos];
+		if (!target) return;
+
+		isCompensating = true;
+		const prevSnap = trackEl.style.scrollSnapType;
+		const prevBehavior = trackEl.style.scrollBehavior;
+		trackEl.style.scrollSnapType = 'none';
+		trackEl.style.scrollBehavior = 'auto';
+		trackEl.scrollTo({ left: target.offsetLeft, behavior: 'instant' });
+		trackEl.style.scrollBehavior = prevBehavior;
+		trackEl.style.scrollSnapType = prevSnap;
+		isCompensating = false;
+	}
+
+	function handleFullscreenChange() {
 		if (!dialogEl) return;
-		if (open) {
-			const startIdx = Math.max(0, Math.min(Math.max(0, images.length - 1), initialIndex));
-			activeIndex = startIdx;
-			failedIndices = {};
-			resetZoom();
-			if (!dialogEl.open) {
-				dialogEl.showModal();
-			}
-
-			if (trackEl && count >= 2) {
-				const slides = getSlideElements();
-				if (slides.length > 0) {
-					isCompensating = true;
-					centerRingPos = startIdx;
-					pendingRingPos = null;
-
-					const prevSnap = trackEl.style.scrollSnapType;
-					const prevBehavior = trackEl.style.scrollBehavior;
-					trackEl.style.scrollSnapType = 'none';
-					trackEl.style.scrollBehavior = 'auto';
-
-					applyRingOrders(slides, startIdx);
-					trackEl.scrollTo({ left: slides[startIdx].offsetLeft, behavior: 'instant' });
-
-					trackEl.style.scrollBehavior = prevBehavior;
-					trackEl.style.scrollSnapType = prevSnap;
-					isCompensating = false;
-				}
-			}
-		} else if (dialogEl.open) {
+		if (document.fullscreenElement && isOpen) {
+			requestAnimationFrame(alignTrackToCenter);
+			return;
+		}
+		if (!document.fullscreenElement && weEnteredFullscreen && dialogEl.open) {
+			weEnteredFullscreen = false;
 			dialogEl.close();
 		}
+	}
 
-		return () => {
-			clearTimeout(scrollDebounceTimer);
-		};
-	});
+	function handleDialogClose() {
+		isOpen = false;
+		clearTimeout(scrollDebounceTimer);
+		if (weEnteredFullscreen && document.fullscreenElement) {
+			weEnteredFullscreen = false;
+			void document.exitFullscreen().catch(() => {});
+		} else {
+			weEnteredFullscreen = false;
+		}
+	}
 </script>
 
-<svelte:window onkeydown={handleKeyDown} />
+<svelte:window onkeydown={handleKeyDown} onfullscreenchange={handleFullscreenChange} />
 
 <dialog
 	bind:this={dialogEl}
 	class="lightbox-dialog"
 	aria-label={alt}
-	onclose={onClose}
+	onclose={handleDialogClose}
 >
 	<div class="lightbox-topbar">
 		<div class="lightbox-counter">
@@ -522,49 +571,29 @@
 	>
 		{#each ringImages as imgPath, idx (`${idx}-${imgPath}`)}
 			{@const logicalIdx = idx % count}
-			{@const isDuplicate = count === 2 && idx >= count}
+			{@const isDuplicate = idx >= count}
 			{@const isCurrentSlide = count < 2 ? idx === 0 : idx === centerRingPos}
 			<div class="lightbox-slide" aria-hidden={isDuplicate ? 'true' : undefined}>
-				<img
-					src={resolveImageSrc(imgPath, logicalIdx)}
-					alt={isDuplicate ? '' : count > 1 ? `${alt} (${logicalIdx + 1})` : alt}
-					class="lightbox-image"
-					class:is-dragging={isDragging}
-					style:transform={isCurrentSlide
-						? `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`
-						: undefined}
-					draggable="false"
-					onerror={() => {
-						failedIndices = { ...failedIndices, [logicalIdx]: true };
-					}}
-				/>
+				{#if isOpen}
+					<img
+						src={resolveImageSrc(imgPath, logicalIdx)}
+						alt={isDuplicate ? '' : count > 1 ? `${alt} (${logicalIdx + 1})` : alt}
+						class="lightbox-image"
+						class:is-dragging={isDragging}
+						style:transform={isCurrentSlide
+							? `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`
+							: undefined}
+						draggable="false"
+						onerror={() => {
+							failedIndices = { ...failedIndices, [logicalIdx]: true };
+						}}
+					/>
+				{/if}
 			</div>
 		{/each}
 	</div>
 
 	{#if count > 1 && !isZoomed}
-		<button
-			type="button"
-			class="nav-btn nav-prev"
-			aria-label="Previous image"
-			onclick={() => step(-1)}
-		>
-			<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-				<path d="M15 18l-6-6 6-6" />
-			</svg>
-		</button>
-
-		<button
-			type="button"
-			class="nav-btn nav-next"
-			aria-label="Next image"
-			onclick={() => step(1)}
-		>
-			<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-				<path d="M9 18l6-6-6-6" />
-			</svg>
-		</button>
-
 		<nav class="lightbox-dots" aria-label={alt}>
 			{#each images as imgPath, idx (`${idx}-${imgPath}`)}
 				<button
@@ -699,6 +728,7 @@
 		width: 100%;
 		height: 100%;
 		scroll-snap-align: center;
+		scroll-snap-stop: always;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -716,37 +746,6 @@
 
 	.lightbox-image.is-dragging {
 		transition: none;
-	}
-
-	.nav-btn {
-		position: absolute;
-		inset-block-start: 50%;
-		transform: translateY(-50%);
-		z-index: 4;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 44px;
-		height: 44px;
-		border-radius: var(--radius-full);
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		background-color: rgba(18, 18, 18, 0.72);
-		color: var(--color-text);
-		cursor: pointer;
-	}
-
-	.nav-btn:hover {
-		background-color: var(--color-primary);
-		color: var(--color-on-primary);
-		border-color: var(--color-primary);
-	}
-
-	.nav-prev {
-		inset-inline-start: var(--space-md);
-	}
-
-	.nav-next {
-		inset-inline-end: var(--space-md);
 	}
 
 	.lightbox-dots {
