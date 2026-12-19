@@ -43,7 +43,13 @@
 	let lastTapY = 0;
 
 	const count = $derived(images.length);
-	const ringImages = $derived(count === 2 ? [...images, ...images] : images);
+	const ringImages = $derived(
+		count === 2
+			? [...images, ...images, ...images]
+			: count === 3
+				? [...images, ...images]
+				: images
+	);
 	const ringCount = $derived(ringImages.length);
 	const isZoomed = $derived(scale > ZOOM_THRESHOLD);
 
@@ -257,19 +263,14 @@
 		if (!trackEl || isCompensating || isZoomed) return;
 
 		if (pendingRingPos === null) {
-			const nearestRingPos = getNearestRingPos();
-			const logicalIdx = nearestRingPos % count;
-			if (logicalIdx !== activeIndex) {
-				activeIndex = logicalIdx;
-			}
-			if (nearestRingPos !== centerRingPos && !rafPending) {
+			if (!rafPending) {
 				rafPending = true;
 				requestAnimationFrame(() => {
 					rafPending = false;
 					if (pendingRingPos === null && !isCompensating && !isZoomed) {
-						const latest = getNearestRingPos();
-						if (latest !== centerRingPos) {
-							recenterRing(latest);
+						const logicalIdx = getNearestRingPos() % count;
+						if (logicalIdx !== activeIndex) {
+							activeIndex = logicalIdx;
 						}
 					}
 				});
@@ -302,11 +303,15 @@
 		recenterRing(baseRingPos);
 
 		let targetRingPos = targetIndex;
-		if (count === 2) {
-			const altRingPos = targetIndex + 2;
-			const orderA = Math.abs(computeRingOrder(targetIndex, centerRingPos, ringCount));
-			const orderB = Math.abs(computeRingOrder(altRingPos, centerRingPos, ringCount));
-			targetRingPos = orderB < orderA ? altRingPos : targetIndex;
+		if (ringCount > count) {
+			let bestDist = Number.POSITIVE_INFINITY;
+			for (let r = targetIndex; r < ringCount; r += count) {
+				const dist = Math.abs(computeRingOrder(r, centerRingPos, ringCount));
+				if (dist < bestDist) {
+					bestDist = dist;
+					targetRingPos = r;
+				}
+			}
 		}
 
 		pendingRingPos = targetRingPos;
@@ -566,7 +571,7 @@
 	>
 		{#each ringImages as imgPath, idx (`${idx}-${imgPath}`)}
 			{@const logicalIdx = idx % count}
-			{@const isDuplicate = count === 2 && idx >= count}
+			{@const isDuplicate = idx >= count}
 			{@const isCurrentSlide = count < 2 ? idx === 0 : idx === centerRingPos}
 			<div class="lightbox-slide" aria-hidden={isDuplicate ? 'true' : undefined}>
 				{#if isOpen}
@@ -723,6 +728,7 @@
 		width: 100%;
 		height: 100%;
 		scroll-snap-align: center;
+		scroll-snap-stop: always;
 		display: flex;
 		align-items: center;
 		justify-content: center;
