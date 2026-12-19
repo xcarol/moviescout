@@ -1,0 +1,47 @@
+name: Security & RLS Checks
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/rls-security-check.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/rls-security-check.yml'
+  workflow_dispatch:
+
+jobs:
+  rls-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase database
+        run: supabase start --exclude studio,imgproxy,edge-runtime,logflare,vector,supavisor
+
+      - name: Run RLS isolation tests
+        env:
+          PGPASSWORD: postgres
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/tests/rls_tests.sql
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository for leaked secrets
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/repo" zricethezav/gitleaks:latest detect --source="/repo" --no-banner --redact
