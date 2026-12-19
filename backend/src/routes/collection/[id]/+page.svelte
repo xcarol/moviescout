@@ -16,7 +16,7 @@
 
 	let { data }: Props = $props();
 	const collection = $derived(data.collection);
-	let posterLightboxOpen = $state(false);
+	let posterLightbox: ImageLightboxModal | undefined = $state();
 
 	const heroImages = $derived.by(() => {
 		if (collection.images.length > 0) return collection.images;
@@ -56,7 +56,7 @@
 							type="button"
 							class="poster-trigger"
 							aria-label={collection.name}
-							onclick={() => (posterLightboxOpen = true)}
+							onclick={() => posterLightbox?.openAt(0)}
 						>
 							<PosterImage
 								path={collection.posterPath}
@@ -122,10 +122,9 @@
 
 {#if collection.posterPath}
 	<ImageLightboxModal
+		bind:this={posterLightbox}
 		images={[collection.posterPath]}
 		alt={collection.name}
-		open={posterLightboxOpen}
-		onClose={() => (posterLightboxOpen = false)}
 	/>
 {/if}
 

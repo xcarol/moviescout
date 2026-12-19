@@ -3,10 +3,7 @@
 
 	interface Props {
 		images: string[];
-		initialIndex?: number;
 		alt: string;
-		open: boolean;
-		onClose: () => void;
 	}
 
 	const MIN_SCALE = 1;
@@ -14,11 +11,12 @@
 	const DOUBLE_TAP_SCALE = 2.5;
 	const ZOOM_THRESHOLD = 1.01;
 
-	let { images, initialIndex = 0, alt, open, onClose }: Props = $props();
+	let { images, alt }: Props = $props();
 
 	let dialogEl: HTMLDialogElement | undefined = $state();
 	let trackEl: HTMLDivElement | undefined = $state();
 
+	let isOpen = $state(false);
 	let activeIndex = $state(0);
 	let scale = $state(1);
 	let tx = $state(0);
@@ -29,6 +27,7 @@
 	let centerRingPos = $state(0);
 	let pendingRingPos: number | null = $state(null);
 	let isCompensating = false;
+	let weEnteredFullscreen = false;
 	let scrollDebounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let rafPending = false;
 
@@ -47,6 +46,51 @@
 	const ringImages = $derived(count === 2 ? [...images, ...images] : images);
 	const ringCount = $derived(ringImages.length);
 	const isZoomed = $derived(scale > ZOOM_THRESHOLD);
+
+	export function openAt(index = 0) {
+		if (!dialogEl || images.length === 0) return;
+
+		const startIdx = Math.max(0, Math.min(images.length - 1, index));
+		isOpen = true;
+		activeIndex = startIdx;
+		failedIndices = {};
+		resetZoom();
+
+		if (!dialogEl.open) {
+			dialogEl.showModal();
+		}
+
+		// Request fullscreen on the document root synchronously inside the click handler;
+		// calling requestFullscreen() directly on a modal <dialog> is rejected by browsers
+		// because showModal() already places the dialog in the top layer.
+		if (document.fullscreenEnabled && !document.fullscreenElement) {
+			weEnteredFullscreen = true;
+			void document.documentElement.requestFullscreen().catch(() => {
+				weEnteredFullscreen = false;
+			});
+		}
+
+		if (trackEl && count >= 2) {
+			const slides = getSlideElements();
+			if (slides.length > 0) {
+				isCompensating = true;
+				centerRingPos = startIdx;
+				pendingRingPos = null;
+
+				const prevSnap = trackEl.style.scrollSnapType;
+				const prevBehavior = trackEl.style.scrollBehavior;
+				trackEl.style.scrollSnapType = 'none';
+				trackEl.style.scrollBehavior = 'auto';
+
+				applyRingOrders(slides, startIdx);
+				trackEl.scrollTo({ left: slides[startIdx].offsetLeft, behavior: 'instant' });
+
+				trackEl.style.scrollBehavior = prevBehavior;
+				trackEl.style.scrollSnapType = prevSnap;
+				isCompensating = false;
+			}
+		}
+	}
 
 	function resolveImageSrc(path: string, logicalIdx: number): string {
 		if (!path || failedIndices[logicalIdx]) return '/assets/backdrop-placeholder.png';
@@ -271,7 +315,7 @@
 	}
 
 	function handleWheel(e: WheelEvent) {
-		if (!open) return;
+		if (!isOpen) return;
 		if (e.ctrlKey) {
 			e.preventDefault();
 			setZoomAroundPoint(scale * (1 - e.deltaY * 0.01), e.clientX, e.clientY);
@@ -362,7 +406,7 @@
 	}
 
 	function handleKeyDown(e: KeyboardEvent) {
-		if (!open) return;
+		if (!isOpen) return;
 		if (e.key === 'ArrowLeft' && !isZoomed && count > 1) {
 			e.preventDefault();
 			step(-1);
@@ -387,54 +431,54 @@
 		}
 	}
 
-	$effect(() => {
+	function alignTrackToCenter() {
+		if (!trackEl || count < 2) return;
+		const slides = getSlideElements();
+		const target = slides[centerRingPos];
+		if (!target) return;
+
+		isCompensating = true;
+		const prevSnap = trackEl.style.scrollSnapType;
+		const prevBehavior = trackEl.style.scrollBehavior;
+		trackEl.style.scrollSnapType = 'none';
+		trackEl.style.scrollBehavior = 'auto';
+		trackEl.scrollTo({ left: target.offsetLeft, behavior: 'instant' });
+		trackEl.style.scrollBehavior = prevBehavior;
+		trackEl.style.scrollSnapType = prevSnap;
+		isCompensating = false;
+	}
+
+	function handleFullscreenChange() {
 		if (!dialogEl) return;
-		if (open) {
-			const startIdx = Math.max(0, Math.min(Math.max(0, images.length - 1), initialIndex));
-			activeIndex = startIdx;
-			failedIndices = {};
-			resetZoom();
-			if (!dialogEl.open) {
-				dialogEl.showModal();
-			}
-
-			if (trackEl && count >= 2) {
-				const slides = getSlideElements();
-				if (slides.length > 0) {
-					isCompensating = true;
-					centerRingPos = startIdx;
-					pendingRingPos = null;
-
-					const prevSnap = trackEl.style.scrollSnapType;
-					const prevBehavior = trackEl.style.scrollBehavior;
-					trackEl.style.scrollSnapType = 'none';
-					trackEl.style.scrollBehavior = 'auto';
-
-					applyRingOrders(slides, startIdx);
-					trackEl.scrollTo({ left: slides[startIdx].offsetLeft, behavior: 'instant' });
-
-					trackEl.style.scrollBehavior = prevBehavior;
-					trackEl.style.scrollSnapType = prevSnap;
-					isCompensating = false;
-				}
-			}
-		} else if (dialogEl.open) {
+		if (document.fullscreenElement && isOpen) {
+			requestAnimationFrame(alignTrackToCenter);
+			return;
+		}
+		if (!document.fullscreenElement && weEnteredFullscreen && dialogEl.open) {
+			weEnteredFullscreen = false;
 			dialogEl.close();
 		}
+	}
 
-		return () => {
-			clearTimeout(scrollDebounceTimer);
-		};
-	});
+	function handleDialogClose() {
+		isOpen = false;
+		clearTimeout(scrollDebounceTimer);
+		if (weEnteredFullscreen && document.fullscreenElement) {
+			weEnteredFullscreen = false;
+			void document.exitFullscreen().catch(() => {});
+		} else {
+			weEnteredFullscreen = false;
+		}
+	}
 </script>
 
-<svelte:window onkeydown={handleKeyDown} />
+<svelte:window onkeydown={handleKeyDown} onfullscreenchange={handleFullscreenChange} />
 
 <dialog
 	bind:this={dialogEl}
 	class="lightbox-dialog"
 	aria-label={alt}
-	onclose={onClose}
+	onclose={handleDialogClose}
 >
 	<div class="lightbox-topbar">
 		<div class="lightbox-counter">
@@ -525,19 +569,21 @@
 			{@const isDuplicate = count === 2 && idx >= count}
 			{@const isCurrentSlide = count < 2 ? idx === 0 : idx === centerRingPos}
 			<div class="lightbox-slide" aria-hidden={isDuplicate ? 'true' : undefined}>
-				<img
-					src={resolveImageSrc(imgPath, logicalIdx)}
-					alt={isDuplicate ? '' : count > 1 ? `${alt} (${logicalIdx + 1})` : alt}
-					class="lightbox-image"
-					class:is-dragging={isDragging}
-					style:transform={isCurrentSlide
-						? `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`
-						: undefined}
-					draggable="false"
-					onerror={() => {
-						failedIndices = { ...failedIndices, [logicalIdx]: true };
-					}}
-				/>
+				{#if isOpen}
+					<img
+						src={resolveImageSrc(imgPath, logicalIdx)}
+						alt={isDuplicate ? '' : count > 1 ? `${alt} (${logicalIdx + 1})` : alt}
+						class="lightbox-image"
+						class:is-dragging={isDragging}
+						style:transform={isCurrentSlide
+							? `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`
+							: undefined}
+						draggable="false"
+						onerror={() => {
+							failedIndices = { ...failedIndices, [logicalIdx]: true };
+						}}
+					/>
+				{/if}
 			</div>
 		{/each}
 	</div>

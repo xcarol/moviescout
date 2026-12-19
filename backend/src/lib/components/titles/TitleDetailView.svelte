@@ -37,7 +37,7 @@
 
 	let { details, locale }: Props = $props();
 
-	let posterLightboxOpen = $state(false);
+	let posterLightbox: ImageLightboxModal | undefined = $state();
 
 	const hasProviders = $derived(
 		details.providers.free.length > 0 ||
@@ -149,7 +149,7 @@
 							type="button"
 							class="poster-trigger"
 							aria-label={details.title}
-							onclick={() => (posterLightboxOpen = true)}
+							onclick={() => posterLightbox?.openAt(0)}
 						>
 							<PosterImage
 								path={details.posterPath}
@@ -417,10 +417,9 @@
 
 {#if details.posterPath}
 	<ImageLightboxModal
+		bind:this={posterLightbox}
 		images={[details.posterPath]}
 		alt={details.title}
-		open={posterLightboxOpen}
-		onClose={() => (posterLightboxOpen = false)}
 	/>
 {/if}
 

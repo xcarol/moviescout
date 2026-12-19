@@ -35,16 +35,14 @@
 	let isCompensating = false;
 	let scrollDebounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let rafPending = false;
-	let lightboxOpen = $state(false);
-	let lightboxInitialIndex = $state(0);
+	let lightboxModal: ImageLightboxModal | undefined = $state();
 	let pointerDownX = 0;
 	let pointerDownY = 0;
 	let wasSlideDragged = false;
 
 	function openLightbox(index: number) {
 		if (count === 0) return;
-		lightboxInitialIndex = index;
-		lightboxOpen = true;
+		lightboxModal?.openAt(index);
 	}
 
 	const count = $derived(images.length);
@@ -374,13 +372,7 @@
 {/if}
 
 {#if count > 0}
-	<ImageLightboxModal
-		{images}
-		initialIndex={lightboxInitialIndex}
-		{alt}
-		open={lightboxOpen}
-		onClose={() => (lightboxOpen = false)}
-	/>
+	<ImageLightboxModal bind:this={lightboxModal} {images} {alt} />
 {/if}
 
 <style>
