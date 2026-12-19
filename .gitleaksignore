@@ -1,0 +1,10 @@
+# Historical Firebase client keys, false positives, and removed/rotated TMDB JWT
+a162e943d1ae17819b695421237e97e6e60e1901:android/app/google-services.json:gcp-api-key:32
+c2cc4d4936bdc714c516ddcb869d35a62f333875:lib/firebase_options.dart:gcp-api-key:50
+c2cc4d4936bdc714c516ddcb869d35a62f333875:lib/firebase_options.dart:gcp-api-key:62
+de2501366a881a69fe055986d01c0c85c85e5263:lib/services/tmdb_base_service.dart:generic-api-key:42
+a6e5661dd4ea36947e33440ea4bc911e7c530927:backend/README.md:generic-api-key:57
+c7f6fd4b270060c0ba698cfc11ed02f61a6de922:lib/services/tmdb.dart:jwt:15
+8db59d943aba0ce51be023640e35217b5b75b2af:android/app/google-services.json:gcp-api-key:18
+8db59d943aba0ce51be023640e35217b5b75b2af:lib/firebase_options.dart:gcp-api-key:53
+8db59d943aba0ce51be023640e35217b5b75b2af:lib/firebase_options.dart:gcp-api-key:63
