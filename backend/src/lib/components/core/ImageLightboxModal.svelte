@@ -589,28 +589,6 @@
 	</div>
 
 	{#if count > 1 && !isZoomed}
-		<button
-			type="button"
-			class="nav-btn nav-prev"
-			aria-label="Previous image"
-			onclick={() => step(-1)}
-		>
-			<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-				<path d="M15 18l-6-6 6-6" />
-			</svg>
-		</button>
-
-		<button
-			type="button"
-			class="nav-btn nav-next"
-			aria-label="Next image"
-			onclick={() => step(1)}
-		>
-			<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-				<path d="M9 18l6-6-6-6" />
-			</svg>
-		</button>
-
 		<nav class="lightbox-dots" aria-label={alt}>
 			{#each images as imgPath, idx (`${idx}-${imgPath}`)}
 				<button
@@ -762,37 +740,6 @@
 
 	.lightbox-image.is-dragging {
 		transition: none;
-	}
-
-	.nav-btn {
-		position: absolute;
-		inset-block-start: 50%;
-		transform: translateY(-50%);
-		z-index: 4;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 44px;
-		height: 44px;
-		border-radius: var(--radius-full);
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		background-color: rgba(18, 18, 18, 0.72);
-		color: var(--color-text);
-		cursor: pointer;
-	}
-
-	.nav-btn:hover {
-		background-color: var(--color-primary);
-		color: var(--color-on-primary);
-		border-color: var(--color-primary);
-	}
-
-	.nav-prev {
-		inset-inline-start: var(--space-md);
-	}
-
-	.nav-next {
-		inset-inline-end: var(--space-md);
 	}
 
 	.lightbox-dots {
