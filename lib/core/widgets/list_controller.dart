@@ -67,6 +67,13 @@ class ListController with ChangeNotifier {
       _ratingFilter == RatingFilter.seenOnly ||
       _ratingFilter == RatingFilter.followingOnly;
 
+  bool get anyEffectiveFilterActive =>
+      _selectedGenres.isNotEmpty ||
+      (_filterByProviders && _providerListIds.isNotEmpty) ||
+      textFilterController.text.isNotEmpty ||
+      _ratingFilter == RatingFilter.seenOnly ||
+      _ratingFilter == RatingFilter.followingOnly;
+
   RatingFilter get _defaultRatingFilter =>
       (listService.listName == AppConstants.rateslist ||
               listService is RateslistService)
@@ -152,8 +159,11 @@ class ListController with ChangeNotifier {
     }
   }
 
-  void setFilterByProviders(bool value) {
+  void setFilterByProviders(bool value, {List<int>? providerIds}) {
     _filterByProviders = value;
+    if (providerIds != null) {
+      _providerListIds = List<int>.from(providerIds);
+    }
     PreferencesService()
         .prefs
         .setBool(_filterByProvidersPreferencesName, value);
@@ -176,8 +186,17 @@ class ListController with ChangeNotifier {
     notifyListeners();
   }
 
-  void setProviderListIds(List<int> providerIds) {
-    _providerListIds = providerIds;
+  void setProviderListIds(List<int> providerIds, {bool notify = true}) {
+    _providerListIds = List<int>.from(providerIds);
+    if (_providerListIds.isEmpty && _filterByProviders) {
+      _filterByProviders = false;
+      PreferencesService()
+          .prefs
+          .setBool(_filterByProvidersPreferencesName, false);
+      if (notify) {
+        notifyListeners();
+      }
+    }
     listService.setProvidersFilter(_filterByProviders, _providerListIds);
   }
 
@@ -188,7 +207,7 @@ class ListController with ChangeNotifier {
         type: _selectedType,
         genres: _selectedGenres,
         excludeGenres: _excludeGenres,
-        filterByProviders: _filterByProviders,
+        filterByProviders: _filterByProviders && _providerListIds.isNotEmpty,
         providerListIds: _providerListIds,
         ratingFilter: _ratingFilter,
         sort: _selectedSort,

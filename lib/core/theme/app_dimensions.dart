@@ -6,4 +6,6 @@ abstract final class AppDimensions {
   static const double personChipWidth = 132.0;
   static const double personChipHeight = 292.0;
   static const double posterHeightRatio = 1.5;
+  static const double compactIconButtonSize = 28.0;
+  static const double controlPanelIconSize = 20.0;
 }

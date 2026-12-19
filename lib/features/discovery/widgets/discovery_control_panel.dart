@@ -3,9 +3,8 @@ import 'package:moviescout/core/theme/app_radius.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/features/discovery/models/discovery_options.dart';
 import 'package:moviescout/core/theme/title_list_theme.dart';
-import 'package:moviescout/core/navigation/app_navigator.dart';
+import 'package:moviescout/core/widgets/providers_filter_switch.dart';
 import 'package:moviescout/features/discovery/services/discoverlist_service.dart';
-import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/core/widgets/drop_down_selector.dart';
 
 class DiscoveryControlPanel extends StatelessWidget {
@@ -34,8 +33,7 @@ class DiscoveryControlPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _buildResetButton(context, l10n, locale),
-              _buildProvidersSelector(
-                  context, titleTheme, l10n, options, locale),
+              _buildProvidersSelector(options, locale),
             ],
           ),
           Row(
@@ -264,70 +262,26 @@ class DiscoveryControlPanel extends StatelessWidget {
     );
   }
 
-  void _promptConfigureProviders(BuildContext context, AppLocalizations l10n) {
-    SnackMessage.showActionSnackBar(
-      message: l10n.noProvidersSelectedPrompt,
-      actionLabel: l10n.settings,
-      onAction: () {
-        context.toProviders();
-      },
-      context: context,
-    );
-  }
-
   Widget _buildProvidersSelector(
-    BuildContext context,
-    TitleListTheme titleTheme,
-    AppLocalizations l10n,
     DiscoveryOptions options,
     Locale locale,
   ) {
-    final hasProviders = discoverlistService.enabledProviderIds.isNotEmpty;
-    final isActive = hasProviders && options.filterByProviders;
-    final activeColor = titleTheme.controlPanelActiveFilterBackground;
-    final inactiveColor = titleTheme.controlPanelInactiveFilterForeground;
-
-    return Tooltip(
-      message: l10n.discoveryFilterByYourProviders,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: Icon(
-              Icons.tv,
-              size: 20,
-              color: isActive ? activeColor : inactiveColor,
-            ),
-            onPressed: () {
-              if (!hasProviders) {
-                _promptConfigureProviders(context, l10n);
-                return;
-              }
-              discoverlistService.updateDiscoveryOptions(
-                options.copyWith(filterByProviders: !isActive),
-                locale,
-              );
-            },
-          ),
-          const SizedBox(width: 4),
-          Switch(
-            value: isActive,
-            onChanged: (bool value) {
-              if (!hasProviders) {
-                _promptConfigureProviders(context, l10n);
-                return;
-              }
-              discoverlistService.updateDiscoveryOptions(
-                options.copyWith(filterByProviders: value),
-                locale,
-              );
-            },
-          ),
-        ],
-      ),
+    return ProvidersFilterSwitch(
+      hasProviders: discoverlistService.enabledProviderIds.isNotEmpty,
+      isFilterEnabled: options.filterByProviders,
+      onChanged: (bool value) {
+        discoverlistService.updateDiscoveryOptions(
+          options.copyWith(filterByProviders: value),
+          locale,
+        );
+      },
+      onProvidersConfigured: (List<int> providerIds) {
+        discoverlistService.setEnabledProviderIds(providerIds, notify: false);
+        discoverlistService.updateDiscoveryOptions(
+          discoverlistService.options.copyWith(filterByProviders: true),
+          locale,
+        );
+      },
     );
   }
 
