@@ -44,4 +44,4 @@ jobs:
 
       - name: Scan repository for leaked secrets
         run: |
-          docker run --rm -v "${{ github.workspace }}:/repo" zricethezav/gitleaks:latest detect --source="/repo" --no-banner --redact
+          docker run --rm -v "${{ github.workspace }}:/repo" zricethezav/gitleaks:latest detect --source="/repo" --no-banner --redact --verbose
