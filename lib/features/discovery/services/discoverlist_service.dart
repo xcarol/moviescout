@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:moviescout/features/discovery/models/discovery_options.dart';
 import 'package:moviescout/features/titles/models/tmdb_title.dart';
@@ -119,8 +120,12 @@ class TmdbDiscoverlistService extends TmdbTitleListService {
     }
   }
 
-  void setEnabledProviderIds(List<int> ids) {
-    _enabledProviderIds = ids;
+  void setEnabledProviderIds(List<int> ids, {bool notify = true}) {
+    if (listEquals(_enabledProviderIds, ids)) return;
+    _enabledProviderIds = List<int>.from(ids);
+    if (notify) {
+      notifyListeners();
+    }
   }
 
   void resetPagination() {

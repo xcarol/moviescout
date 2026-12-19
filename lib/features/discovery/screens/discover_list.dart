@@ -65,8 +65,10 @@ class _DiscoverListState extends State<DiscoverList> {
     _rateslistService = Provider.of<RateslistService>(context, listen: false);
     final providerService =
         Provider.of<TmdbProviderService>(context, listen: false);
-    _discoverlistService
-        .setEnabledProviderIds(providerService.enabledProviderIds);
+    _discoverlistService.setEnabledProviderIds(
+      providerService.enabledProviderIds,
+      notify: false,
+    );
 
     _removeListeners();
     _addListeners();
@@ -97,8 +99,10 @@ class _DiscoverListState extends State<DiscoverList> {
 
     final providerService =
         Provider.of<TmdbProviderService>(context, listen: false);
-    _discoverlistService
-        .setEnabledProviderIds(providerService.enabledProviderIds);
+    _discoverlistService.setEnabledProviderIds(
+      providerService.enabledProviderIds,
+      notify: !forceUpdate,
+    );
 
     if (!forceUpdate) {
       final titleCount = await _discoverlistService.countTitles();

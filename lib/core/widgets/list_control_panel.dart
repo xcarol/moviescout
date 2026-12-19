@@ -3,8 +3,8 @@ import 'package:moviescout/core/theme/app_radius.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/core/navigation/app_navigator.dart';
-import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/core/theme/title_list_theme.dart';
+import 'package:moviescout/core/widgets/providers_filter_switch.dart';
 import 'package:moviescout/core/widgets/text_filter_widget.dart';
 import 'package:moviescout/core/widgets/list_controller.dart';
 import 'package:moviescout/core/widgets/rating_filter_tabs.dart';
@@ -123,60 +123,14 @@ class ListControlPanel extends StatelessWidget {
     );
   }
 
-  void _promptConfigureProviders(BuildContext context, AppLocalizations l10n) {
-    SnackMessage.showActionSnackBar(
-      message: l10n.noProvidersSelectedPrompt,
-      actionLabel: l10n.settings,
-      onAction: () {
-        context.toProviders();
-      },
-      context: context,
-    );
-  }
-
   Widget _providersSelector(BuildContext context) {
-    final titleTheme = Theme.of(context).extension<TitleListTheme>()!;
-    final l10n = AppLocalizations.of(context)!;
-    final hasProviders = controller.providerListIds.isNotEmpty;
-    final isActive = hasProviders && controller.filterByProviders;
-    final activeColor = titleTheme.controlPanelActiveFilterBackground;
-    final inactiveColor = titleTheme.controlPanelInactiveFilterForeground;
-
-    return Tooltip(
-      message: l10n.discoveryFilterByYourProviders,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: Icon(
-              Icons.tv,
-              size: 20,
-              color: isActive ? activeColor : inactiveColor,
-            ),
-            onPressed: () {
-              if (!hasProviders) {
-                _promptConfigureProviders(context, l10n);
-                return;
-              }
-              controller.setFilterByProviders(!isActive);
-            },
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Switch(
-            value: isActive,
-            onChanged: (bool value) {
-              if (!hasProviders) {
-                _promptConfigureProviders(context, l10n);
-                return;
-              }
-              controller.setFilterByProviders(value);
-            },
-          ),
-        ],
-      ),
+    return ProvidersFilterSwitch(
+      hasProviders: controller.providerListIds.isNotEmpty,
+      isFilterEnabled: controller.filterByProviders,
+      onChanged: controller.setFilterByProviders,
+      onProvidersConfigured: (providerIds) {
+        controller.setFilterByProviders(true, providerIds: providerIds);
+      },
     );
   }
 }

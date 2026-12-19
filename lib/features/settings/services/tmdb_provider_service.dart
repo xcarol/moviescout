@@ -25,11 +25,13 @@ class TmdbProviderService extends TmdbBaseService with ChangeNotifier {
   bool _isInitializing = false;
   bool _hasError = false;
   bool _regionsHasError = false;
+  int _filterRevision = 0;
 
   bool get isInitialized => _isInitialized;
   bool get isInitializing => _isInitializing;
   bool get hasError => _hasError;
   bool get regionsHasError => _regionsHasError;
+  int get filterRevision => _filterRevision;
 
   @visibleForTesting
   set isInitialized(bool value) => _isInitialized = value;
@@ -303,6 +305,7 @@ class TmdbProviderService extends TmdbBaseService with ChangeNotifier {
   }
 
   void applyProvidersFilter() {
+    _filterRevision++;
     notifyListeners();
   }
 

@@ -59,6 +59,7 @@ class _ItemListState extends SearchableListState<ItemList> {
   final _refreshController = IndicatorController();
   bool _isPinnedSectionExpanded =
       PreferencesService().prefs.getBool('isPinnedSectionExpanded') ?? true;
+  late int _lastProviderFilterRevision;
 
   @override
   FocusNode get searchFocusNode => _controller.searchFocusNode;
@@ -69,8 +70,12 @@ class _ItemListState extends SearchableListState<ItemList> {
     _controller = ListController(widget.listService);
     final providerService =
         Provider.of<TmdbProviderService>(context, listen: false);
+    _lastProviderFilterRevision = providerService.filterRevision;
     if (providerService.isInitialized) {
-      _controller.setProviderListIds(providerService.enabledProviderIds);
+      _controller.setProviderListIds(
+        providerService.enabledProviderIds,
+        notify: false,
+      );
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -472,8 +477,10 @@ class _ItemListState extends SearchableListState<ItemList> {
                 final providerList = providerService.enabledProviderIds;
 
                 if (!const ListEquality()
-                    .equals(providerList, _controller.providerListIds)) {
+                        .equals(providerList, _controller.providerListIds) ||
+                    (providerList.isEmpty && _controller.filterByProviders)) {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
                     _controller.setProviderListIds(providerList);
                   });
                 }
@@ -481,10 +488,31 @@ class _ItemListState extends SearchableListState<ItemList> {
                 if (widget.listService is TmdbDiscoverlistService) {
                   final discoverService =
                       widget.listService as TmdbDiscoverlistService;
-                  if (!const ListEquality().equals(
-                      providerList, discoverService.enabledProviderIds)) {
+                  final providersChanged = !const ListEquality()
+                      .equals(providerList, discoverService.enabledProviderIds);
+                  final filterApplied =
+                      providerService.filterRevision != _lastProviderFilterRevision;
+                  final shouldClearFilter = providerList.isEmpty &&
+                      discoverService.options.filterByProviders;
+                  if (providersChanged || filterApplied || shouldClearFilter) {
+                    _lastProviderFilterRevision = providerService.filterRevision;
                     WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
                       discoverService.setEnabledProviderIds(providerList);
+                      if (shouldClearFilter) {
+                        discoverService.updateDiscoveryOptions(
+                          discoverService.options
+                              .copyWith(filterByProviders: false),
+                          Localizations.localeOf(context),
+                        );
+                      } else if (filterApplied &&
+                          providersChanged &&
+                          discoverService.options.filterByProviders) {
+                        discoverService.retrieveDiscoverlist(
+                          Localizations.localeOf(context),
+                          forceUpdate: true,
+                        );
+                      }
                     });
                   }
                 }
@@ -495,7 +523,7 @@ class _ItemListState extends SearchableListState<ItemList> {
               final anyFilterActive = isDiscoverList
                   ? (widget.listService as TmdbDiscoverlistService)
                       .anyFilterActive
-                  : _controller.anyFilterActive;
+                  : _controller.anyEffectiveFilterActive;
 
               return ChangeNotifierProvider<TmdbBaseListService>.value(
                 value: widget.listService,
