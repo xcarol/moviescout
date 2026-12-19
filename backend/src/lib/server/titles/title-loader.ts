@@ -10,7 +10,8 @@ export async function loadTitleRoute(
 	mediaType: MediaType,
 	rawId: string,
 	locale: SupportedLocale,
-	region: string
+	region: string,
+	options?: { skipOmdb?: boolean }
 ) {
 	const id = parseTmdbId(rawId);
 	if (!id) {
@@ -22,7 +23,7 @@ export async function loadTitleRoute(
 		error(404, 'Not found');
 	}
 
-	details.omdbRatings = await getOmdbRatings(details.imdbId);
+	details.omdbRatings = options?.skipOmdb ? [] : await getOmdbRatings(details.imdbId);
 
 	return {
 		details,

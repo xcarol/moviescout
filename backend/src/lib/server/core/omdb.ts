@@ -4,7 +4,7 @@ import { OMDB_API_URL } from '$lib/constants/urls';
 import type { OmdbRating } from '$lib/types/tmdb';
 import { TtlLruCache } from './cache';
 
-const omdbCache = new TtlLruCache<OmdbRating[]>({
+const omdbCache = new TtlLruCache<OmdbRating[] | null>({
 	maxEntries: 500,
 	defaultTtlMs: OMDB_CACHE_TTL_MS
 });
@@ -50,42 +50,40 @@ export async function getOmdbRatings(imdbId?: string | null): Promise<OmdbRating
 	const apiKey = env.OMDB_API_KEY?.trim();
 	if (!apiKey) return [];
 
-	return omdbCache.getOrFetch(
-		imdbId,
-		async () => {
-			const url = new URL(OMDB_API_URL);
-			url.searchParams.set('i', imdbId);
-			url.searchParams.set('apikey', apiKey);
+	const cached = await omdbCache.getOrFetch(imdbId, async () => {
+		const url = new URL(OMDB_API_URL);
+		url.searchParams.set('i', imdbId);
+		url.searchParams.set('apikey', apiKey);
 
-			try {
-				const response = await fetch(url, {
-					signal: AbortSignal.timeout(OMDB_TIMEOUT_MS)
-				});
-				if (!response.ok) return [];
+		try {
+			const response = await fetch(url, {
+				signal: AbortSignal.timeout(OMDB_TIMEOUT_MS)
+			});
+			if (!response.ok) return null;
 
-				const data = (await response.json()) as {
-					Response?: string;
-					Ratings?: Array<{ Source?: string; Value?: string }>;
-				};
+			const data = (await response.json()) as {
+				Response?: string;
+				Ratings?: Array<{ Source?: string; Value?: string }>;
+			};
 
-				if (data.Response !== 'True' || !Array.isArray(data.Ratings)) {
-					return [];
-				}
-
-				return data.Ratings.filter((item) => item.Source && item.Value).map((item) => {
-					const source = item.Source!;
-					const rawValue = item.Value!;
-					return {
-						source,
-						rawValue,
-						normalizedValue: normalizeOmdbValue(source, rawValue),
-						logoAsset: getLogoAsset(source)
-					};
-				});
-			} catch {
+			if (data.Response !== 'True' || !Array.isArray(data.Ratings)) {
 				return [];
 			}
-		},
-		{ shouldCache: (ratings) => ratings.length > 0 }
-	);
+
+			return data.Ratings.filter((item) => item.Source && item.Value).map((item) => {
+				const source = item.Source!;
+				const rawValue = item.Value!;
+				return {
+					source,
+					rawValue,
+					normalizedValue: normalizeOmdbValue(source, rawValue),
+					logoAsset: getLogoAsset(source)
+				};
+			});
+		} catch {
+			return null;
+		}
+	});
+
+	return cached ?? [];
 }
