@@ -127,3 +127,150 @@ When a **CRITICAL** unexpected alert arrives on Telegram:
 6. **Review existing migration notes**:
    - `20261022000000_user_following.sql` + `20261103193500_allow_followers_to_view_profile.sql`: verify whether any authenticated user should be allowed to follow a private (`is_public = false`) profile UUID and thereby view that profile row (`username`, `avatar_url`, `providers_string`).
    - `20261103193500_allow_followers_to_view_profile.sql`: consider adding `set search_path = public` to `public.is_following`.
+
+---
+
+## 6. Diagnostic & Anti-Bot SQL Queries
+
+Run these read-only queries in the **Supabase SQL Editor** to quickly spot bot activity, junk data, or storage spikes (Free tier limit: 500 MB).
+
+### A. Table Sizes & Row Estimates
+```sql
+select
+  schemaname,
+  relname as table_name,
+  n_live_tup as est_rows,
+  pg_size_pretty(pg_total_relation_size(relid)) as total_size
+from pg_stat_user_tables
+where schemaname in ('public', 'auth', 'security_audit')
+order by pg_total_relation_size(relid) desc;
+```
+
+### B. Signup Spikes by Hour (Last 7 Days)
+```sql
+select
+  date_trunc('hour', created_at) as hour_utc,
+  count(*) as new_users
+from auth.users
+where created_at >= now() - interval '7 days'
+group by 1
+order by 1 desc;
+```
+
+### C. Suspicious / Disposable Accounts (Most Recent 50)
+```sql
+select
+  u.id,
+  u.email,
+  u.created_at,
+  u.last_sign_in_at,
+  p.username,
+  p.is_public,
+  (select count(*) from public.user_titles t where t.user_id = u.id) as titles_count,
+  (select count(*) from public.user_comments c where c.user_id = u.id) as comments_count
+from auth.users u
+left join public.profiles p on p.id = u.id
+order by u.created_at desc
+limit 50;
+```
+
+### D. Top Writers / Hyperactive Accounts (Last 24 Hours)
+```sql
+select 'user_titles' as source, user_id, count(*) as rows_24h
+from public.user_titles
+where created_at >= now() - interval '24 hours'
+group by user_id
+union all
+select 'user_episode_ratings', user_id, count(*)
+from public.user_episode_ratings
+where created_at >= now() - interval '24 hours'
+group by user_id
+union all
+select 'user_comments', user_id, count(*)
+from public.user_comments
+where created_at >= now() - interval '24 hours'
+group by user_id
+union all
+select 'user_follows', follower_id, count(*)
+from public.user_follows
+where created_at >= now() - interval '24 hours'
+group by follower_id
+order by rows_24h desc
+limit 30;
+```
+
+### E. Spam, Links, or Oversized Comments
+```sql
+select
+  id,
+  user_id,
+  media_type,
+  tmdb_id,
+  is_public,
+  length(comment) as char_len,
+  left(comment, 200) as preview,
+  created_at
+from public.user_comments
+where length(comment) > 1000
+   or comment ~* '(https?://|www\.|t\.me/|bit\.ly|discord\.gg)'
+order by length(comment) desc, created_at desc
+limit 50;
+```
+
+### F. Duplicate Comment Spam Across Different Users or Titles
+```sql
+select
+  left(comment, 120) as comment_prefix,
+  count(*) as occurrences,
+  count(distinct user_id) as distinct_users,
+  min(created_at) as first_seen,
+  max(created_at) as last_seen
+from public.user_comments
+group by left(comment, 120)
+having count(*) >= 3
+order by occurrences desc
+limit 30;
+```
+
+### G. Oversized `user_ai_settings` / `profiles` Payloads (Storage Abuse)
+```sql
+select
+  user_id,
+  pg_column_size(providers) as providers_bytes,
+  updated_at
+from public.user_ai_settings
+order by providers_bytes desc
+limit 20;
+
+select
+  id,
+  length(coalesce(username, '')) as username_len,
+  length(coalesce(avatar_url, '')) as avatar_len,
+  length(coalesce(providers_string, '')) as providers_len,
+  created_at
+from public.profiles
+where length(coalesce(username, '')) > 100
+   or length(coalesce(avatar_url, '')) > 500
+   or length(coalesce(providers_string, '')) > 500
+order by created_at desc
+limit 20;
+```
+
+### H. Safely Removing a Confirmed Bot Account (Cascade)
+Always inspect the account first with query **C**. Deleting from `auth.users` cascades to `profiles`, `user_titles`, `user_episode_ratings`, `user_comments`, `user_follows`, and `user_ai_settings`.
+
+```sql
+-- 1. Preview first
+select id, email, created_at from auth.users where id = '<BOT_USER_UUID>';
+
+-- 2. Delete once confirmed
+-- delete from auth.users where id = '<BOT_USER_UUID>';
+```
+
+### I. Recent Security Audit Events
+```sql
+select id, event_type, severity, table_name, db_user, actor_uid, summary, details, created_at
+from security_audit.events
+order by id desc
+limit 50;
+```

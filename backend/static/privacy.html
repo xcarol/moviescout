@@ -156,7 +156,7 @@
       <li>Specify the email address associated with your MovieScout account (e.g., your Google or Facebook login email).</li>
       <li>Upon verification, your account and all associated cloud data will be permanently wiped from our Supabase database within 30 days, and you will receive a confirmation email.</li>
     </ul>
-    <p><em>Data Retention Note: When an account is deleted, all stored lists, ratings, and profile references are permanently deleted. We do not retain backup archives of deleted accounts.</em></p>
+    <p><em>Data Retention Note: When an account is deleted, all stored lists, ratings, and profile references are permanently deleted from the active database. Encrypted disaster-recovery backups are retained for a limited rolling period (maximum 30 days) and are then automatically deleted. Backups are never used for active processing; if a backup must ever be restored following a technical incident, pending account deletions are reapplied.</em></p>
   </div>
 
   <h2>7. Children's Privacy</h2>
