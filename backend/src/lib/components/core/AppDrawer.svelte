@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { APP_NAME } from '$lib/constants/app';
 	import { t, tw, type SupportedLocale } from '$lib/i18n';
+	import { followingStore } from '$lib/stores/following.svelte';
 	import { showSnackBar } from '$lib/stores/snackbar.svelte';
 	import { userLists } from '$lib/stores/user-lists.svelte';
 	import type { AuthUser } from '$lib/types/user';
@@ -114,6 +115,7 @@
 				headers: { accept: 'application/json' }
 			});
 			userLists.clear();
+			followingStore.clear();
 			closeImmediately();
 			showSnackBar(t(locale, 'logoutSuccess'));
 			await invalidateAll();
@@ -176,18 +178,40 @@
 		<nav bind:this={sheetEl} class="drawer-sheet" aria-label={APP_NAME}>
 			<div class="drawer-header">
 				<div class="header-top">
-					<div class="avatar-circle">
-						<PosterImage
-							path={user?.avatarUrl ?? null}
-							fallbackType="account"
-							alt=""
-							aspectRatio="1 / 1"
-							radius="var(--radius-full)"
-							width={44}
-							height={44}
-							decorative={true}
-						/>
-					</div>
+					{#if user}
+						<a
+							href={`/user/${user.id}`}
+							class="profile-link"
+							onclick={closeImmediately}
+						>
+							<div class="avatar-circle">
+								<PosterImage
+									path={user.avatarUrl || null}
+									fallbackType="account"
+									alt=""
+									aspectRatio="1 / 1"
+									radius="var(--radius-full)"
+									width={44}
+									height={44}
+									decorative={true}
+								/>
+							</div>
+							<span class="drawer-username">{displayName}</span>
+						</a>
+					{:else}
+						<div class="avatar-circle">
+							<PosterImage
+								path={null}
+								fallbackType="account"
+								alt=""
+								aspectRatio="1 / 1"
+								radius="var(--radius-full)"
+								width={44}
+								height={44}
+								decorative={true}
+							/>
+						</div>
+					{/if}
 
 					<button
 						type="button"
@@ -209,7 +233,9 @@
 					</button>
 				</div>
 
-				<p class="drawer-username">{displayName}</p>
+				{#if !user}
+					<p class="drawer-username">{displayName}</p>
+				{/if}
 			</div>
 
 			<ul class="drawer-list">
@@ -411,6 +437,25 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-md);
+	}
+
+	.profile-link {
+		display: flex;
+		align-items: center;
+		gap: var(--space-md);
+		min-inline-size: 0;
+		flex: 1 1 auto;
+		border-radius: var(--radius-sm);
+		color: var(--color-text);
+		transition: opacity 150ms ease;
+	}
+
+	.profile-link:hover {
+		opacity: 0.85;
+	}
+
+	.profile-link:hover .drawer-username {
+		color: var(--color-primary);
 	}
 
 	.avatar-circle {

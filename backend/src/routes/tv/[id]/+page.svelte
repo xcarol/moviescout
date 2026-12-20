@@ -20,4 +20,4 @@
 	jsonLd={data.seo.jsonLd}
 />
 
-<TitleDetailView details={data.details} locale={data.locale} />
+<TitleDetailView details={data.details} locale={data.locale} comments={data.comments} />

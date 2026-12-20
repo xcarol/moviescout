@@ -1,5 +1,6 @@
 import type { Handle } from '@sveltejs/kit';
 import {
+	COMMUNITY_TAB_COOKIE_NAME,
 	DISCOVER_COOKIE_NAME,
 	LANG_COOKIE_NAME,
 	PROVIDERS_COOKIE_NAME,
@@ -71,6 +72,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const rawProvidersCookie = event.cookies.get(PROVIDERS_COOKIE_NAME);
 	const rawDiscoverCookie = event.cookies.get(DISCOVER_COOKIE_NAME);
+	const rawCommunityCookie = event.cookies.get(COMMUNITY_TAB_COOKIE_NAME);
+	const showCommunityTab = rawCommunityCookie !== '0';
 
 	const providerSource =
 		userProfile && userProfile.providersString.length > 0
@@ -86,6 +89,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 			event.cookies.get(REGION_COOKIE_NAME) ||
 			rawProvidersCookie ||
 			rawDiscoverCookie ||
+			rawCommunityCookie !== undefined ||
 			event.url.searchParams.get('lang') ||
 			event.url.searchParams.get('region')
 	);
@@ -99,6 +103,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.hasManualRegion = Boolean(regionOverride);
 	event.locals.providerIds = providerIds;
 	event.locals.discoverPrefs = discoverPrefs;
+	event.locals.showCommunityTab = showCommunityTab;
 	event.locals.hasCustomPrefs = hasCustomPrefs;
 
 	const response = await resolve(event, {

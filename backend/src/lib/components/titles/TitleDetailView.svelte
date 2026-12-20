@@ -10,9 +10,12 @@
 		tw,
 		type SupportedLocale
 	} from '$lib/i18n';
-	import type { TitleDetails } from '$lib/types/tmdb';
+	import { showSnackBar } from '$lib/stores/snackbar.svelte';
 	import { userLists } from '$lib/stores/user-lists.svelte';
+	import type { TitleDetails } from '$lib/types/tmdb';
+	import type { TitleComment } from '$lib/types/user';
 	import { getPrimaryHeaderCredit } from '$lib/utils/credits';
+	import { untrack } from 'svelte';
 	import AppPromoBanner from '../core/AppPromoBanner.svelte';
 	import ClickableNames from '../core/ClickableNames.svelte';
 	import CreditsInfo from '../core/CreditsInfo.svelte';
@@ -23,9 +26,11 @@
 	import MediaCarousel from '../core/MediaCarousel.svelte';
 	import PosterImage from '../core/PosterImage.svelte';
 	import PersonChip from '../people/PersonChip.svelte';
+	import CommentDialog from './CommentDialog.svelte';
 	import RatingBadges from './RatingBadges.svelte';
 	import TitleActionButtons from './TitleActionButtons.svelte';
 	import TitleChip from './TitleChip.svelte';
+	import TitleCommentsSection from './TitleCommentsSection.svelte';
 	import TrailerModal from './TrailerModal.svelte';
 	import UserRateControls from './UserRateControls.svelte';
 	import WatchProviders from './WatchProviders.svelte';
@@ -33,11 +38,73 @@
 	interface Props {
 		details: TitleDetails;
 		locale: SupportedLocale;
+		comments?: TitleComment[];
 	}
 
-	let { details, locale }: Props = $props();
+	let { details, locale, comments: initialComments = [] }: Props = $props();
 
 	let posterLightbox: ImageLightboxModal | undefined = $state();
+	let commentDialog: CommentDialog | undefined = $state();
+	let comments = $state<TitleComment[]>(untrack(() => [...initialComments]));
+
+	$effect(() => {
+		comments = [...initialComments];
+	});
+
+	const currentUserId = $derived(userLists.user?.id ?? null);
+	const userComment = $derived(
+		currentUserId ? (comments.find((c) => c.userId === currentUserId) ?? null) : null
+	);
+
+	async function handleSaveComment(text: string, isPublic: boolean): Promise<boolean> {
+		try {
+			const response = await fetch('/api/user/comments', {
+				method: 'PUT',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					mediaType: details.mediaType,
+					tmdbId: details.id,
+					comment: text,
+					isPublic
+				})
+			});
+			if (!response.ok) throw new Error('Save failed');
+			const data = (await response.json()) as { comment?: TitleComment };
+			if (!data.comment) throw new Error('Missing comment');
+			const saved = data.comment;
+			const others = comments.filter((c) => c.userId !== saved.userId);
+			comments = [saved, ...others];
+			return true;
+		} catch {
+			showSnackBar(t(locale, 'errorMessageGeneric'));
+			return false;
+		}
+	}
+
+	async function handleToggleCommentVisibility(comment: TitleComment): Promise<void> {
+		await handleSaveComment(comment.comment, !comment.isPublic);
+	}
+
+	async function handleDeleteComment(): Promise<boolean> {
+		try {
+			const response = await fetch('/api/user/comments', {
+				method: 'DELETE',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					mediaType: details.mediaType,
+					tmdbId: details.id
+				})
+			});
+			if (!response.ok) throw new Error('Delete failed');
+			if (currentUserId) {
+				comments = comments.filter((c) => c.userId !== currentUserId);
+			}
+			return true;
+		} catch {
+			showSnackBar(t(locale, 'errorMessageGeneric'));
+			return false;
+		}
+	}
 
 	const hasProviders = $derived(
 		details.providers.free.length > 0 ||
@@ -214,6 +281,8 @@
 					{locale}
 					status={details.status}
 					order="detail"
+					hasComment={userComment !== null}
+					onCommentClick={() => commentDialog?.open(userComment)}
 				/>
 				<TrailerModal
 					videos={details.videos}
@@ -413,6 +482,18 @@
 		</section>
 	{/if}
 
+	<section class="section-block">
+		<TitleCommentsSection
+			{comments}
+			{currentUserId}
+			{locale}
+			onAdd={() => commentDialog?.open(null)}
+			onEdit={(c) => commentDialog?.open(c)}
+			onToggleVisibility={handleToggleCommentVisibility}
+			onDelete={() => handleDeleteComment()}
+		/>
+	</section>
+
 </article>
 
 {#if details.posterPath}
@@ -422,6 +503,14 @@
 		alt={details.title}
 	/>
 {/if}
+
+<CommentDialog
+	bind:this={commentDialog}
+	{locale}
+	titleName={details.title}
+	onSave={handleSaveComment}
+	onDelete={userComment ? handleDeleteComment : undefined}
+/>
 
 <style>
 	.detail-page {

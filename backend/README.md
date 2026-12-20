@@ -9,17 +9,19 @@ This directory contains the **SvelteKit (Svelte 5) + TypeScript** web companion 
    - `/watchlist` — Synchronized personal Watchlist with collapsible *"Watching now"* pinned row (up to 5 pinned titles), genre/provider/text filters, light metadata enrichment, and guest/empty states
    - `/rates` — Synchronized personal Ratings & Seen list with 4 rating filter tabs (*All*, *Rated* —default—, *Seen* `0.5`, and *Following* `notify_new_seasons`), sort by personal rating or rated date, and guest/empty states
    - `/discover` — Catalog discovery (17 themes, 4 modes, 6 eras, 5 durations, regional provider filtering, URL + `ms_discover` cookie sync, infinite scroll, and automatic exclusion + genre-weighted *"For you"* personalization when signed in)
+   - `/following` — Community / Following tab with guest, private-profile banner, empty-state (user search + share MovieScout), and responsive followed-users list/grid
+   - `/user/[id]` — Public user profile page (or own profile) with avatar, Watchlist/Ratings counts, Follow/Following & Share actions, *"Watching now"* pinned rail, and latest rated titles rail (`#2DD4BF` ratings)
    - `/search` — Parallel global search across movies, TV series, people, and collections, with recent search history (`localStorage`), genre/provider/text filters, and infinite scroll
-   - `/settings` — Language, streaming region (manual or IP auto-detection), regional content platforms (`ms_providers` ↔ `profiles.providers_string`), and direct **Delete account** action (`delete_user_account()` RPC)
+   - `/settings` — Language, streaming region (manual or IP auto-detection), regional content platforms (`ms_providers` ↔ `profiles.providers_string`), community toggles (public profile & community tab visibility), and direct **Delete account** action (`delete_user_account()` RPC)
    - `/login` + `/auth/{login,callback,logout}` — Google OAuth PKCE authentication via `@supabase/ssr`
-   - `/movie/[id]` and `/tv/[id]` — Movie and TV series detail pages with synchronized Watchlist, Pin, Notify new seasons, and 0.5-step personal rating / Seen controls
+   - `/movie/[id]` and `/tv/[id]` — Movie and TV series detail pages with synchronized Watchlist, Pin, Notify new seasons, 0.5-step personal rating / Seen controls, and public/private comments
    - `/movie/[id]/credits` and `/tv/[id]/credits` — Full cast & crew lists with sorting, text filter, and Card ↔ Chip grid view toggle
    - `/tv/[id]/season/[seasonNumber]` and `/tv/[id]/season/[seasonNumber]/episode/[episodeNumber]` (plus `/credits`) — Season, episode (with synchronized `user_episode_ratings`), and episode credits pages
    - `/person/[id]` and `/person/[id]/credits` — Person biography, gallery, and full filterable filmography
    - `/collection/[id]` — Movie collection page ordered chronologically
 
 2. **Server API Endpoints (`src/routes/api/`)**:
-   - `POST /api/preferences` — Persists first-party user preferences (`ms_lang`, `ms_region`, multi-region `ms_providers` synced with `profiles.providers_string` when signed in, and `ms_discover`)
+   - `POST /api/preferences` — Persists first-party user preferences (`ms_lang`, `ms_region`, multi-region `ms_providers` synced with `profiles.providers_string` when signed in, `ms_discover`, and `ms_community`)
    - `GET /api/providers` — Returns the deduplicated regional streaming provider catalog and active enabled IDs for the current region
    - `GET /api/discover` — Paginated discovery batches for infinite scroll (personalized when signed in)
    - `GET /api/search` — Debounced parallel TMDB search (`movie`, `tv`, `person`, `collection`) keeping `TMDB_API_RAT` server-only
@@ -27,6 +29,10 @@ This directory contains the **SvelteKit (Svelte 5) + TypeScript** web companion 
    - `POST|PATCH|DELETE /api/user/watchlist` — Authenticated Watchlist and Pin (max 5) mutations
    - `POST|PATCH|DELETE /api/user/rates` — Authenticated Title Rating (`0.5` Seen or `1.0..10.0`) and `notify_new_seasons` mutations
    - `POST|DELETE /api/user/episodes` — Authenticated Episode Rating (`user_episode_ratings`) mutations
+   - `PATCH /api/user/profile` — Authenticated profile visibility (`is_public`) mutation
+   - `GET|POST|DELETE /api/user/follows` — Authenticated followed users list, follow, and unfollow mutations
+   - `GET /api/users/search` — Authenticated search over public user profiles (`is_public = true`)
+   - `GET|PUT|DELETE /api/user/comments` — Public/own title comments fetch and authenticated upsert/delete mutations
    - `DELETE /api/user/account` — Authenticated account deletion via Supabase `delete_user_account()` RPC + session sign-out
 
 3. **Static Assets & Preserved Contracts (`static/`)**:
@@ -42,19 +48,21 @@ Following the Flutter app's **feature-first** organization (see [DEVELOP.md](../
 src/lib/
 ├── components/
 │   ├── core/        # Shared UI & App Shell (AppShell, AppTopBar, NavigationRail, BottomNavBar, AppDrawer, AboutDialog, SnackBar, AppHeader, AppFooter, PosterImage, ListInfoBar, ListFilterPanel, GenresDialog, ProvidersDialog, ...)
-│   ├── titles/      # Movie & TV UI (TitleDetailView, TitleCard, TitleChip, TitleActionButtons, UserRateControls, RateDialog, NotifyDialog, RatingBadges, TrailerModal, WatchProviders)
+│   ├── titles/      # Movie & TV UI (TitleDetailView, TitleCard, TitleChip, TitleActionButtons, UserRateControls, RateDialog, NotifyDialog, RatingBadges, TrailerModal, WatchProviders, TitleCommentsSection, CommentDialog)
+│   ├── community/   # Community & Following UI (UserCard, UserSearchDialog)
 │   ├── watchlist/   # Watchlist & Rates UI (PinnedTitleChip, RatingFilterTabs)
 │   ├── settings/    # Settings dialogs (LanguageDialog, RegionDialog, SettingsInfoDialog, DeleteAccountDialog)
 │   ├── people/      # Person UI (PersonCard, PersonChip, TitleCreditsView)
 │   └── discovery/   # Discovery & search UI (DiscoveryControlPanel, CollectionCard)
 ├── server/
 │   ├── core/        # Shared server utilities (supabase, cache, omdb, tmdb-client, routing, base seo)
-│   ├── titles/      # Movie & TV loaders, light enrichment, TMDB client, and SEO (tmdb-titles, tmdb-title-light, title-loader, title-seo)
+│   ├── titles/      # Movie & TV loaders, light enrichment, comments repo, TMDB client, and SEO (tmdb-titles, tmdb-title-light, comments-repo, title-loader, title-seo)
+│   ├── community/   # Supabase profiles & user_follows repository (community-repo)
 │   ├── watchlist/   # Supabase user_titles & user_episode_ratings repository (user-titles-repo)
 │   ├── seasons/     # Season & episode TMDB client and SEO (tmdb-seasons, season-seo)
 │   ├── people/      # Person TMDB client and SEO (tmdb-people, person-seo)
 │   └── discovery/   # Discovery, search, providers, collections, and SEO (tmdb-discover, tmdb-search, tmdb-providers, tmdb-collections, discover-seo, search-seo, collection-seo)
-├── stores/          # Global Svelte 5 reactive stores (user-lists.svelte.ts, snackbar.svelte.ts)
+├── stores/          # Global Svelte 5 reactive stores (user-lists.svelte.ts, following.svelte.ts, snackbar.svelte.ts)
 ├── constants/       # Shared URLs, image sizes, discovery definitions, and app constants
 ├── i18n/            # Locale/region resolution, metadata helpers, and synced Flutter translations + APP_VERSION
 ├── styles/          # Dark-mode CSS tokens (aligned with STYLE_GUIDE.md) and global styles
@@ -133,6 +141,7 @@ First-party cookies are reserved strictly for preferences that SSR needs on the 
   - `ms_region` — Explicit streaming region override (ISO 3166-1 alpha-2 country code).
   - `ms_providers` — Global comma-separated list of enabled TMDB provider IDs (same format as `profiles.providers_string` in Supabase, synchronized bidirectionally when signed in). Updating providers in a region (e.g. `ES`) via `POST /api/preferences` merges against that region's catalog (`mergeRegionalProviders`) so IDs selected in other regions (e.g. `US`) are never overwritten or lost.
   - `ms_discover` — Last selected Discovery filter combination (`theme`, `mode`, `epoch`, `duration`, `filterByProviders`). URL query params on `/discover` take precedence when present; visiting `/discover` without query params restores `ms_discover`.
+  - `ms_community` — Visibility preference for the Community / Following navigation tab (`'0'` when hidden; shown by default when absent).
 - **`localStorage` (client-only):**
   - `ms_search_history` — Recent search queries (up to 40 items).
   - `person_list_is_grid_view` — Card (`PersonCard`) vs Chip grid (`PersonChip`) preference on credits pages.

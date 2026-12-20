@@ -15,6 +15,7 @@ declare global {
 			hasManualRegion: boolean;
 			providerIds: number[];
 			discoverPrefs: DiscoveryOptions | null;
+			showCommunityTab: boolean;
 			hasCustomPrefs: boolean;
 		}
 	}

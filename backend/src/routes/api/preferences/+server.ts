@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import {
+	COMMUNITY_TAB_COOKIE_NAME,
 	DISCOVER_COOKIE_NAME,
 	LANG_COOKIE_NAME,
 	PREFERENCE_COOKIE_MAX_AGE_SECONDS,
@@ -26,6 +27,7 @@ interface PreferencesPayload {
 	region?: unknown;
 	regionProviders?: unknown;
 	discover?: unknown;
+	showCommunityTab?: unknown;
 }
 
 export const POST: RequestHandler = async ({ request, cookies, url, locals }) => {
@@ -48,6 +50,7 @@ export const POST: RequestHandler = async ({ request, cookies, url, locals }) =>
 	let nextRegion = locals.region;
 	let nextProviderIds = locals.providerIds;
 	let nextDiscover: DiscoveryOptions | null = locals.discoverPrefs;
+	let nextShowCommunityTab = locals.showCommunityTab;
 
 	if ('lang' in payload) {
 		if (payload.lang === null || payload.lang === '') {
@@ -155,12 +158,25 @@ export const POST: RequestHandler = async ({ request, cookies, url, locals }) =>
 		}
 	}
 
+	if ('showCommunityTab' in payload) {
+		if (typeof payload.showCommunityTab !== 'boolean') {
+			return json({ error: 'Invalid showCommunityTab value' }, { status: 400 });
+		}
+		if (payload.showCommunityTab) {
+			cookies.delete(COMMUNITY_TAB_COOKIE_NAME, { path: '/' });
+		} else {
+			cookies.set(COMMUNITY_TAB_COOKIE_NAME, '0', cookieOptions);
+		}
+		nextShowCommunityTab = payload.showCommunityTab;
+	}
+
 	return json(
 		{
 			locale: nextLocale,
 			region: nextRegion,
 			providerIds: nextProviderIds,
-			discover: nextDiscover
+			discover: nextDiscover,
+			showCommunityTab: nextShowCommunityTab
 		},
 		{
 			headers: {

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t, tw, type SupportedLocale } from '$lib/i18n';
+	import { showSnackBar } from '$lib/stores/snackbar.svelte';
 	import { userLists, type TitleActionTarget } from '$lib/stores/user-lists.svelte';
 
 	interface Props {
@@ -8,6 +9,8 @@
 		status?: string;
 		watchlistOnly?: boolean;
 		order?: 'card' | 'detail';
+		hasComment?: boolean;
+		onCommentClick?: () => void;
 	}
 
 	let {
@@ -15,7 +18,9 @@
 		locale,
 		status = '',
 		watchlistOnly = false,
-		order = 'card'
+		order = 'card',
+		hasComment = false,
+		onCommentClick
 	}: Props = $props();
 
 	const isLoggedIn = $derived(userLists.isLoggedIn);
@@ -126,11 +131,44 @@
 	{/if}
 {/snippet}
 
+{#snippet commentBtn()}
+	{#if onCommentClick}
+		<button
+			type="button"
+			class="action-icon-btn"
+			class:is-comment-active={isLoggedIn && hasComment}
+			class:is-guest={!isLoggedIn}
+			aria-label={t(locale, hasComment ? 'editComment' : 'addComment')}
+			title={t(locale, hasComment ? 'editComment' : 'addComment')}
+			onclick={() => {
+				if (!isLoggedIn) {
+					showSnackBar(t(locale, 'signInToComment'));
+					return;
+				}
+				onCommentClick();
+			}}
+		>
+			{#if isLoggedIn && hasComment}
+				<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+					<path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+				</svg>
+			{:else}
+				<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+					<path
+						d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
+					/>
+				</svg>
+			{/if}
+		</button>
+	{/if}
+{/snippet}
+
 <div class="title-actions">
 	{#if order === 'detail'}
 		{@render watchlistBtn()}
 		{@render pinBtn()}
 		{@render notifyBtn()}
+		{@render commentBtn()}
 	{:else}
 		{@render notifyBtn()}
 		{@render pinBtn()}
@@ -179,7 +217,8 @@
 		color: var(--color-gold);
 	}
 
-	.action-icon-btn.is-notify-active {
+	.action-icon-btn.is-notify-active,
+	.action-icon-btn.is-comment-active {
 		color: var(--color-primary);
 	}
 </style>

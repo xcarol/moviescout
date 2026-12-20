@@ -39,3 +39,34 @@ export interface UserEpisodeRating {
 	rating: number;
 	ratedDate: string;
 }
+
+export interface CommunityUserSummary {
+	id: string;
+	username: string;
+	avatarUrl: string;
+	isPublic: boolean;
+	createdAt?: string;
+}
+
+export interface PublicUserProfileDetails {
+	profile: CommunityUserSummary | null;
+	isPublic: boolean;
+	isSelf: boolean;
+	watchlistCount: number;
+	rateslistCount: number;
+	pinnedTitles: UserTitleEntry[];
+	latestRatedTitles: UserTitleEntry[];
+}
+
+export interface TitleComment {
+	id: string;
+	userId: string;
+	username: string | null;
+	authorIsPublic: boolean;
+	tmdbId: number;
+	mediaType: MediaType;
+	comment: string;
+	isPublic: boolean;
+	createdAt: string;
+	updatedAt: string;
+}

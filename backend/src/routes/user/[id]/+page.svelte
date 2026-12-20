@@ -1,0 +1,530 @@
+<script lang="ts">
+	import { goto, invalidateAll } from '$app/navigation';
+	import AppErrorView from '$lib/components/core/AppErrorView.svelte';
+	import HorizontalRail from '$lib/components/core/HorizontalRail.svelte';
+	import PosterImage from '$lib/components/core/PosterImage.svelte';
+	import SeoHead from '$lib/components/core/SeoHead.svelte';
+	import TitleChip from '$lib/components/titles/TitleChip.svelte';
+	import { SITE_URL } from '$lib/constants/urls';
+	import { t } from '$lib/i18n';
+	import { followingStore } from '$lib/stores/following.svelte';
+	import { showSnackBar } from '$lib/stores/snackbar.svelte';
+	import type { TitleSummary } from '$lib/types/tmdb';
+	import type { UserTitleEntry } from '$lib/types/user';
+	import type { PageData } from './$types';
+
+	interface Props {
+		data: PageData;
+	}
+
+	let { data }: Props = $props();
+
+	let retrying = $state(false);
+	let togglingFollow = $state(false);
+
+	const profile = $derived(data.userDetails.profile);
+	const isSelf = $derived(data.userDetails.isSelf);
+	const isPublic = $derived(data.userDetails.isPublic);
+	const canViewContent = $derived(profile !== null && (isSelf || isPublic));
+	const isFollowing = $derived(followingStore.isFollowing(data.targetUserId));
+	const displayName = $derived(profile?.username || t(data.locale, 'anonymousUser'));
+
+	function toTitleSummary(entry: UserTitleEntry): TitleSummary {
+		return {
+			id: entry.tmdbId,
+			mediaType: entry.mediaType,
+			title: entry.name,
+			originalTitle: entry.name,
+			posterPath: entry.posterPath,
+			backdropPath: null,
+			releaseDate: '',
+			voteAverage: entry.voteAverage,
+			voteCount: 0,
+			overview: '',
+			genreIds: []
+		};
+	}
+
+	function legacyCopy(text: string): boolean {
+		const previousFocus = document.activeElement as HTMLElement | null;
+		const field = Object.assign(document.createElement('textarea'), { value: text });
+		field.setAttribute('readonly', '');
+		field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+		document.body.append(field);
+		field.select();
+		try {
+			return document.execCommand('copy');
+		} finally {
+			field.remove();
+			previousFocus?.focus({ preventScroll: true });
+		}
+	}
+
+	async function handleFollowToggle() {
+		if (togglingFollow) return;
+		if (!data.user) {
+			await goto(`/login?next=${encodeURIComponent(`/user/${data.targetUserId}`)}`);
+			return;
+		}
+		togglingFollow = true;
+		try {
+			if (isFollowing) {
+				await followingStore.unfollow(data.targetUserId, data.locale);
+			} else {
+				await followingStore.follow(data.targetUserId, data.locale);
+			}
+		} finally {
+			togglingFollow = false;
+		}
+	}
+
+	async function handleShareProfile() {
+		const url = `${SITE_URL}/user/${data.targetUserId}`;
+		if (typeof navigator.share === 'function') {
+			try {
+				await navigator.share({
+					title: displayName,
+					url
+				});
+				return;
+			} catch (err) {
+				if (err instanceof DOMException && err.name === 'AbortError') return;
+			}
+		}
+
+		try {
+			await navigator.clipboard.writeText(url);
+			showSnackBar(t(data.locale, 'copiedToClipboard'));
+		} catch {
+			if (legacyCopy(url)) {
+				showSnackBar(t(data.locale, 'copiedToClipboard'));
+			} else {
+				showSnackBar(t(data.locale, 'errorMessageGeneric'));
+			}
+		}
+	}
+
+	async function handleRetry() {
+		if (retrying) return;
+		retrying = true;
+		try {
+			await invalidateAll();
+		} finally {
+			retrying = false;
+		}
+	}
+</script>
+
+<SeoHead
+	title={data.seo.title}
+	description={data.seo.description}
+	canonicalPath={data.seo.canonicalPath}
+	ogImage={data.seo.ogImage}
+	locale={data.locale}
+	noindex={true}
+/>
+
+<article class="profile-page content-container">
+	<header class="profile-header">
+		<div class="avatar-ring">
+			<PosterImage
+				path={profile?.avatarUrl || null}
+				fallbackType="user"
+				alt={profile ? displayName : t(data.locale, 'user')}
+				aspectRatio="1 / 1"
+				radius="var(--radius-full)"
+				width={92}
+				height={92}
+			/>
+		</div>
+
+		<h1 class="profile-name">
+			{profile ? displayName : t(data.locale, 'user')}
+		</h1>
+
+		{#if canViewContent}
+			<div class="counts-row">
+				<div class="count-badge">
+					<div class="count-value-row">
+						<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+							<path
+								d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"
+							/>
+						</svg>
+						<span class="count-number">{data.userDetails.watchlistCount}</span>
+					</div>
+					<span class="count-label">{t(data.locale, 'watchlistTitle')}</span>
+				</div>
+
+				<div class="count-badge">
+					<div class="count-value-row">
+						<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+							<path
+								d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 14v-2.47l6.88-6.88c.2-.2.51-.2.71 0l1.77 1.77c.2.2.2.51 0 .71L8.47 14H6zm12 0h-7.5l2-2H18v2z"
+							/>
+						</svg>
+						<span class="count-number">{data.userDetails.rateslistCount}</span>
+					</div>
+					<span class="count-label">{t(data.locale, 'rateslistTitle')}</span>
+				</div>
+			</div>
+		{/if}
+
+		{#if (!isSelf && (profile !== null || data.user)) || (profile !== null && isPublic)}
+			<div class="profile-actions">
+				{#if !isSelf && profile !== null}
+					<button
+						type="button"
+						class="follow-btn"
+						class:is-following={isFollowing}
+						disabled={togglingFollow}
+						onclick={handleFollowToggle}
+					>
+						{#if isFollowing}
+							<svg
+								viewBox="0 0 24 24"
+								width="18"
+								height="18"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M20 6 9 17l-5-5" />
+							</svg>
+							<span>{t(data.locale, 'following')}</span>
+						{:else}
+							<svg
+								viewBox="0 0 24 24"
+								width="18"
+								height="18"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+								<circle cx="9" cy="7" r="4" />
+								<line x1="19" x2="19" y1="8" y2="14" />
+								<line x1="22" x2="16" y1="11" y2="11" />
+							</svg>
+							<span>{t(data.locale, 'follow')}</span>
+						{/if}
+					</button>
+				{/if}
+
+				{#if profile !== null && isPublic}
+					<button
+						type="button"
+						class="share-btn"
+						aria-label={t(data.locale, 'shareLink')}
+						title={t(data.locale, 'shareLink')}
+						onclick={handleShareProfile}
+					>
+						<svg
+							viewBox="0 0 24 24"
+							width="18"
+							height="18"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<circle cx="18" cy="5" r="3" />
+							<circle cx="6" cy="12" r="3" />
+							<circle cx="18" cy="19" r="3" />
+							<line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+							<line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+						</svg>
+						<span>{t(data.locale, 'shareLink')}</span>
+					</button>
+				{/if}
+			</div>
+		{/if}
+	</header>
+
+	<div class="section-divider" role="separator"></div>
+
+	{#if data.hasError}
+		<AppErrorView
+			title={t(data.locale, 'errorMessageGeneric')}
+			message={t(data.locale, 'networkErrorMessage')}
+			retryLabel={t(data.locale, 'retry')}
+			onRetry={handleRetry}
+		/>
+	{:else if !canViewContent}
+		<div class="private-notice">
+			<svg
+				viewBox="0 0 24 24"
+				width="48"
+				height="48"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.75"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				class="lock-icon"
+				aria-hidden="true"
+			>
+				<rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+				<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+			</svg>
+			<p class="private-message">{t(data.locale, 'privateProfileMessage')}</p>
+		</div>
+	{:else}
+		<section class="profile-section">
+			<div class="section-heading">
+				<svg
+					viewBox="0 0 24 24"
+					width="18"
+					height="18"
+					fill="currentColor"
+					class="heading-icon"
+					aria-hidden="true"
+				>
+					<path
+						d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"
+					/>
+				</svg>
+				<h2 class="section-title">{t(data.locale, 'watchingNow')}</h2>
+			</div>
+
+			{#if data.userDetails.pinnedTitles.length === 0}
+				<p class="empty-inline">{t(data.locale, 'noWatchingNowTitles')}</p>
+			{:else}
+				<HorizontalRail title="">
+					{#each data.userDetails.pinnedTitles as entry (`${entry.mediaType}-${entry.tmdbId}`)}
+						<TitleChip item={toTitleSummary(entry)} locale={data.locale} />
+					{/each}
+				</HorizontalRail>
+			{/if}
+		</section>
+
+		<div class="section-divider" role="separator"></div>
+
+		<section class="profile-section">
+			<div class="section-heading">
+				<svg
+					viewBox="0 0 24 24"
+					width="18"
+					height="18"
+					fill="currentColor"
+					class="heading-icon"
+					aria-hidden="true"
+				>
+					<path
+						d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+					/>
+				</svg>
+				<h2 class="section-title">{t(data.locale, 'latestRatedTitles')}</h2>
+			</div>
+
+			{#if data.userDetails.latestRatedTitles.length === 0}
+				<p class="empty-inline">{t(data.locale, 'noRatedTitles')}</p>
+			{:else}
+				<HorizontalRail title="">
+					{#each data.userDetails.latestRatedTitles as entry (`${entry.mediaType}-${entry.tmdbId}`)}
+						<TitleChip
+							item={toTitleSummary(entry)}
+							locale={data.locale}
+							friendRating={entry.rating}
+							showOwnRating={!isSelf}
+						/>
+					{/each}
+				</HorizontalRail>
+			{/if}
+		</section>
+	{/if}
+</article>
+
+<style>
+	.profile-page {
+		display: flex;
+		flex-direction: column;
+		padding-block: var(--space-lg) var(--space-xxxl);
+	}
+
+	.profile-header {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-md);
+		padding: var(--space-lg);
+		text-align: center;
+	}
+
+	.avatar-ring {
+		inline-size: 92px;
+		block-size: 92px;
+		border-radius: var(--radius-full);
+		background-color: var(--color-surface-elevated);
+		overflow: hidden;
+		flex-shrink: 0;
+	}
+
+	.profile-name {
+		font-size: var(--text-title-lg);
+		font-weight: 700;
+		color: var(--color-text);
+	}
+
+	.counts-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: stretch;
+		justify-content: center;
+		gap: var(--space-xl);
+		margin-block-start: var(--space-xs);
+	}
+
+	.count-badge {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-xxs);
+		min-inline-size: 120px;
+		padding: var(--space-sm) var(--space-lg);
+		border-radius: var(--radius-chip);
+		background-color: color-mix(in srgb, var(--color-surface-elevated) 55%, var(--color-bg));
+	}
+
+	.count-value-row {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-xs);
+		color: var(--color-primary);
+	}
+
+	.count-number {
+		font-size: 1.125rem;
+		font-weight: 700;
+		color: var(--color-text);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.count-label {
+		font-size: var(--text-body-sm);
+		color: var(--color-text-muted);
+	}
+
+	.profile-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-sm);
+		margin-block-start: var(--space-xs);
+	}
+
+	.follow-btn,
+	.share-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-sm);
+		min-block-size: 40px;
+		padding: var(--space-sm) var(--space-xl);
+		border-radius: var(--radius-full);
+		border: none;
+		font-size: var(--text-body-md);
+		font-weight: 700;
+		cursor: pointer;
+		transition: background-color 150ms ease;
+	}
+
+	.follow-btn {
+		min-inline-size: 164px;
+		background-color: var(--color-primary);
+		color: var(--color-on-primary);
+	}
+
+	.follow-btn:hover:not(:disabled) {
+		background-color: var(--color-primary-hover);
+	}
+
+	.follow-btn.is-following {
+		background-color: var(--color-surface-elevated);
+		color: var(--color-text);
+		border: 1px solid var(--color-outline);
+	}
+
+	.follow-btn.is-following:hover:not(:disabled) {
+		background-color: var(--color-secondary);
+	}
+
+	.share-btn {
+		background-color: var(--color-surface-elevated);
+		color: var(--color-primary);
+		border: 1px solid var(--color-outline);
+	}
+
+	.share-btn:hover {
+		border-color: var(--color-primary);
+	}
+
+	.follow-btn:disabled {
+		opacity: 0.6;
+		cursor: wait;
+	}
+
+	.section-divider {
+		block-size: 1px;
+		background-color: var(--color-border);
+	}
+
+	.private-notice {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-md);
+		padding: var(--space-xxxl) var(--space-xl);
+		text-align: center;
+	}
+
+	.lock-icon {
+		color: var(--color-text-muted);
+	}
+
+	.private-message {
+		font-size: var(--text-body-lg);
+		color: var(--color-text-muted);
+	}
+
+	.profile-section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-sm);
+		padding-block: var(--space-md);
+	}
+
+	.section-heading {
+		display: flex;
+		align-items: center;
+		gap: var(--space-sm);
+	}
+
+	.heading-icon {
+		color: var(--color-primary);
+		flex-shrink: 0;
+	}
+
+	.section-title {
+		font-size: var(--text-title-md);
+		font-weight: 700;
+		color: var(--color-text);
+	}
+
+	.empty-inline {
+		padding: var(--space-lg);
+		text-align: center;
+		font-size: var(--text-body-md);
+		color: var(--color-text-muted);
+	}
+</style>

@@ -4,6 +4,7 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals, request }) => {
 	return loadTitleRoute('tv', params.id, locals.locale, locals.region, {
-		skipOmdb: isBotUserAgent(request.headers.get('user-agent'))
+		skipOmdb: isBotUserAgent(request.headers.get('user-agent')),
+		supabase: locals.supabase
 	});
 };
