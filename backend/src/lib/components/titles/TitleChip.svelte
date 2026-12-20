@@ -15,6 +15,8 @@
 		lazy?: boolean;
 		isDimmed?: boolean;
 		locale?: SupportedLocale;
+		friendRating?: number;
+		showOwnRating?: boolean;
 	}
 
 	let {
@@ -23,7 +25,9 @@
 		priority = 'normal',
 		lazy = true,
 		isDimmed = false,
-		locale
+		locale,
+		friendRating,
+		showOwnRating = true
 	}: Props = $props();
 
 	const resolvedLocale = $derived<SupportedLocale>(
@@ -45,6 +49,18 @@
 	const userScore = $derived(
 		userRating > SEEN_RATING ? (userRating === 10 ? '10' : userRating.toFixed(1)) : null
 	);
+	const effectiveFriendRating = $derived(
+		friendRating !== undefined && friendRating > 0 ? friendRating : 0
+	);
+	const friendScore = $derived(
+		effectiveFriendRating > SEEN_RATING
+			? effectiveFriendRating === 10
+				? '10'
+				: effectiveFriendRating.toFixed(1)
+			: null
+	);
+	const showFriendBadge = $derived(effectiveFriendRating > 0);
+	const showOwnBadge = $derived(showOwnRating && userRating > 0);
 	const href = $derived(`/${item.mediaType}/${item.id}`);
 
 	const actionTarget = $derived({
@@ -88,7 +104,7 @@
 			<p class="chip-subtitle">{year}</p>
 		{/if}
 
-		{#if score || userRating > 0}
+		{#if score || showOwnBadge}
 			<div class="chip-ratings-row">
 				{#if score}
 					<div class="chip-rating" aria-label={`TMDB ${score}`}>
@@ -108,34 +124,71 @@
 					</div>
 				{/if}
 
-				{#if userRating === SEEN_RATING}
+				{#if showOwnBadge}
+					{#if userRating === SEEN_RATING}
+						<div class="chip-rating">
+							<svg
+								viewBox="0 0 24 24"
+								width="16"
+								height="16"
+								fill="currentColor"
+								class="user-icon"
+								aria-hidden="true"
+							>
+								<path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+							</svg>
+						</div>
+					{:else if userScore}
+						<div class="chip-rating">
+							<svg
+								viewBox="0 0 24 24"
+								width="16"
+								height="16"
+								fill="currentColor"
+								class="user-icon"
+								aria-hidden="true"
+							>
+								<path
+									d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+								/>
+							</svg>
+							<span>{userScore}</span>
+						</div>
+					{/if}
+				{/if}
+			</div>
+		{/if}
+
+		{#if showFriendBadge}
+			<div class="chip-friend-rating-row">
+				{#if effectiveFriendRating === SEEN_RATING}
 					<div class="chip-rating">
 						<svg
 							viewBox="0 0 24 24"
 							width="16"
 							height="16"
 							fill="currentColor"
-							class="user-icon"
+							class="friend-icon"
 							aria-hidden="true"
 						>
 							<path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
 						</svg>
 					</div>
-				{:else if userScore}
+				{:else if friendScore}
 					<div class="chip-rating">
 						<svg
 							viewBox="0 0 24 24"
 							width="16"
 							height="16"
 							fill="currentColor"
-							class="user-icon"
+							class="friend-icon"
 							aria-hidden="true"
 						>
 							<path
 								d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
 							/>
 						</svg>
-						<span>{userScore}</span>
+						<span>{friendScore}</span>
 					</div>
 				{/if}
 			</div>
@@ -223,6 +276,16 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-sm);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.chip-friend-rating-row {
+		display: flex;
+		align-items: center;
+		min-block-size: 30px;
+		overflow-x: auto;
+		scrollbar-width: none;
 	}
 
 	.chip-rating {
@@ -241,6 +304,11 @@
 
 	.user-icon {
 		color: var(--color-primary);
+		flex-shrink: 0;
+	}
+
+	.friend-icon {
+		color: var(--color-teal);
 		flex-shrink: 0;
 	}
 </style>

@@ -62,9 +62,13 @@
 
 	const fallbackSrc = $derived(FALLBACK_ASSETS[fallbackType]);
 
+	const isExternalUrl = $derived(
+		Boolean(path && (path.startsWith('http://') || path.startsWith('https://')))
+	);
+
 	const resolvedSrc = $derived.by(() => {
 		if (failed || !path) return fallbackSrc;
-		if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/assets/')) {
+		if (isExternalUrl || path.startsWith('/assets/')) {
 			return path;
 		}
 		return tmdbImageUrl(path, size);
@@ -110,6 +114,7 @@
 		loading={effectiveLoading}
 		fetchpriority={effectiveFetchPriority}
 		decoding={priority === 'high' ? 'sync' : 'async'}
+		referrerpolicy={isExternalUrl ? 'no-referrer' : undefined}
 		onerror={handleError}
 	/>
 </div>

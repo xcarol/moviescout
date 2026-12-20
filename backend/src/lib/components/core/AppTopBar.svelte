@@ -3,18 +3,28 @@
 	import { APP_NAME } from '$lib/constants/app';
 	import { LOGO_ICON_ASSET } from '$lib/constants/urls';
 	import { t, tw, type SupportedLocale } from '$lib/i18n';
-	import type { AuthUser } from '$lib/types/user';
+	import type { AuthUser, UserProfile } from '$lib/types/user';
 	import { onMount } from 'svelte';
 
 	interface Props {
 		locale: SupportedLocale;
 		user: AuthUser | null;
+		profile: UserProfile | null;
 		drawerId: string;
 		drawerOpen: boolean;
 		onOpenDrawer: () => void;
+		onOpenUserSearch?: () => void;
 	}
 
-	let { locale, user, drawerId, drawerOpen, onOpenDrawer }: Props = $props();
+	let {
+		locale,
+		user,
+		profile,
+		drawerId,
+		drawerOpen,
+		onOpenDrawer,
+		onOpenUserSearch
+	}: Props = $props();
 
 	let headerEl: HTMLElement | undefined = $state();
 
@@ -49,6 +59,16 @@
 		if (path === '/discover' || path.startsWith('/discover/')) {
 			return t(locale, 'discoverlistTitle');
 		}
+		if (path === '/following' || path.startsWith('/following/')) {
+			return t(locale, 'followingTab');
+		}
+		if (path.startsWith('/user/')) {
+			const data = (page.data ?? {}) as Record<string, unknown>;
+			const userDetails = data.userDetails as
+				| { profile?: { username?: string } | null }
+				| undefined;
+			return userDetails?.profile?.username || t(locale, 'user');
+		}
 		if (path === '/search' || path.startsWith('/search/')) {
 			return t(locale, 'searchTitle');
 		}
@@ -78,6 +98,9 @@
 		return APP_NAME;
 	});
 
+	const showUserSearchBtn = $derived(
+		page.url.pathname === '/following' && Boolean(user) && Boolean(profile?.isPublic)
+	);
 	const brandHref = $derived(user ? '/watchlist' : '/');
 </script>
 
@@ -114,10 +137,37 @@
 			<span class="top-bar-title">{viewTitle}</span>
 		</div>
 
-		<a class="brand-badge" href={brandHref} aria-label={APP_NAME}>
-			<img src={LOGO_ICON_ASSET} alt="" width="24" height="24" class="brand-logo" />
-			<span class="brand-text">{APP_NAME}</span>
-		</a>
+		<div class="top-bar-end">
+			{#if showUserSearchBtn && onOpenUserSearch}
+				<button
+					type="button"
+					class="menu-btn"
+					aria-label={t(locale, 'searchUsers')}
+					title={t(locale, 'searchUsers')}
+					onclick={onOpenUserSearch}
+				>
+					<svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<circle cx="11" cy="11" r="8" />
+						<path d="m21 21-4.3-4.3" />
+					</svg>
+				</button>
+			{/if}
+
+			<a class="brand-badge" href={brandHref} aria-label={APP_NAME}>
+				<img src={LOGO_ICON_ASSET} alt="" width="24" height="24" class="brand-logo" />
+				<span class="brand-text">{APP_NAME}</span>
+			</a>
+		</div>
 	</div>
 </header>
 
@@ -174,6 +224,13 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.top-bar-end {
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+		flex-shrink: 0;
 	}
 
 	.brand-badge {

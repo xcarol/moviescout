@@ -1,7 +1,10 @@
 <script lang="ts">
 	import type { SupportedLocale } from '$lib/i18n';
-	import type { AuthUser } from '$lib/types/user';
-	import type { Snippet } from 'svelte';
+	import type { AuthUser, UserProfile } from '$lib/types/user';
+	import { setContext, type Snippet } from 'svelte';
+	import UserSearchDialog, {
+		OPEN_USER_SEARCH_KEY
+	} from '../community/UserSearchDialog.svelte';
 	import AppDrawer from './AppDrawer.svelte';
 	import AppFooter from './AppFooter.svelte';
 	import AppTopBar from './AppTopBar.svelte';
@@ -11,29 +14,36 @@
 	interface Props {
 		locale: SupportedLocale;
 		user: AuthUser | null;
+		profile: UserProfile | null;
+		showCommunityTab: boolean;
 		children: Snippet;
 	}
 
-	let { locale, user, children }: Props = $props();
+	let { locale, user, profile, showCommunityTab, children }: Props = $props();
 
 	const uid = $props.id();
 	const drawerId = `${uid}-drawer`;
 
 	let drawerRef: AppDrawer | undefined = $state();
+	let userSearchDialog: UserSearchDialog | undefined = $state();
 	let drawerOpen = $state(false);
+
+	setContext(OPEN_USER_SEARCH_KEY, () => userSearchDialog?.open());
 </script>
 
 <div class="app-shell">
 	<AppTopBar
 		{locale}
 		{user}
+		{profile}
 		{drawerId}
 		{drawerOpen}
 		onOpenDrawer={() => drawerRef?.open()}
+		onOpenUserSearch={() => userSearchDialog?.open()}
 	/>
 
 	<div class="shell-body">
-		<NavigationRail {locale} />
+		<NavigationRail {locale} {showCommunityTab} />
 
 		<div class="shell-content-col">
 			<main id="main-content" class="shell-main">
@@ -46,7 +56,7 @@
 		</div>
 	</div>
 
-	<BottomNavBar {locale} />
+	<BottomNavBar {locale} {showCommunityTab} />
 
 	<AppDrawer
 		bind:this={drawerRef}
@@ -55,6 +65,10 @@
 		{user}
 		onOpenChange={(open) => (drawerOpen = open)}
 	/>
+
+	{#if user}
+		<UserSearchDialog bind:this={userSearchDialog} {locale} />
+	{/if}
 </div>
 
 <style>

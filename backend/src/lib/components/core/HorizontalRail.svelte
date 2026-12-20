@@ -11,12 +11,16 @@
 </script>
 
 <section class="rail-section">
-	<div class="rail-header">
-		<h2 class="rail-title">{title}</h2>
-		{#if action}
-			{@render action()}
-		{/if}
-	</div>
+	{#if title || action}
+		<div class="rail-header">
+			{#if title}
+				<h2 class="rail-title">{title}</h2>
+			{/if}
+			{#if action}
+				{@render action()}
+			{/if}
+		</div>
+	{/if}
 
 	<div class="rail-track">
 		{@render children()}

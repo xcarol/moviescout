@@ -8,6 +8,7 @@
 	import AppShell from '$lib/components/core/AppShell.svelte';
 	import ConsentBanner from '$lib/components/core/ConsentBanner.svelte';
 	import SnackBar from '$lib/components/core/SnackBar.svelte';
+	import { followingStore } from '$lib/stores/following.svelte';
 	import { hydrateLastSearchQuery } from '$lib/stores/search-state.svelte';
 	import { userLists } from '$lib/stores/user-lists.svelte';
 	import { initAnalytics, trackPageView } from '$lib/utils/analytics.svelte';
@@ -28,6 +29,7 @@
 			rateslist: data.rateslist,
 			episodeRatings: data.episodeRatings
 		});
+		followingStore.hydrate(data.user?.id ?? null, data.followingIds);
 	});
 
 	$effect(() => {
@@ -37,6 +39,7 @@
 			rateslist: data.rateslist,
 			episodeRatings: data.episodeRatings
 		});
+		followingStore.hydrate(data.user?.id ?? null, data.followingIds);
 	});
 
 	const isLanding = $derived(page.url.pathname === '/' && !data.user);
@@ -62,7 +65,12 @@
 
 	<AppFooter locale={data.locale} />
 {:else}
-	<AppShell locale={data.locale} user={data.user}>
+	<AppShell
+		locale={data.locale}
+		user={data.user}
+		profile={data.profile}
+		showCommunityTab={data.showCommunityTab}
+	>
 		{@render children()}
 	</AppShell>
 {/if}

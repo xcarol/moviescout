@@ -4,6 +4,7 @@ export const LANG_COOKIE_NAME = 'ms_lang';
 export const REGION_COOKIE_NAME = 'ms_region';
 export const PROVIDERS_COOKIE_NAME = 'ms_providers';
 export const DISCOVER_COOKIE_NAME = 'ms_discover';
+export const COMMUNITY_TAB_COOKIE_NAME = 'ms_community';
 export const PREFERENCE_COOKIE_MAX_AGE_SECONDS = 31_536_000;
 
 export const SEARCH_HISTORY_STORAGE_KEY = 'ms_search_history';
@@ -13,6 +14,8 @@ export const PINNED_EXPANDED_STORAGE_KEY = 'isPinnedSectionExpanded';
 
 export const SEEN_RATING = 0.5;
 export const MAX_PINNED_TITLES = 5;
+export const COMMENT_MAX_LENGTH = 1000;
+export const USER_PROFILE_RATED_LIMIT = 10;
 export const WATCHLIST_NAME = 'watchlist';
 export const RATESLIST_NAME = 'rateslist';
 

@@ -5,14 +5,18 @@
 		locale: SupportedLocale;
 	}
 
+	export type SettingsInfoTopic = 'providers' | 'profile';
+
 	let { locale }: Props = $props();
 
 	const uid = $props.id();
 	const headingId = `${uid}-heading`;
 
 	let dialogEl: HTMLDialogElement | undefined = $state();
+	let topic = $state<SettingsInfoTopic>('providers');
 
-	export function open() {
+	export function open(nextTopic: SettingsInfoTopic = 'providers') {
+		topic = nextTopic;
 		dialogEl?.showModal();
 	}
 
@@ -67,93 +71,190 @@
 	<div class="info-body">
 		<header class="info-header">
 			<div class="header-icon-box" aria-hidden="true">
-				<svg
-					viewBox="0 0 24 24"
-					width="24"
-					height="24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<rect width="20" height="15" x="2" y="7" rx="2" ry="2" />
-					<polyline points="17 2 12 7 7 2" />
-				</svg>
+				{#if topic === 'profile'}
+					<svg
+						viewBox="0 0 24 24"
+						width="24"
+						height="24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+						<circle cx="9" cy="7" r="4" />
+						<path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+						<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+					</svg>
+				{:else}
+					<svg
+						viewBox="0 0 24 24"
+						width="24"
+						height="24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<rect width="20" height="15" x="2" y="7" rx="2" ry="2" />
+						<polyline points="17 2 12 7 7 2" />
+					</svg>
+				{/if}
 			</div>
 			<div class="header-titles">
-				<h2 id={headingId} class="info-title">{t(locale, 'settingsInfoProvidersTitle')}</h2>
-				<p class="info-subtitle">{t(locale, 'settingsInfoProvidersIntro')}</p>
+				<h2 id={headingId} class="info-title">
+					{t(locale, topic === 'profile' ? 'settingsInfoProfileTitle' : 'settingsInfoProvidersTitle')}
+				</h2>
+				<p class="info-subtitle">
+					{t(locale, topic === 'profile' ? 'settingsInfoProfileIntro' : 'settingsInfoProvidersIntro')}
+				</p>
 			</div>
 		</header>
 
-		<ul class="info-items">
-			<li class="info-item">
-				<svg
-					viewBox="0 0 24 24"
-					width="20"
-					height="20"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="item-icon"
-					aria-hidden="true"
-				>
-					<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-					<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-				</svg>
-				<p class="item-copy">
-					<strong>{t(locale, 'settingsInfoProvidersItem1Title')}:</strong>
-					<span> {t(locale, 'settingsInfoProvidersItem1Desc')}</span>
-				</p>
-			</li>
+		{#if topic === 'profile'}
+			<ul class="info-items">
+				<li class="info-item">
+					<svg
+						viewBox="0 0 24 24"
+						width="20"
+						height="20"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="item-icon"
+						aria-hidden="true"
+					>
+						<circle cx="18" cy="5" r="3" />
+						<circle cx="6" cy="12" r="3" />
+						<circle cx="18" cy="19" r="3" />
+						<line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+						<line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+					</svg>
+					<p class="item-copy">
+						<strong>{t(locale, 'settingsInfoProfileItem1Title')}:</strong>
+						<span> {t(locale, 'settingsInfoProfileItem1Desc')}</span>
+					</p>
+				</li>
 
-			<li class="info-item">
-				<svg
-					viewBox="0 0 24 24"
-					width="20"
-					height="20"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="item-icon"
-					aria-hidden="true"
-				>
-					<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-				</svg>
-				<p class="item-copy">
-					<strong>{t(locale, 'settingsInfoProvidersItem2Title')}:</strong>
-					<span> {t(locale, 'settingsInfoProvidersItem2Desc')}</span>
-				</p>
-			</li>
+				<li class="info-item">
+					<svg
+						viewBox="0 0 24 24"
+						width="20"
+						height="20"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="item-icon"
+						aria-hidden="true"
+					>
+						<rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+						<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+					</svg>
+					<p class="item-copy">
+						<strong>{t(locale, 'settingsInfoProfileItem2Title')}:</strong>
+						<span> {t(locale, 'settingsInfoProfileItem2Desc')}</span>
+					</p>
+				</li>
 
-			<li class="info-item">
-				<svg
-					viewBox="0 0 24 24"
-					width="20"
-					height="20"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="item-icon"
-					aria-hidden="true"
-				>
-					<circle cx="12" cy="12" r="10" />
-					<path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-					<path d="M2 12h20" />
-				</svg>
-				<p class="item-copy">
-					<strong>{t(locale, 'settingsInfoProvidersItem3Title')}:</strong>
-					<span> {t(locale, 'settingsInfoProvidersItem3Desc')}</span>
-				</p>
-			</li>
-		</ul>
+				<li class="info-item">
+					<svg
+						viewBox="0 0 24 24"
+						width="20"
+						height="20"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="item-icon"
+						aria-hidden="true"
+					>
+						<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+						<circle cx="9" cy="7" r="4" />
+						<path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+						<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+					</svg>
+					<p class="item-copy">
+						<strong>{t(locale, 'settingsInfoProfileItem3Title')}:</strong>
+						<span> {t(locale, 'settingsInfoProfileItem3Desc')}</span>
+					</p>
+				</li>
+			</ul>
+		{:else}
+			<ul class="info-items">
+				<li class="info-item">
+					<svg
+						viewBox="0 0 24 24"
+						width="20"
+						height="20"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="item-icon"
+						aria-hidden="true"
+					>
+						<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+						<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+					</svg>
+					<p class="item-copy">
+						<strong>{t(locale, 'settingsInfoProvidersItem1Title')}:</strong>
+						<span> {t(locale, 'settingsInfoProvidersItem1Desc')}</span>
+					</p>
+				</li>
+
+				<li class="info-item">
+					<svg
+						viewBox="0 0 24 24"
+						width="20"
+						height="20"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="item-icon"
+						aria-hidden="true"
+					>
+						<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+					</svg>
+					<p class="item-copy">
+						<strong>{t(locale, 'settingsInfoProvidersItem2Title')}:</strong>
+						<span> {t(locale, 'settingsInfoProvidersItem2Desc')}</span>
+					</p>
+				</li>
+
+				<li class="info-item">
+					<svg
+						viewBox="0 0 24 24"
+						width="20"
+						height="20"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="item-icon"
+						aria-hidden="true"
+					>
+						<circle cx="12" cy="12" r="10" />
+						<path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+						<path d="M2 12h20" />
+					</svg>
+					<p class="item-copy">
+						<strong>{t(locale, 'settingsInfoProvidersItem3Title')}:</strong>
+						<span> {t(locale, 'settingsInfoProvidersItem3Desc')}</span>
+					</p>
+				</li>
+			</ul>
+		{/if}
 
 		<form method="dialog" class="info-actions">
 			<button type="submit" class="understood-btn">{t(locale, 'understood')}</button>

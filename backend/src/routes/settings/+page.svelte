@@ -9,6 +9,7 @@
 	import RegionDialog from '$lib/components/settings/RegionDialog.svelte';
 	import SettingsInfoDialog from '$lib/components/settings/SettingsInfoDialog.svelte';
 	import { t, translateCountry, type SupportedLocale } from '$lib/i18n';
+	import { followingStore } from '$lib/stores/following.svelte';
 	import { showSnackBar } from '$lib/stores/snackbar.svelte';
 	import { userLists } from '$lib/stores/user-lists.svelte';
 	import { untrack } from 'svelte';
@@ -21,8 +22,16 @@
 	let { data }: Props = $props();
 
 	let enabledProviderIds = $state<number[]>(untrack(() => [...data.enabledProviderIds]));
+	let isPublicProfile = $state(untrack(() => Boolean(data.profile?.isPublic)));
+	let showCommunityTab = $state(untrack(() => data.showCommunityTab));
 	let savingPref = $state(false);
+	let savingProfileVisibility = $state(false);
+	let savingCommunityTab = $state(false);
 	let deletingAccount = $state(false);
+
+	const uid = $props.id();
+	const publicProfileSwitchId = `${uid}-public-profile`;
+	const communityTabSwitchId = `${uid}-community-tab`;
 
 	let languageDialog: LanguageDialog | undefined = $state();
 	let regionDialog: RegionDialog | undefined = $state();
@@ -32,6 +41,14 @@
 
 	$effect(() => {
 		enabledProviderIds = [...data.enabledProviderIds];
+	});
+
+	$effect(() => {
+		isPublicProfile = Boolean(data.profile?.isPublic);
+	});
+
+	$effect(() => {
+		showCommunityTab = data.showCommunityTab;
 	});
 
 	const languageSubtitle = $derived(getLocalizedLanguageName(data.locale, data.locale));
@@ -75,6 +92,48 @@
 		}
 	}
 
+	async function handleTogglePublicProfile(nextValue: boolean) {
+		if (savingProfileVisibility) return;
+		const previous = isPublicProfile;
+		isPublicProfile = nextValue;
+		savingProfileVisibility = true;
+		try {
+			const response = await fetch('/api/user/profile', {
+				method: 'PATCH',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ isPublic: nextValue })
+			});
+			if (!response.ok) throw new Error('Update failed');
+			await invalidateAll();
+		} catch {
+			isPublicProfile = previous;
+			showSnackBar(t(data.locale, 'errorMessageGeneric'));
+		} finally {
+			savingProfileVisibility = false;
+		}
+	}
+
+	async function handleToggleCommunityTab(nextValue: boolean) {
+		if (savingCommunityTab) return;
+		const previous = showCommunityTab;
+		showCommunityTab = nextValue;
+		savingCommunityTab = true;
+		try {
+			const response = await fetch('/api/preferences', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ showCommunityTab: nextValue })
+			});
+			if (!response.ok) throw new Error('Update failed');
+			await invalidateAll();
+		} catch {
+			showCommunityTab = previous;
+			showSnackBar(t(data.locale, 'errorMessageGeneric'));
+		} finally {
+			savingCommunityTab = false;
+		}
+	}
+
 	async function handleDeleteAccount() {
 		if (deletingAccount) return;
 		deletingAccount = true;
@@ -87,6 +146,7 @@
 			}
 			deleteDialog?.close();
 			userLists.clear();
+			followingStore.clear();
 			showSnackBar(t(data.locale, 'deleteAccountSuccess'));
 			await invalidateAll();
 			await goto('/');
@@ -234,7 +294,7 @@
 					type="button"
 					class="info-icon-btn"
 					aria-label={t(data.locale, 'settingsInfoProvidersTitle')}
-					onclick={() => infoDialog?.open()}
+					onclick={() => infoDialog?.open('providers')}
 				>
 					<svg
 						viewBox="0 0 24 24"
@@ -276,6 +336,127 @@
 	</div>
 
 	{#if data.user}
+		<div class="settings-group">
+			<h2 class="group-title">{t(data.locale, 'settingsSectionCommunity')}</h2>
+
+			<div class="group-card">
+				<div class="settings-tile-row switch-row">
+					<label for={publicProfileSwitchId} class="settings-tile is-row-main">
+						<span class="tile-icon" aria-hidden="true">
+							<svg
+								viewBox="0 0 24 24"
+								width="24"
+								height="24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+								<circle cx="9" cy="7" r="4" />
+								<path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+								<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+							</svg>
+						</span>
+
+						<span class="tile-text">
+							<span class="tile-title">{t(data.locale, 'publicProfileTitle')}</span>
+							<span class="tile-subtitle">
+								{t(
+									data.locale,
+									isPublicProfile ? 'settingsProfilePublic' : 'settingsProfilePrivate'
+								)}
+							</span>
+						</span>
+					</label>
+
+					<button
+						type="button"
+						class="info-icon-btn"
+						aria-label={t(data.locale, 'settingsInfoProfileTitle')}
+						onclick={() => infoDialog?.open('profile')}
+					>
+						<svg
+							viewBox="0 0 24 24"
+							width="18"
+							height="18"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<circle cx="12" cy="12" r="10" />
+							<path d="M12 16v-4" />
+							<path d="M12 8h.01" />
+						</svg>
+					</button>
+
+					<div class="switch-slot">
+						<input
+							id={publicProfileSwitchId}
+							type="checkbox"
+							role="switch"
+							class="app-switch"
+							checked={isPublicProfile}
+							disabled={savingProfileVisibility}
+							onchange={(e) => handleTogglePublicProfile(e.currentTarget.checked)}
+							{...({ switch: '' } as Record<string, string>)}
+						/>
+					</div>
+				</div>
+
+				<div class="tile-divider" role="separator"></div>
+
+				<div class="settings-tile-row switch-row">
+					<label for={communityTabSwitchId} class="settings-tile is-row-main">
+						<span class="tile-icon" aria-hidden="true">
+							<svg
+								viewBox="0 0 24 24"
+								width="24"
+								height="24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+								<circle cx="9" cy="7" r="4" />
+								<path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+								<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+							</svg>
+						</span>
+
+						<span class="tile-text">
+							<span class="tile-title">{t(data.locale, 'communityTabTitle')}</span>
+							<span class="tile-subtitle">
+								{t(
+									data.locale,
+									showCommunityTab ? 'settingsCommunityVisible' : 'settingsCommunityHidden'
+								)}
+							</span>
+						</span>
+					</label>
+
+					<div class="switch-slot">
+						<input
+							id={communityTabSwitchId}
+							type="checkbox"
+							role="switch"
+							class="app-switch"
+							checked={showCommunityTab}
+							disabled={savingCommunityTab}
+							onchange={(e) => handleToggleCommunityTab(e.currentTarget.checked)}
+							{...({ switch: '' } as Record<string, string>)}
+						/>
+					</div>
+				</div>
+			</div>
+		</div>
+
 		<div class="group-card destructive-card">
 			<button
 				type="button"
@@ -496,5 +677,68 @@
 
 	.settings-tile.is-destructive .tile-subtitle {
 		color: color-mix(in srgb, var(--color-destructive) 80%, transparent);
+	}
+
+	.switch-slot {
+		display: inline-flex;
+		align-items: center;
+		padding-inline: var(--space-sm) var(--space-lg);
+		flex-shrink: 0;
+	}
+
+	.app-switch {
+		appearance: none;
+		-webkit-appearance: none;
+		position: relative;
+		inline-size: 48px;
+		block-size: 28px;
+		margin: 0;
+		border-radius: var(--radius-full);
+		border: 2px solid var(--color-outline);
+		background-color: var(--color-surface-elevated);
+		accent-color: var(--color-primary);
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			border-color 150ms ease;
+	}
+
+	.app-switch::before {
+		content: '';
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 4px;
+		inline-size: 16px;
+		block-size: 16px;
+		border-radius: var(--radius-full);
+		background-color: var(--color-text-muted);
+		transform: translateY(-50%);
+		transition:
+			transform 150ms ease,
+			inline-size 150ms ease,
+			block-size 150ms ease,
+			background-color 150ms ease;
+	}
+
+	.app-switch:checked {
+		background-color: var(--color-primary);
+		border-color: var(--color-primary);
+	}
+
+	.app-switch:checked::before {
+		inline-size: 20px;
+		block-size: 20px;
+		background-color: var(--color-on-primary);
+		transform: translate(16px, -50%);
+	}
+
+	.app-switch:focus-visible {
+		outline: 3px solid var(--color-primary);
+		outline-offset: 3px;
+	}
+
+	.app-switch:disabled {
+		opacity: 0.6;
+		cursor: wait;
 	}
 </style>
