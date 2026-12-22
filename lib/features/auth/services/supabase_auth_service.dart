@@ -323,7 +323,7 @@ class SupabaseAuthService extends ChangeNotifier {
     _isManualSignOut = true;
     try {
       await _disconnectGoogleSignIn();
-      await _supabase.auth.signOut();
+      await _supabase.auth.signOut(scope: SignOutScope.local);
       await PreferencesService().prefs.setBool(AppConstants.wasLoggedIn, false);
       userProfile = null;
       notifyListeners();
@@ -350,7 +350,7 @@ class SupabaseAuthService extends ChangeNotifier {
 
       await _disconnectGoogleSignIn();
 
-      await _supabase.auth.signOut();
+      await _supabase.auth.signOut(scope: SignOutScope.local);
       await PreferencesService().prefs.setBool(AppConstants.wasLoggedIn, false);
       userProfile = null;
       notifyListeners();

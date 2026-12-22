@@ -4,7 +4,7 @@ import type { RequestHandler } from './$types';
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (locals.supabase) {
 		try {
-			await locals.supabase.auth.signOut();
+			await locals.supabase.auth.signOut({ scope: 'local' });
 		} catch {
 			// Ignore signOut errors when clearing cookies.
 		}
