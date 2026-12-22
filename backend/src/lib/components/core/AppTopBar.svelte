@@ -72,6 +72,12 @@
 		if (path === '/search' || path.startsWith('/search/')) {
 			return t(locale, 'searchTitle');
 		}
+		if (path === '/settings/import/imdb') {
+			return t(locale, 'imdbImport');
+		}
+		if (path === '/settings/import/tmdb') {
+			return t(locale, 'tmdbImportScreenTitle');
+		}
 		if (path === '/settings' || path.startsWith('/settings/')) {
 			return t(locale, 'settings');
 		}

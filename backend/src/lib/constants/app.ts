@@ -5,7 +5,13 @@ export const REGION_COOKIE_NAME = 'ms_region';
 export const PROVIDERS_COOKIE_NAME = 'ms_providers';
 export const DISCOVER_COOKIE_NAME = 'ms_discover';
 export const COMMUNITY_TAB_COOKIE_NAME = 'ms_community';
+export const TMDB_REQUEST_COOKIE_NAME = 'ms_tmdb_req';
+export const TMDB_SESSION_COOKIE_NAME = 'ms_tmdb_sess';
 export const PREFERENCE_COOKIE_MAX_AGE_SECONDS = 31_536_000;
+export const TMDB_REQUEST_COOKIE_MAX_AGE_SECONDS = 15 * 60;
+export const TMDB_SESSION_COOKIE_MAX_AGE_SECONDS = 30 * 60;
+
+export const IMPORT_UPLOAD_CHUNK_SIZE = 50;
 
 export const SEARCH_HISTORY_STORAGE_KEY = 'ms_search_history';
 export const PERSON_GRID_VIEW_STORAGE_KEY = 'person_list_is_grid_view';

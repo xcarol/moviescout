@@ -12,7 +12,9 @@ This directory contains the **SvelteKit (Svelte 5) + TypeScript** web companion 
    - `/following` — Community / Following tab with guest, private-profile banner, empty-state (user search + share MovieScout), and responsive followed-users list/grid
    - `/user/[id]` — Public user profile page (or own profile) with avatar, Watchlist/Ratings counts, Follow/Following & Share actions, *"Watching now"* pinned rail, and latest rated titles rail (`#2DD4BF` ratings)
    - `/search` — Parallel global search across movies, TV series, people, and collections, with recent search history (`localStorage`), genre/provider/text filters, and infinite scroll
-   - `/settings` — Language, streaming region (manual or IP auto-detection), regional content platforms (`ms_providers` ↔ `profiles.providers_string`), community toggles (public profile & community tab visibility), and direct **Delete account** action (`delete_user_account()` RPC)
+   - `/settings` — Language, streaming region (manual or IP auto-detection), regional content platforms (`ms_providers` ↔ `profiles.providers_string`), community toggles (public profile & community tab visibility), Data & Import links (when signed in), and direct **Delete account** action (`delete_user_account()` RPC)
+   - `/settings/import/imdb` — Authenticated IMDb `.csv` import (Watchlist & Ratings) with drag & drop upload, live row-by-row status table, cancellation, `Date Rated` preservation, and skip-existing protection
+   - `/settings/import/tmdb` + `/auth/tmdb/callback` — Authenticated TMDB account import via one-click web OAuth (`ms_tmdb_req` / `ms_tmdb_sess` encrypted ephemeral `httpOnly` cookies), 4-step progress tracking (watchlist, ratings with v4 `created_at`, rated episodes, chunked sync), and automatic remote session revocation
    - `/login` + `/auth/{login,callback,logout}` — Google OAuth PKCE authentication via `@supabase/ssr`
    - `/movie/[id]` and `/tv/[id]` — Movie and TV series detail pages with synchronized Watchlist, Pin, Notify new seasons, 0.5-step personal rating / Seen controls, and public/private comments
    - `/movie/[id]/credits` and `/tv/[id]/credits` — Full cast & crew lists with sorting, text filter, and Card ↔ Chip grid view toggle
@@ -33,6 +35,9 @@ This directory contains the **SvelteKit (Svelte 5) + TypeScript** web companion 
    - `GET|POST|DELETE /api/user/follows` — Authenticated followed users list, follow, and unfollow mutations
    - `GET /api/users/search` — Authenticated search over public user profiles (`is_public = true`)
    - `GET|PUT|DELETE /api/user/comments` — Public/own title comments fetch and authenticated upsert/delete mutations
+   - `POST /api/user/import/imdb` — Authenticated single-row IMDb ID resolution (`/3/find`) and non-overwriting insertion into `user_titles`
+   - `POST|DELETE /api/user/import/tmdb/auth` — Authenticated TMDB v4 OAuth request-token initialization and manual session revocation
+   - `POST /api/user/import/tmdb` — Authenticated 4-step TMDB import (`watchlist`, `rates`, `episodes`, chunked `upload` with `finalize` session revocation)
    - `DELETE /api/user/account` — Authenticated account deletion via Supabase `delete_user_account()` RPC + session sign-out
 
 3. **Static Assets & Preserved Contracts (`static/`)**:
@@ -52,6 +57,7 @@ src/lib/
 │   ├── community/   # Community & Following UI (UserCard, UserSearchDialog)
 │   ├── watchlist/   # Watchlist & Rates UI (PinnedTitleChip, RatingFilterTabs)
 │   ├── settings/    # Settings dialogs (LanguageDialog, RegionDialog, SettingsInfoDialog, DeleteAccountDialog)
+│   ├── import/      # Data import UI (ImportStepTile)
 │   ├── people/      # Person UI (PersonCard, PersonChip, TitleCreditsView)
 │   └── discovery/   # Discovery & search UI (DiscoveryControlPanel, CollectionCard)
 ├── server/
@@ -59,6 +65,7 @@ src/lib/
 │   ├── titles/      # Movie & TV loaders, light enrichment, comments repo, TMDB client, and SEO (tmdb-titles, tmdb-title-light, comments-repo, title-loader, title-seo)
 │   ├── community/   # Supabase profiles & user_follows repository (community-repo)
 │   ├── watchlist/   # Supabase user_titles & user_episode_ratings repository (user-titles-repo)
+│   ├── import/      # IMDb CSV & TMDB OAuth/import services (imdb-import, tmdb-oauth, tmdb-import)
 │   ├── seasons/     # Season & episode TMDB client and SEO (tmdb-seasons, season-seo)
 │   ├── people/      # Person TMDB client and SEO (tmdb-people, person-seo)
 │   └── discovery/   # Discovery, search, providers, collections, and SEO (tmdb-discover, tmdb-search, tmdb-providers, tmdb-collections, discover-seo, search-seo, collection-seo)
@@ -142,6 +149,8 @@ First-party cookies are reserved strictly for preferences that SSR needs on the 
   - `ms_providers` — Global comma-separated list of enabled TMDB provider IDs (same format as `profiles.providers_string` in Supabase, synchronized bidirectionally when signed in). Updating providers in a region (e.g. `ES`) via `POST /api/preferences` merges against that region's catalog (`mergeRegionalProviders`) so IDs selected in other regions (e.g. `US`) are never overwritten or lost.
   - `ms_discover` — Last selected Discovery filter combination (`theme`, `mode`, `epoch`, `duration`, `filterByProviders`). URL query params on `/discover` take precedence when present; visiting `/discover` without query params restores `ms_discover`.
   - `ms_community` — Visibility preference for the Community / Following navigation tab (`'0'` when hidden; shown by default when absent).
+  - `ms_tmdb_req` — Ephemeral `httpOnly` AES-256-GCM encrypted cookie (15 min TTL) holding the temporary TMDB OAuth request token during `/settings/import/tmdb` authorization; cleared immediately on `/auth/tmdb/callback`.
+  - `ms_tmdb_sess` — Ephemeral `httpOnly` AES-256-GCM encrypted cookie (30 min TTL) holding the temporary TMDB access token and session ID during `/settings/import/tmdb` import; deleted and revoked on TMDB automatically when the import finishes (`finalize: true`).
 - **`localStorage` (client-only):**
   - `ms_search_history` — Recent search queries (up to 40 items).
   - `person_list_is_grid_view` — Card (`PersonCard`) vs Chip grid (`PersonChip`) preference on credits pages.

@@ -90,6 +90,12 @@
         <li><code>ms_community</code>: Remembers whether you chose to hide the Community / Following navigation tab (<code>0</code> when hidden; shown by default).</li>
       </ul>
     </li>
+    <li><strong>Ephemeral Functional Cookies for TMDB Data Import (<code>HttpOnly</code>, encrypted, short-lived):</strong>
+      <ul>
+        <li><code>ms_tmdb_req</code> (15 minutes TTL): Temporarily stores the encrypted TMDB OAuth request token during the authorization redirect on <code>/settings/import/tmdb</code>. Cleared immediately upon returning to <code>/auth/tmdb/callback</code>.</li>
+        <li><code>ms_tmdb_sess</code> (30 minutes TTL): Temporarily stores the encrypted TMDB session credentials while importing your Watchlist, ratings, and rated episodes. Deleted automatically—and revoked on TMDB—as soon as the import completes or you disconnect.</li>
+      </ul>
+    </li>
     <li><strong>First-Party Functional Local Storage (<code>localStorage</code>):</strong>
       <ul>
         <li><code>ms_analytics_consent</code>: Records your analytics consent choice (<code>granted</code> or <code>denied</code>) when analytics is enabled.</li>

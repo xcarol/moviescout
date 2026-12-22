@@ -33,8 +33,11 @@ export const GOOGLE_PLAY_URL =
 export const GITHUB_REPO_URL = 'https://github.com/xcarol/moviescout';
 
 export const TMDB_API_BASE_URL = 'https://api.themoviedb.org/3';
+export const TMDB_API_V4_BASE_URL = 'https://api.themoviedb.org/4';
 export const TMDB_WEB_URL = 'https://www.themoviedb.org';
+export const TMDB_AUTH_ACCESS_URL = 'https://www.themoviedb.org/auth/access';
 export const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p';
+export const GRAVATAR_BASE_URL = 'https://www.gravatar.com/avatar';
 export const JUSTWATCH_WEB_URL = 'https://www.justwatch.com';
 export const OMDB_API_URL = 'https://www.omdbapi.com/';
 export const IMDB_WEB_URL = 'https://www.imdb.com';
