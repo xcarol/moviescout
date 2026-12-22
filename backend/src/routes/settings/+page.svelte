@@ -457,6 +457,89 @@
 			</div>
 		</div>
 
+		<div class="settings-group">
+			<h2 class="group-title">{t(data.locale, 'settingsSectionData')}</h2>
+
+			<div class="group-card">
+				<a href="/settings/import/tmdb" class="settings-tile">
+					<span class="tile-icon" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							width="24"
+							height="24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M12 13v8" />
+							<path d="m8 17 4 4 4-4" />
+							<path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25" />
+						</svg>
+					</span>
+
+					<span class="tile-text">
+						<span class="tile-title">{t(data.locale, 'tmdbImport')}</span>
+						<span class="tile-subtitle">{t(data.locale, 'settingsTmdbSubtitle')}</span>
+					</span>
+
+					<span class="tile-chevron" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							width="20"
+							height="20"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+						>
+							<path d="m9 18 6-6-6-6" />
+						</svg>
+					</span>
+				</a>
+
+				<div class="tile-divider" role="separator"></div>
+
+				<a href="/settings/import/imdb" class="settings-tile">
+					<span class="tile-icon" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							width="24"
+							height="24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="m21 16-4 4-4-4" />
+							<path d="M17 20V4" />
+							<path d="m3 8 4-4 4 4" />
+							<path d="M7 4v16" />
+						</svg>
+					</span>
+
+					<span class="tile-text">
+						<span class="tile-title">{t(data.locale, 'imdbImport')}</span>
+						<span class="tile-subtitle">{t(data.locale, 'settingsImdbSubtitle')}</span>
+					</span>
+
+					<span class="tile-chevron" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							width="20"
+							height="20"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+						>
+							<path d="m9 18 6-6-6-6" />
+						</svg>
+					</span>
+				</a>
+			</div>
+		</div>
+
 		<div class="group-card destructive-card">
 			<button
 				type="button"

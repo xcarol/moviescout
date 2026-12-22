@@ -378,3 +378,209 @@ export async function updateUserProvidersInProfile(
 
 	if (error) throw error;
 }
+
+export async function hasUserTitleInLists(
+	supabase: SupabaseClient,
+	userId: string,
+	tmdbId: number,
+	mediaType: MediaType
+): Promise<{ inWatchlist: boolean; inRateslist: boolean }> {
+	const { data, error } = await supabase
+		.from('user_titles')
+		.select('list_name')
+		.eq('user_id', userId)
+		.eq('tmdb_id', tmdbId)
+		.eq('media_type', mediaType);
+
+	if (error) throw error;
+
+	let inWatchlist = false;
+	let inRateslist = false;
+	for (const row of data ?? []) {
+		const listName = String((row as Record<string, unknown>).list_name ?? '');
+		if (listName === WATCHLIST_NAME) inWatchlist = true;
+		if (listName === RATESLIST_NAME) inRateslist = true;
+	}
+
+	return { inWatchlist, inRateslist };
+}
+
+export interface ExistingUserTitleMeta {
+	isPinned: boolean;
+	notifyNewSeasons: boolean;
+	lastNotifiedSeason: number;
+	createdAt: string;
+	rating: number;
+	ratedDate: string;
+}
+
+export async function fetchExistingTitleKeysMap(
+	supabase: SupabaseClient,
+	userId: string
+): Promise<{
+	watchlist: Map<string, ExistingUserTitleMeta>;
+	rateslist: Map<string, ExistingUserTitleMeta>;
+}> {
+	const [watchlistRows, rateslistRows] = await Promise.all([
+		fetchUserTitles(supabase, userId, WATCHLIST_NAME),
+		fetchUserTitles(supabase, userId, RATESLIST_NAME)
+	]);
+
+	const watchlist = new Map<string, ExistingUserTitleMeta>();
+	for (const row of watchlistRows) {
+		watchlist.set(`${row.mediaType}:${row.tmdbId}`, {
+			isPinned: row.isPinned,
+			notifyNewSeasons: row.notifyNewSeasons,
+			lastNotifiedSeason: row.lastNotifiedSeason,
+			createdAt: row.createdAt,
+			rating: row.rating,
+			ratedDate: row.ratedDate
+		});
+	}
+
+	const rateslist = new Map<string, ExistingUserTitleMeta>();
+	for (const row of rateslistRows) {
+		rateslist.set(`${row.mediaType}:${row.tmdbId}`, {
+			isPinned: row.isPinned,
+			notifyNewSeasons: row.notifyNewSeasons,
+			lastNotifiedSeason: row.lastNotifiedSeason,
+			createdAt: row.createdAt,
+			rating: row.rating,
+			ratedDate: row.ratedDate
+		});
+	}
+
+	return { watchlist, rateslist };
+}
+
+export interface BulkUserTitleRecord {
+	tmdbId: number;
+	mediaType: MediaType;
+	listName: typeof WATCHLIST_NAME | typeof RATESLIST_NAME;
+	rating: number;
+	isPinned: boolean;
+	notifyNewSeasons: boolean;
+	lastNotifiedSeason: number;
+	name: string;
+	posterPath: string | null;
+	voteAverage: number;
+	createdAt: string;
+	ratedDate?: string;
+}
+
+export async function bulkUpsertImportedUserTitles(
+	supabase: SupabaseClient,
+	userId: string,
+	records: BulkUserTitleRecord[]
+): Promise<void> {
+	if (records.length === 0) return;
+
+	const payload = records.map((record) => {
+		const row: Record<string, unknown> = {
+			user_id: userId,
+			tmdb_id: record.tmdbId,
+			media_type: record.mediaType,
+			list_name: record.listName,
+			rating: record.rating,
+			is_pinned: record.isPinned,
+			notify_new_seasons: record.notifyNewSeasons,
+			last_notified_season: Math.max(0, record.lastNotifiedSeason),
+			name: record.name,
+			poster_path: normalizePosterSuffix(record.posterPath),
+			vote_average: record.voteAverage,
+			created_at: record.createdAt
+		};
+		if (record.ratedDate) {
+			row.rated_date = record.ratedDate;
+		}
+		return row;
+	});
+
+	const { error } = await supabase
+		.from('user_titles')
+		.upsert(payload, { onConflict: 'user_id, tmdb_id, media_type, list_name' });
+
+	if (error) throw error;
+}
+
+export async function deleteWatchlistConflictsForRated(
+	supabase: SupabaseClient,
+	userId: string,
+	ratedItems: Array<{ tmdbId: number; mediaType: MediaType }>
+): Promise<void> {
+	if (ratedItems.length === 0) return;
+
+	const movieIds: number[] = [];
+	const tvIds: number[] = [];
+	for (const item of ratedItems) {
+		if (item.mediaType === 'movie') {
+			movieIds.push(item.tmdbId);
+		} else {
+			tvIds.push(item.tmdbId);
+		}
+	}
+
+	const deletions: PromiseLike<{ error: unknown }>[] = [];
+	if (movieIds.length > 0) {
+		deletions.push(
+			supabase
+				.from('user_titles')
+				.delete()
+				.eq('user_id', userId)
+				.eq('list_name', WATCHLIST_NAME)
+				.eq('media_type', 'movie')
+				.in('tmdb_id', movieIds)
+		);
+	}
+	if (tvIds.length > 0) {
+		deletions.push(
+			supabase
+				.from('user_titles')
+				.delete()
+				.eq('user_id', userId)
+				.eq('list_name', WATCHLIST_NAME)
+				.eq('media_type', 'tv')
+				.in('tmdb_id', tvIds)
+		);
+	}
+
+	const results = await Promise.all(deletions);
+	for (const result of results) {
+		if (result.error) throw result.error;
+	}
+}
+
+export interface BulkEpisodeRatingRecord {
+	episodeTmdbId: number;
+	showTmdbId: number;
+	seasonNumber: number;
+	episodeNumber: number;
+	rating: number;
+	ratedDate: string;
+	createdAt: string;
+}
+
+export async function bulkUpsertImportedEpisodeRatings(
+	supabase: SupabaseClient,
+	userId: string,
+	records: BulkEpisodeRatingRecord[]
+): Promise<void> {
+	if (records.length === 0) return;
+
+	const payload = records.map((record) => ({
+		user_id: userId,
+		show_tmdb_id: record.showTmdbId,
+		season_number: record.seasonNumber,
+		episode_number: record.episodeNumber,
+		episode_tmdb_id: record.episodeTmdbId,
+		rating: record.rating,
+		rated_date: record.ratedDate,
+		created_at: record.createdAt
+	}));
+
+	const { error } = await supabase
+		.from('user_episode_ratings')
+		.upsert(payload, { onConflict: 'user_id, episode_tmdb_id' });
+
+	if (error) throw error;
+}
