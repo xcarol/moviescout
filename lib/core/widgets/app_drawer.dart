@@ -74,12 +74,20 @@ class AppDrawer extends StatelessWidget {
           ? profileAvatar
           : metadataAvatar;
 
-      final profileUsername = profile?['username'] as String?;
+      final profileUsername = (profile?['username'] as String?)?.trim();
       final metadataName =
-          (metadata?['full_name'] ?? metadata?['name']) as String?;
-      userName = (profileUsername != null && profileUsername.isNotEmpty)
-          ? profileUsername
-          : metadataName;
+          ((metadata?['full_name'] ?? metadata?['name']) as String?)?.trim();
+      final email = supabaseAuth.currentUser?.email?.trim() ?? '';
+      final emailLocalPart =
+          email.contains('@') ? email.split('@').first.trim() : '';
+
+      if (profileUsername != null && profileUsername.isNotEmpty) {
+        userName = profileUsername;
+      } else if (metadataName != null && metadataName.isNotEmpty) {
+        userName = metadataName;
+      } else if (emailLocalPart.isNotEmpty) {
+        userName = emailLocalPart;
+      }
     }
 
     userName ??= AppLocalizations.of(context)!.anonymousUser;

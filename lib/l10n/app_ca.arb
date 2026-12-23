@@ -903,5 +903,51 @@
   "makeCommentPublic": "Fer públic",
   "@makeCommentPublic": {},
   "makeCommentPrivate": "Fer privat",
-  "@makeCommentPrivate": {}
+  "@makeCommentPrivate": {},
+  "loginOrDivider": "o",
+  "@loginOrDivider": {},
+  "emailAddressLabel": "Correu electrònic",
+  "@emailAddressLabel": {},
+  "emailAddressHint": "nom@exemple.com",
+  "@emailAddressHint": {},
+  "emailInvalidError": "Introdueix un correu electrònic vàlid.",
+  "@emailInvalidError": {},
+  "otpSendCodeButton": "Envia el codi",
+  "@otpSendCodeButton": {},
+  "otpCodeLabel": "Codi de verificació",
+  "@otpCodeLabel": {},
+  "otpCodeSentMessage": "Hem enviat un codi de 8 dígits a {email}.",
+  "@otpCodeSentMessage": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "otpVerifyButton": "Verifica i entra",
+  "@otpVerifyButton": {},
+  "otpResendButton": "Reenvia el codi",
+  "@otpResendButton": {},
+  "otpResendCooldown": "Reenvia en {seconds} s",
+  "@otpResendCooldown": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "otpChangeEmailButton": "Canvia el correu",
+  "@otpChangeEmailButton": {},
+  "otpInvalidCodeError": "El codi no és vàlid o ha caducat.",
+  "@otpInvalidCodeError": {},
+  "otpSendFailedError": "No s'ha pogut enviar el codi. Torna-ho a provar més tard.",
+  "@otpSendFailedError": {},
+  "otpRateLimitError": "Has fet massa intents. Espera una estona abans de tornar-ho a provar.",
+  "@otpRateLimitError": {},
+  "editUsernameTitle": "Nom d'usuari",
+  "@editUsernameTitle": {},
+  "editUsernameHint": "Com et veuran altres usuaris",
+  "@editUsernameHint": {},
+  "usernameInvalidError": "Introdueix un nom d'usuari vàlid (màx. 50 caràcters).",
+  "@usernameInvalidError": {},
+  "usernameUpdatedSuccess": "Nom d'usuari actualitzat",
+  "@usernameUpdatedSuccess": {},
+  "usernameNotSet": "Sense definir",
+  "@usernameNotSet": {}
 }

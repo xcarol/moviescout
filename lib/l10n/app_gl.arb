@@ -903,5 +903,51 @@
   "makeCommentPublic": "Facer público",
   "@makeCommentPublic": {},
   "makeCommentPrivate": "Facer privado",
-  "@makeCommentPrivate": {}
+  "@makeCommentPrivate": {},
+  "loginOrDivider": "ou",
+  "@loginOrDivider": {},
+  "emailAddressLabel": "Correo electrónico",
+  "@emailAddressLabel": {},
+  "emailAddressHint": "nome@exemplo.com",
+  "@emailAddressHint": {},
+  "emailInvalidError": "Introduce un correo electrónico válido.",
+  "@emailInvalidError": {},
+  "otpSendCodeButton": "Enviar código",
+  "@otpSendCodeButton": {},
+  "otpCodeLabel": "Código de verificación",
+  "@otpCodeLabel": {},
+  "otpCodeSentMessage": "Enviamos un código de 8 díxitos a {email}.",
+  "@otpCodeSentMessage": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "otpVerifyButton": "Verificar e entrar",
+  "@otpVerifyButton": {},
+  "otpResendButton": "Reenviar código",
+  "@otpResendButton": {},
+  "otpResendCooldown": "Reenviar en {seconds} s",
+  "@otpResendCooldown": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "otpChangeEmailButton": "Cambiar correo",
+  "@otpChangeEmailButton": {},
+  "otpInvalidCodeError": "O código non é válido ou caducou.",
+  "@otpInvalidCodeError": {},
+  "otpSendFailedError": "Non se puido enviar o código. Téntao de novo máis tarde.",
+  "@otpSendFailedError": {},
+  "otpRateLimitError": "Fixeches demasiados intentos. Agarda un pouco antes de volver tentalo.",
+  "@otpRateLimitError": {},
+  "editUsernameTitle": "Nome de usuario",
+  "@editUsernameTitle": {},
+  "editUsernameHint": "Como te verán outros usuarios",
+  "@editUsernameHint": {},
+  "usernameInvalidError": "Introduce un nome de usuario válido (máx. 50 caracteres).",
+  "@usernameInvalidError": {},
+  "usernameUpdatedSuccess": "Nome de usuario actualizado",
+  "@usernameUpdatedSuccess": {},
+  "usernameNotSet": "Sen definir",
+  "@usernameNotSet": {}
 }

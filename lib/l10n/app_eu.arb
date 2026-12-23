@@ -903,5 +903,51 @@
   "makeCommentPublic": "Publiko egin",
   "@makeCommentPublic": {},
   "makeCommentPrivate": "Pribatu egin",
-  "@makeCommentPrivate": {}
+  "@makeCommentPrivate": {},
+  "loginOrDivider": "edo",
+  "@loginOrDivider": {},
+  "emailAddressLabel": "Posta elektronikoa",
+  "@emailAddressLabel": {},
+  "emailAddressHint": "izena@adibidea.com",
+  "@emailAddressHint": {},
+  "emailInvalidError": "Sartu baliozko posta elektroniko helbide bat.",
+  "@emailInvalidError": {},
+  "otpSendCodeButton": "Bidali kodea",
+  "@otpSendCodeButton": {},
+  "otpCodeLabel": "Egiaztapen-kodea",
+  "@otpCodeLabel": {},
+  "otpCodeSentMessage": "8 digituko kode bat bidali dugu {email} helbidera.",
+  "@otpCodeSentMessage": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "otpVerifyButton": "Egiaztatu eta sartu",
+  "@otpVerifyButton": {},
+  "otpResendButton": "Bidali kodea berriro",
+  "@otpResendButton": {},
+  "otpResendCooldown": "Berriro bidali {seconds} s barru",
+  "@otpResendCooldown": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "otpChangeEmailButton": "Aldatu posta elektronikoa",
+  "@otpChangeEmailButton": {},
+  "otpInvalidCodeError": "Kodea baliogabea da edo iraungi egin da.",
+  "@otpInvalidCodeError": {},
+  "otpSendFailedError": "Ezin izan da kodea bidali. Saiatu berriro geroago.",
+  "@otpSendFailedError": {},
+  "otpRateLimitError": "Saiakera gehiegi. Itxaron pixka bat berriro saiatu aurretik.",
+  "@otpRateLimitError": {},
+  "editUsernameTitle": "Erabiltzaile-izena",
+  "@editUsernameTitle": {},
+  "editUsernameHint": "Beste erabiltzaileek nola ikusiko zaituzten",
+  "@editUsernameHint": {},
+  "usernameInvalidError": "Sartu baliozko erabiltzaile-izen bat (gehienez 50 karaktere).",
+  "@usernameInvalidError": {},
+  "usernameUpdatedSuccess": "Erabiltzaile-izena eguneratuta",
+  "@usernameUpdatedSuccess": {},
+  "usernameNotSet": "Ezarri gabe",
+  "@usernameNotSet": {}
 }

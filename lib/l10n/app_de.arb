@@ -903,5 +903,51 @@
   "makeCommentPublic": "Öffentlich machen",
   "@makeCommentPublic": {},
   "makeCommentPrivate": "Privat machen",
-  "@makeCommentPrivate": {}
+  "@makeCommentPrivate": {},
+  "loginOrDivider": "oder",
+  "@loginOrDivider": {},
+  "emailAddressLabel": "E-Mail-Adresse",
+  "@emailAddressLabel": {},
+  "emailAddressHint": "name@beispiel.de",
+  "@emailAddressHint": {},
+  "emailInvalidError": "Gib eine gültige E-Mail-Adresse ein.",
+  "@emailInvalidError": {},
+  "otpSendCodeButton": "Code senden",
+  "@otpSendCodeButton": {},
+  "otpCodeLabel": "Bestätigungscode",
+  "@otpCodeLabel": {},
+  "otpCodeSentMessage": "Wir haben einen 8-stelligen Code an {email} gesendet.",
+  "@otpCodeSentMessage": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "otpVerifyButton": "Bestätigen und anmelden",
+  "@otpVerifyButton": {},
+  "otpResendButton": "Code erneut senden",
+  "@otpResendButton": {},
+  "otpResendCooldown": "Erneut senden in {seconds} s",
+  "@otpResendCooldown": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "otpChangeEmailButton": "E-Mail ändern",
+  "@otpChangeEmailButton": {},
+  "otpInvalidCodeError": "Der Code ist ungültig oder abgelaufen.",
+  "@otpInvalidCodeError": {},
+  "otpSendFailedError": "Der Code konnte nicht gesendet werden. Bitte versuche es später erneut.",
+  "@otpSendFailedError": {},
+  "otpRateLimitError": "Zu viele Versuche. Bitte warte einen Moment, bevor du es erneut versuchst.",
+  "@otpRateLimitError": {},
+  "editUsernameTitle": "Benutzername",
+  "@editUsernameTitle": {},
+  "editUsernameHint": "So sehen dich andere Nutzer",
+  "@editUsernameHint": {},
+  "usernameInvalidError": "Gib einen gültigen Benutzernamen ein (max. 50 Zeichen).",
+  "@usernameInvalidError": {},
+  "usernameUpdatedSuccess": "Benutzername aktualisiert",
+  "@usernameUpdatedSuccess": {},
+  "usernameNotSet": "Nicht festgelegt",
+  "@usernameNotSet": {}
 }

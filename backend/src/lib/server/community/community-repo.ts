@@ -211,6 +211,14 @@ export async function searchPublicUsers(
 	return users;
 }
 
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS_REGEX = /[\u0000-\u001F\u007F]/;
+
+export function isValidUsername(raw: string): boolean {
+	const trimmed = raw.trim();
+	return trimmed.length > 0 && trimmed.length <= 50 && !CONTROL_CHARS_REGEX.test(trimmed);
+}
+
 export async function updateProfileVisibility(
 	supabase: SupabaseClient,
 	userId: string,
@@ -219,6 +227,24 @@ export async function updateProfileVisibility(
 	const { error } = await supabase
 		.from('profiles')
 		.update({ is_public: isPublic })
+		.eq('id', userId);
+
+	if (error) throw error;
+}
+
+export async function updateProfileUsername(
+	supabase: SupabaseClient,
+	userId: string,
+	username: string
+): Promise<void> {
+	const trimmed = username.trim();
+	if (!isValidUsername(trimmed)) {
+		throw new Error('INVALID_USERNAME');
+	}
+
+	const { error } = await supabase
+		.from('profiles')
+		.update({ username: trimmed })
 		.eq('id', userId);
 
 	if (error) throw error;

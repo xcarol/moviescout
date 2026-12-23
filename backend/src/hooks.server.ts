@@ -57,10 +57,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 					};
 				}
 
+				const email = (user.email ?? '').trim();
+				const emailLocalPart = email.includes('@') ? (email.split('@')[0]?.trim() ?? '') : '';
+
 				authUser = {
 					id: user.id,
-					email: user.email ?? '',
-					displayName: userProfile?.username || metaName,
+					email,
+					displayName: userProfile?.username || metaName || emailLocalPart,
 					avatarUrl: userProfile?.avatarUrl || metaAvatar
 				};
 			}

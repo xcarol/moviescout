@@ -8,4 +8,6 @@ abstract final class AppDimensions {
   static const double posterHeightRatio = 1.5;
   static const double compactIconButtonSize = 28.0;
   static const double controlPanelIconSize = 20.0;
+  static const double buttonInlineIconSize = 18.0;
+  static const double buttonProgressStrokeWidth = 2.0;
 }

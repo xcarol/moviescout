@@ -16,6 +16,8 @@ import 'package:moviescout/features/settings/services/preferences_service.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/main.dart';
 
+enum OtpAuthResult { success, rateLimited, invalidCode, error }
+
 class SupabaseAuthService extends ChangeNotifier {
   static final SupabaseAuthService _instance = SupabaseAuthService._internal();
   factory SupabaseAuthService() => _instance;
@@ -79,6 +81,67 @@ class SupabaseAuthService extends ChangeNotifier {
   bool get isLoggedIn => currentUser != null;
   bool get isPublicProfile => (userProfile?['is_public'] as bool?) ?? false;
 
+  String get username {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return '';
+    final profileUsername = (userProfile?['username'] as String?)?.trim() ?? '';
+    if (profileUsername.isNotEmpty) return profileUsername;
+    return _defaultUsernameFromUser(user);
+  }
+
+  static final RegExp _controlCharsRegex = RegExp(r'[\u0000-\u001F\u007F]');
+
+  static bool isValidUsername(String raw) {
+    final trimmed = raw.trim();
+    return trimmed.isNotEmpty &&
+        trimmed.length <= 50 &&
+        !_controlCharsRegex.hasMatch(trimmed);
+  }
+
+  String _defaultUsernameFromUser(User user, {String? fallbackName}) {
+    final metadata = user.userMetadata;
+    final fullName = (metadata?['full_name'] as String?)?.trim() ?? '';
+    if (fullName.isNotEmpty) return fullName;
+    final name = (metadata?['name'] as String?)?.trim() ?? '';
+    if (name.isNotEmpty) return name;
+    final fallback = fallbackName?.trim() ?? '';
+    if (fallback.isNotEmpty) return fallback;
+    final email = user.email?.trim() ?? '';
+    if (email.contains('@')) {
+      final localPart = email.split('@').first.trim();
+      if (localPart.isNotEmpty) return localPart;
+    }
+    return '';
+  }
+
+  Future<bool> updateUsername(String newUsername) async {
+    final user = _supabase.auth.currentUser;
+    final trimmed = newUsername.trim();
+    if (user == null || !isValidUsername(trimmed)) return false;
+
+    try {
+      await CloudDatabaseService.retryOnFutureJwt(
+        () => _supabase
+            .from('profiles')
+            .update({'username': trimmed}).eq('id', user.id),
+      );
+      if (userProfile != null) {
+        userProfile!['username'] = trimmed;
+      } else {
+        userProfile = {'id': user.id, 'username': trimmed};
+      }
+      notifyListeners();
+      return true;
+    } catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        userMessage: 'Error updating username',
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
+
   Future<void> setPublicProfile(bool isPublic) async {
     final user = _supabase.auth.currentUser;
     if (user == null) return;
@@ -105,7 +168,10 @@ class SupabaseAuthService extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchProfile() async {
+  Future<void> fetchProfile({
+    String? fallbackDisplayName,
+    String? fallbackAvatarUrl,
+  }) async {
     try {
       final user = _supabase.auth.currentUser;
       if (user != null) {
@@ -117,12 +183,20 @@ class SupabaseAuthService extends ChangeNotifier {
               .maybeSingle(),
         );
         final metadata = user.userMetadata;
-        final displayName = metadata?['full_name'] ?? metadata?['name'] ?? '';
-        final avatar = metadata?['avatar_url'] ?? metadata?['picture'] ?? '';
+        final displayName = _defaultUsernameFromUser(
+          user,
+          fallbackName: fallbackDisplayName,
+        );
+        final avatar = ((metadata?['avatar_url'] as String?)?.trim() ?? '')
+                .isNotEmpty
+            ? (metadata?['avatar_url'] as String).trim()
+            : ((metadata?['picture'] as String?)?.trim() ?? '').isNotEmpty
+                ? (metadata?['picture'] as String).trim()
+                : (fallbackAvatarUrl?.trim() ?? '');
 
         if (response != null) {
-          final currentUsername = response['username'] as String?;
-          final currentAvatar = response['avatar_url'] as String?;
+          final currentUsername = (response['username'] as String?)?.trim();
+          final currentAvatar = (response['avatar_url'] as String?)?.trim();
 
           final needsUsername =
               (currentUsername == null || currentUsername.isEmpty) &&
@@ -190,6 +264,72 @@ class SupabaseAuthService extends ChangeNotifier {
     }
   }
 
+  bool _isRateLimitError(AuthException e) {
+    final msg = e.message.toLowerCase();
+    return e.statusCode == '429' ||
+        msg.contains('rate limit') ||
+        msg.contains('too many') ||
+        msg.contains('for security purposes');
+  }
+
+  Future<OtpAuthResult> sendEmailOtp(String email) async {
+    try {
+      await _supabase.auth.signInWithOtp(
+        email: email.trim(),
+        shouldCreateUser: true,
+      );
+      return OtpAuthResult.success;
+    } on AuthException catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        userMessage: 'Error sending email OTP',
+        stackTrace: stackTrace,
+        reportToCrashlytics: false,
+      );
+      return _isRateLimitError(e)
+          ? OtpAuthResult.rateLimited
+          : OtpAuthResult.error;
+    } catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        userMessage: 'Error sending email OTP',
+        stackTrace: stackTrace,
+      );
+      return OtpAuthResult.error;
+    }
+  }
+
+  Future<OtpAuthResult> verifyEmailOtp(String email, String token) async {
+    try {
+      final response = await _supabase.auth.verifyOTP(
+        email: email.trim(),
+        token: token.trim(),
+        type: OtpType.email,
+      );
+      if (response.user != null) {
+        await fetchProfile();
+        return OtpAuthResult.success;
+      }
+      return OtpAuthResult.invalidCode;
+    } on AuthException catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        userMessage: 'Error verifying email OTP',
+        stackTrace: stackTrace,
+        reportToCrashlytics: false,
+      );
+      if (_isRateLimitError(e)) return OtpAuthResult.rateLimited;
+      return OtpAuthResult.invalidCode;
+    } catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        userMessage: 'Error verifying email OTP',
+        stackTrace: stackTrace,
+      );
+      return OtpAuthResult.error;
+    }
+  }
+
   Future<bool> signInWithGoogle() async {
     try {
       if (kIsWeb) {
@@ -224,30 +364,11 @@ class SupabaseAuthService extends ChangeNotifier {
       );
 
       if (authResponse.user != null) {
-        final metadata = authResponse.user!.userMetadata;
-        final displayName = metadata?['full_name'] ??
-            metadata?['name'] ??
-            googleUser.displayName ??
-            '';
-        final avatar = metadata?['avatar_url'] ??
-            metadata?['picture'] ??
-            googleUser.photoUrl ??
-            '';
-
-        try {
-          await CloudDatabaseService.retryOnFutureJwt(
-            () => _supabase.from('profiles').upsert({
-              'id': authResponse.user!.id,
-              'username': displayName,
-              'avatar_url': avatar,
-            }),
-          );
-        } catch (e, stackTrace) {
-          ErrorService.log(e,
-              stackTrace: stackTrace, reportToCrashlytics: false);
-        }
-
-        await fetchProfile();
+        // Delegate to fetchProfile so an existing custom username is never overwritten.
+        await fetchProfile(
+          fallbackDisplayName: googleUser.displayName,
+          fallbackAvatarUrl: googleUser.photoUrl,
+        );
         return true;
       }
       return false;

@@ -8,6 +8,7 @@
 	} from '$lib/components/settings/LanguageDialog.svelte';
 	import RegionDialog from '$lib/components/settings/RegionDialog.svelte';
 	import SettingsInfoDialog from '$lib/components/settings/SettingsInfoDialog.svelte';
+	import UsernameDialog from '$lib/components/settings/UsernameDialog.svelte';
 	import { t, translateCountry, type SupportedLocale } from '$lib/i18n';
 	import { followingStore } from '$lib/stores/following.svelte';
 	import { showSnackBar } from '$lib/stores/snackbar.svelte';
@@ -27,6 +28,7 @@
 	let savingPref = $state(false);
 	let savingProfileVisibility = $state(false);
 	let savingCommunityTab = $state(false);
+	let savingUsername = $state(false);
 	let deletingAccount = $state(false);
 
 	const uid = $props.id();
@@ -37,6 +39,7 @@
 	let regionDialog: RegionDialog | undefined = $state();
 	let providersDialog: ProvidersDialog | undefined = $state();
 	let infoDialog: SettingsInfoDialog | undefined = $state();
+	let usernameDialog: UsernameDialog | undefined = $state();
 	let deleteDialog: DeleteAccountDialog | undefined = $state();
 
 	$effect(() => {
@@ -50,6 +53,10 @@
 	$effect(() => {
 		showCommunityTab = data.showCommunityTab;
 	});
+
+	const currentUsername = $derived(
+		data.profile?.username?.trim() || data.user?.displayName?.trim() || ''
+	);
 
 	const languageSubtitle = $derived(getLocalizedLanguageName(data.locale, data.locale));
 
@@ -89,6 +96,26 @@
 			showSnackBar(t(data.locale, 'errorMessageGeneric'));
 		} finally {
 			savingPref = false;
+		}
+	}
+
+	async function handleSaveUsername(nextUsername: string): Promise<boolean> {
+		if (savingUsername) return false;
+		savingUsername = true;
+		try {
+			const response = await fetch('/api/user/profile', {
+				method: 'PATCH',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ username: nextUsername })
+			});
+			if (!response.ok) return false;
+			showSnackBar(t(data.locale, 'usernameUpdatedSuccess'));
+			await invalidateAll();
+			return true;
+		} catch {
+			return false;
+		} finally {
+			savingUsername = false;
 		}
 	}
 
@@ -340,6 +367,51 @@
 			<h2 class="group-title">{t(data.locale, 'settingsSectionCommunity')}</h2>
 
 			<div class="group-card">
+				<button
+					type="button"
+					class="settings-tile"
+					disabled={savingUsername}
+					onclick={() => usernameDialog?.open()}
+				>
+					<span class="tile-icon" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							width="24"
+							height="24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+							<circle cx="12" cy="7" r="4" />
+						</svg>
+					</span>
+
+					<span class="tile-text">
+						<span class="tile-title">{t(data.locale, 'username')}</span>
+						<span class="tile-subtitle">
+							{currentUsername || t(data.locale, 'usernameNotSet')}
+						</span>
+					</span>
+
+					<span class="tile-chevron" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							width="20"
+							height="20"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+						>
+							<path d="m9 18 6-6-6-6" />
+						</svg>
+					</span>
+				</button>
+
+				<div class="tile-divider" role="separator"></div>
+
 				<div class="settings-tile-row switch-row">
 					<label for={publicProfileSwitchId} class="settings-tile is-row-main">
 						<span class="tile-icon" aria-hidden="true">
@@ -599,6 +671,14 @@
 <SettingsInfoDialog bind:this={infoDialog} locale={data.locale} />
 
 {#if data.user}
+	<UsernameDialog
+		bind:this={usernameDialog}
+		locale={data.locale}
+		{currentUsername}
+		saving={savingUsername}
+		onSave={handleSaveUsername}
+	/>
+
 	<DeleteAccountDialog
 		bind:this={deleteDialog}
 		locale={data.locale}

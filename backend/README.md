@@ -12,10 +12,10 @@ This directory contains the **SvelteKit (Svelte 5) + TypeScript** web companion 
    - `/following` — Community / Following tab with guest, private-profile banner, empty-state (user search + share MovieScout), and responsive followed-users list/grid
    - `/user/[id]` — Public user profile page (or own profile) with avatar, Watchlist/Ratings counts, Follow/Following & Share actions, *"Watching now"* pinned rail, and latest rated titles rail (`#2DD4BF` ratings)
    - `/search` — Parallel global search across movies, TV series, people, and collections, with recent search history (`localStorage`), genre/provider/text filters, and infinite scroll
-   - `/settings` — Language, streaming region (manual or IP auto-detection), regional content platforms (`ms_providers` ↔ `profiles.providers_string`), community toggles (public profile & community tab visibility), Data & Import links (when signed in), and direct **Delete account** action (`delete_user_account()` RPC)
+   - `/settings` — Language, streaming region (manual or IP auto-detection), regional content platforms (`ms_providers` ↔ `profiles.providers_string`), editable username (`profiles.username`), community toggles (public profile & community tab visibility), Data & Import links (when signed in), and direct **Delete account** action (`delete_user_account()` RPC)
    - `/settings/import/imdb` — Authenticated IMDb `.csv` import (Watchlist & Ratings) with drag & drop upload, live row-by-row status table, cancellation, `Date Rated` preservation, and skip-existing protection
    - `/settings/import/tmdb` + `/auth/tmdb/callback` — Authenticated TMDB account import via one-click web OAuth (`ms_tmdb_req` / `ms_tmdb_sess` encrypted ephemeral `httpOnly` cookies), 4-step progress tracking (watchlist, ratings with v4 `created_at`, rated episodes, chunked sync), and automatic remote session revocation
-   - `/login` + `/auth/{login,callback,logout}` — Google OAuth PKCE authentication via `@supabase/ssr`
+   - `/login` + `/auth/{login,callback,logout}` + `/api/auth/otp/{send,verify}` — Passwordless 8-digit Email OTP and Google OAuth PKCE authentication via `@supabase/ssr`
    - `/movie/[id]` and `/tv/[id]` — Movie and TV series detail pages with synchronized Watchlist, Pin, Notify new seasons, 0.5-step personal rating / Seen controls, and public/private comments
    - `/movie/[id]/credits` and `/tv/[id]/credits` — Full cast & crew lists with sorting, text filter, and Card ↔ Chip grid view toggle
    - `/tv/[id]/season/[seasonNumber]` and `/tv/[id]/season/[seasonNumber]/episode/[episodeNumber]` (plus `/credits`) — Season, episode (with synchronized `user_episode_ratings`), and episode credits pages
@@ -31,7 +31,8 @@ This directory contains the **SvelteKit (Svelte 5) + TypeScript** web companion 
    - `POST|PATCH|DELETE /api/user/watchlist` — Authenticated Watchlist and Pin (max 5) mutations
    - `POST|PATCH|DELETE /api/user/rates` — Authenticated Title Rating (`0.5` Seen or `1.0..10.0`) and `notify_new_seasons` mutations
    - `POST|DELETE /api/user/episodes` — Authenticated Episode Rating (`user_episode_ratings`) mutations
-   - `PATCH /api/user/profile` — Authenticated profile visibility (`is_public`) mutation
+   - `POST /api/auth/otp/send` & `POST /api/auth/otp/verify` — Passwordless 8-digit Email OTP login and session cookie creation (`@supabase/ssr`)
+   - `PATCH /api/user/profile` — Authenticated profile username and visibility (`is_public`) mutations
    - `GET|POST|DELETE /api/user/follows` — Authenticated followed users list, follow, and unfollow mutations
    - `GET /api/users/search` — Authenticated search over public user profiles (`is_public = true`)
    - `GET|PUT|DELETE /api/user/comments` — Public/own title comments fetch and authenticated upsert/delete mutations
@@ -56,14 +57,14 @@ src/lib/
 │   ├── titles/      # Movie & TV UI (TitleDetailView, TitleCard, TitleChip, TitleActionButtons, UserRateControls, RateDialog, NotifyDialog, RatingBadges, TrailerModal, WatchProviders, TitleCommentsSection, CommentDialog)
 │   ├── community/   # Community & Following UI (UserCard, UserSearchDialog)
 │   ├── watchlist/   # Watchlist & Rates UI (PinnedTitleChip, RatingFilterTabs)
-│   ├── settings/    # Settings dialogs (LanguageDialog, RegionDialog, SettingsInfoDialog, DeleteAccountDialog)
+│   ├── settings/    # Settings dialogs (LanguageDialog, RegionDialog, SettingsInfoDialog, UsernameDialog, DeleteAccountDialog)
 │   ├── import/      # Data import UI (ImportStepTile)
 │   ├── people/      # Person UI (PersonCard, PersonChip, TitleCreditsView)
 │   └── discovery/   # Discovery & search UI (DiscoveryControlPanel, CollectionCard)
 ├── server/
 │   ├── core/        # Shared server utilities (supabase, cache, omdb, tmdb-client, routing, base seo)
 │   ├── titles/      # Movie & TV loaders, light enrichment, comments repo, TMDB client, and SEO (tmdb-titles, tmdb-title-light, comments-repo, title-loader, title-seo)
-│   ├── community/   # Supabase profiles & user_follows repository (community-repo)
+│   ├── community/   # Supabase profiles, sign-in profile sync & user_follows repository (community-repo, profile-sync)
 │   ├── watchlist/   # Supabase user_titles & user_episode_ratings repository (user-titles-repo)
 │   ├── import/      # IMDb CSV & TMDB OAuth/import services (imdb-import, tmdb-oauth, tmdb-import)
 │   ├── seasons/     # Season & episode TMDB client and SEO (tmdb-seasons, season-seo)

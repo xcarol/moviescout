@@ -69,8 +69,7 @@ import 'app_localizations_pt.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -78,8 +77,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -91,8 +89,7 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -2561,10 +2558,123 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make private'**
   String get makeCommentPrivate;
+
+  /// No description provided for @loginOrDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get loginOrDivider;
+
+  /// No description provided for @emailAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailAddressLabel;
+
+  /// No description provided for @emailAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get emailAddressHint;
+
+  /// No description provided for @emailInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get emailInvalidError;
+
+  /// No description provided for @otpSendCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get otpSendCodeButton;
+
+  /// No description provided for @otpCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get otpCodeLabel;
+
+  /// No description provided for @otpCodeSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent an 8-digit code to {email}.'**
+  String otpCodeSentMessage(Object email);
+
+  /// No description provided for @otpVerifyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify and sign in'**
+  String get otpVerifyButton;
+
+  /// No description provided for @otpResendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get otpResendButton;
+
+  /// No description provided for @otpResendCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String otpResendCooldown(Object seconds);
+
+  /// No description provided for @otpChangeEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get otpChangeEmailButton;
+
+  /// No description provided for @otpInvalidCodeError.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is invalid or has expired.'**
+  String get otpInvalidCodeError;
+
+  /// No description provided for @otpSendFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the code. Please try again later.'**
+  String get otpSendFailedError;
+
+  /// No description provided for @otpRateLimitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait before trying again.'**
+  String get otpRateLimitError;
+
+  /// No description provided for @editUsernameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User name'**
+  String get editUsernameTitle;
+
+  /// No description provided for @editUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How other users will see you'**
+  String get editUsernameHint;
+
+  /// No description provided for @usernameInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid user name (max. 50 characters).'**
+  String get usernameInvalidError;
+
+  /// No description provided for @usernameUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'User name updated'**
+  String get usernameUpdatedSuccess;
+
+  /// No description provided for @usernameNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get usernameNotSet;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2573,68 +2683,47 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) => <String>[
-        'ca',
-        'de',
-        'en',
-        'es',
-        'eu',
-        'fr',
-        'gl',
-        'it',
-        'pt'
-      ].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ca', 'de', 'en', 'es', 'eu', 'fr', 'gl', 'it', 'pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'es':
-      {
-        switch (locale.countryCode) {
-          case '419':
-            return AppLocalizationsEs419();
-        }
-        break;
-      }
-    case 'pt':
-      {
-        switch (locale.countryCode) {
-          case 'PT':
-            return AppLocalizationsPtPt();
-        }
-        break;
-      }
+    case 'es': {
+  switch (locale.countryCode) {
+    case '419': return AppLocalizationsEs419();
+   }
+  break;
+   }
+    case 'pt': {
+  switch (locale.countryCode) {
+    case 'PT': return AppLocalizationsPtPt();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ca':
-      return AppLocalizationsCa();
-    case 'de':
-      return AppLocalizationsDe();
-    case 'en':
-      return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
-    case 'eu':
-      return AppLocalizationsEu();
-    case 'fr':
-      return AppLocalizationsFr();
-    case 'gl':
-      return AppLocalizationsGl();
-    case 'it':
-      return AppLocalizationsIt();
-    case 'pt':
-      return AppLocalizationsPt();
+    case 'ca': return AppLocalizationsCa();
+    case 'de': return AppLocalizationsDe();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
+    case 'eu': return AppLocalizationsEu();
+    case 'fr': return AppLocalizationsFr();
+    case 'gl': return AppLocalizationsGl();
+    case 'it': return AppLocalizationsIt();
+    case 'pt': return AppLocalizationsPt();
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.'
+  );
 }

@@ -19,6 +19,7 @@ import 'package:moviescout/features/settings/widgets/settings_group.dart';
 import 'package:moviescout/features/settings/widgets/settings_info_sheet.dart';
 import 'package:moviescout/features/settings/widgets/settings_switch_tile.dart';
 import 'package:moviescout/features/settings/widgets/settings_tile.dart';
+import 'package:moviescout/features/settings/widgets/username_dialog.dart';
 import 'package:provider/provider.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -140,6 +141,14 @@ class SettingsScreen extends StatelessWidget {
                 SettingsGroup(
                   title: l10n.settingsSectionCommunity,
                   children: [
+                    SettingsTile(
+                      icon: Icons.badge_outlined,
+                      title: l10n.username,
+                      subtitle: authService.username.isNotEmpty
+                          ? authService.username
+                          : l10n.usernameNotSet,
+                      onTap: () => _editUsername(context, authService),
+                    ),
                     SettingsSwitchTile(
                       icon: Icons.group,
                       title: l10n.publicProfileTitle,
@@ -413,6 +422,20 @@ class SettingsScreen extends StatelessWidget {
         return l10n.galician;
       default:
         return code;
+    }
+  }
+
+  Future<void> _editUsername(
+    BuildContext context,
+    SupabaseAuthService authService,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final updated = await UsernameDialog.show(
+      context,
+      initialUsername: authService.username,
+    );
+    if (updated && context.mounted) {
+      SnackMessage.showSnackBar(l10n.usernameUpdatedSuccess);
     }
   }
 
