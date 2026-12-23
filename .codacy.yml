@@ -1,0 +1,14 @@
+engines:
+  tsqllint:
+    enabled: false
+  SQLint:
+    enabled: false
+  lizard:
+    exclude_paths:
+      - "backend/package-lock.json"
+      - "backend/src/lib/i18n/web-messages.ts"
+      - "backend/src/lib/i18n/generated/**"
+
+exclude_paths:
+  - "backend/package-lock.json"
+  - "backend/src/lib/i18n/generated/**"

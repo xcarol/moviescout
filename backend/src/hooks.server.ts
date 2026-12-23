@@ -11,6 +11,7 @@ import { resolveLocale, resolveRegion } from '$lib/i18n';
 import { createSupabaseServerClient } from '$lib/server/core/supabase';
 import type { AuthUser, UserProfile } from '$lib/types/user';
 
+// eslint-disable-next-line xss/no-mixed-html -- resolveLocale returns a strictly allowlisted SupportedLocale
 export const handle: Handle = async ({ event, resolve }) => {
 	const langOverride = event.url.searchParams.get('lang') || event.cookies.get(LANG_COOKIE_NAME);
 	const regionOverride =
@@ -22,8 +23,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const region = resolveRegion(ipCountry, locale, regionOverride);
 
 	const supabase = createSupabaseServerClient(event.cookies);
+	/* eslint-disable @typescript-eslint/no-redundant-type-constituents -- Codacy resolves $lib types to any */
 	let authUser: AuthUser | null = null;
 	let userProfile: UserProfile | null = null;
+	/* eslint-enable @typescript-eslint/no-redundant-type-constituents */
 
 	const hasSupabaseCookies =
 		supabase !== null && event.cookies.getAll().some((cookie) => cookie.name.startsWith('sb-'));

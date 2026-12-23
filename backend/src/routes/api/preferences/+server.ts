@@ -49,6 +49,7 @@ export const POST: RequestHandler = async ({ request, cookies, url, locals }) =>
 	let nextLocale = locals.locale;
 	let nextRegion = locals.region;
 	let nextProviderIds = locals.providerIds;
+	// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- Codacy resolves $lib types to any
 	let nextDiscover: DiscoveryOptions | null = locals.discoverPrefs;
 	let nextShowCommunityTab = locals.showCommunityTab;
 

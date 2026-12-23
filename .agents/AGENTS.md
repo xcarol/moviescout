@@ -1,22 +1,28 @@
 # Test Execution Rules (to avoid wasting credits on tests)
+
 - DO NOT automatically run `flutter test` or any test commands after making code modifications, unless required by the user.
 - Assume the changes are correct and wait for the user to manually verify or explicitly request running tests.
 
 # Code Style & Comments Rules
+
 - DO NOT add obvious, redundant, or trivial comments/docstrings (e.g. `/// Formatted author names`, `/// Creates an instance...`, `// Optional metadata`).
 - Only write comments when strictly necessary to explain complex, non-obvious business logic, workarounds, or subtle edge cases. Always in english.
 
 # Implementation Plan & Task Rules
+
 - NEVER overwrite an existing Implementation Plan or Task document/artifact. If a new version or plan is needed, simply rename the previous file by adding a version number instead of overwriting it.
 
 # Hot reload & Restart
+
 - DO NOT ask to reload or restart the application, just let me know and I will do it manually.
 
 # Localization (l10n) Rules
+
 - DO NOT manually edit generated localization files (`lib/l10n/app_localizations*.dart`) or run `flutter gen-l10n`.
 - Only edit the source `.arb` files (`lib/l10n/app_*.arb`) and notify the user when localizations need to be regenerated.
 
 # UI/UX & Design System Rules
+
 - ALWAYS follow the rules defined in `STYLE_GUIDE.md`.
 - STRICTLY DARK MODE: MovieScout is exclusively Dark Mode only. NEVER implement light mode variants or white card/container backgrounds.
 - USE DESIGN TOKENS:
@@ -37,10 +43,12 @@
   - Use `AppErrorView` with retry callback (`onRetry`) instead of infinite loading spinners or blank screens.
 
 # Web Companion Rules
+
 - ANDROID AS UI MODEL: For the web companion (`backend/`), follow the Android (Flutter) app's UI, layout structure, information hierarchy, and visual design (`STYLE_GUIDE.md`) as the primary reference model. Only deviate when necessary for web coherence and usability (e.g., URL routing, native browser semantics, hover/keyboard interactions, SEO/OpenGraph, or responsive desktop ergonomics).
 - MIRROR FEATURE-FIRST STRUCTURE: Organize `backend/src/lib/components/` and `backend/src/lib/server/` by `core/` + feature folders (`titles/`, `seasons/`, `people/`, `discovery/`) matching `lib/core/` and `lib/features/` (see `backend/README.md`).
 
 # Project Documentation References
+
 - `DEVELOP.md`: Environment setup, integrations (Firebase, TMDB, OMDb, Supabase, Vercel), and the **Feature-First** architecture overview (based on `https://docs.flutter.dev/app-architecture`).
 - `STYLE_GUIDE.md`: Design system, dark-mode tokens, responsive breakpoints, spacing, radii, and fallback image rules.
 - `backend/README.md`: SvelteKit web companion architecture, feature-first folder layout, shared i18n/assets sync, and Vercel deployment.
