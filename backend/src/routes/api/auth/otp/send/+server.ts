@@ -40,6 +40,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	});
 
 	if (error) {
+		console.error('[auth/otp/send] signInWithOtp failed', {
+			status: error.status,
+			code: error.code,
+			message: error.message
+		});
 		if (isRateLimited(error)) {
 			return json({ error: 'rate_limited' }, { status: 429, headers: NO_STORE_HEADERS });
 		}

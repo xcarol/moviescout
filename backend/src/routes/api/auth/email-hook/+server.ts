@@ -23,6 +23,7 @@ interface SupabaseEmailHookPayload {
 export const POST: RequestHandler = async ({ request }) => {
 	const secret = env.SUPABASE_AUTH_HOOK_SECRET?.trim();
 	if (!secret) {
+		console.error('[auth/email-hook] SUPABASE_AUTH_HOOK_SECRET is not configured');
 		return json({ error: 'hook_not_configured' }, { status: 503, headers: NO_STORE_HEADERS });
 	}
 
@@ -34,6 +35,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	});
 
 	if (!validSignature) {
+		console.error('[auth/email-hook] Invalid webhook signature');
 		return json({ error: 'invalid_signature' }, { status: 401, headers: NO_STORE_HEADERS });
 	}
 
@@ -68,6 +70,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	if (deliveries.length === 0) {
+		console.error('[auth/email-hook] Missing recipient or token', { actionType });
 		return json({ error: 'missing_recipient_or_token' }, { status: 400, headers: NO_STORE_HEADERS });
 	}
 
@@ -79,6 +82,12 @@ export const POST: RequestHandler = async ({ request }) => {
 	} catch (error) {
 		const isUnconfigured =
 			error instanceof Error && error.message === 'EMAIL_PROVIDER_NOT_CONFIGURED';
+		const code =
+			error && typeof error === 'object' && 'code' in error
+				? String((error as { code?: unknown }).code)
+				: undefined;
+		const message = error instanceof Error ? error.message : String(error);
+		console.error('[auth/email-hook] Failed to send email', { actionType, locale, code, message });
 		return json(
 			{ error: isUnconfigured ? 'email_provider_not_configured' : 'email_send_failed' },
 			{ status: isUnconfigured ? 503 : 500, headers: NO_STORE_HEADERS }
