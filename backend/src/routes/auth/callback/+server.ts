@@ -21,7 +21,8 @@ export const GET: RequestHandler = async ({ url, cookies, locals }) => {
 			supabase: locals.supabase,
 			user: data.user,
 			cookies,
-			isHttps: url.protocol === 'https:'
+			isHttps: url.protocol === 'https:',
+			locale: locals.locale
 		});
 	} catch {
 		// Profile sync failure should not block authenticated redirect.

@@ -949,5 +949,21 @@
   "usernameUpdatedSuccess": "Erabiltzaile-izena eguneratuta",
   "@usernameUpdatedSuccess": {},
   "usernameNotSet": "Ezarri gabe",
-  "@usernameNotSet": {}
+  "@usernameNotSet": {},
+  "otpEmailSubject": "Zure MovieScout sarbide-kodea: {code}",
+  "@otpEmailSubject": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "otpEmailHeading": "Egiaztapen-kodea",
+  "@otpEmailHeading": {},
+  "otpEmailIntro": "Sartu 8 digituko kode hau MovieScout-en saioa hasteko:",
+  "@otpEmailIntro": {},
+  "otpEmailExpiry": "Kode hau laster iraungiko da. Mezu hau eskatu ez baduzu, ez ikusi egin.",
+  "@otpEmailExpiry": {},
+  "otpEmailFooter": "MovieScout taldea",
+  "@otpEmailFooter": {},
+  "otpEmailMadeIn": "❤️-z egina Bartzelonatik",
+  "@otpEmailMadeIn": {}
 }

@@ -207,6 +207,13 @@ export const POST: RequestHandler = async ({ request, cookies, url, locals }) =>
 		const res = applyLangPreference(payload.lang, cookies, cookieOptions, nextLocale);
 		if (!res.ok) return res.response;
 		nextLocale = res.value;
+		if (locals.user && locals.supabase) {
+			try {
+				await locals.supabase.auth.updateUser({ data: { locale: nextLocale } });
+			} catch {
+				// Keep cookie preference even if auth metadata sync fails.
+			}
+		}
 	}
 
 	if ('region' in payload) {

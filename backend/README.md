@@ -32,6 +32,7 @@ This directory contains the **SvelteKit (Svelte 5) + TypeScript** web companion 
    - `POST|PATCH|DELETE /api/user/rates` — Authenticated Title Rating (`0.5` Seen or `1.0..10.0`) and `notify_new_seasons` mutations
    - `POST|DELETE /api/user/episodes` — Authenticated Episode Rating (`user_episode_ratings`) mutations
    - `POST /api/auth/otp/send` & `POST /api/auth/otp/verify` — Passwordless 8-digit Email OTP login and session cookie creation (`@supabase/ssr`)
+   - `POST /api/auth/email-hook` — Supabase *Send Email* Auth Hook receiver (Standard Webhooks HMAC-SHA256 verification) rendering localized 8-digit OTP emails in all 11 languages from the synced `.arb` files via SMTP (`nodemailer`)
    - `PATCH /api/user/profile` — Authenticated profile username and visibility (`is_public`) mutations
    - `GET|POST|DELETE /api/user/follows` — Authenticated followed users list, follow, and unfollow mutations
    - `GET /api/users/search` — Authenticated search over public user profiles (`is_public = true`)
@@ -63,6 +64,7 @@ src/lib/
 │   └── discovery/   # Discovery & search UI (DiscoveryControlPanel, CollectionCard)
 ├── server/
 │   ├── core/        # Shared server utilities (supabase, cache, omdb, tmdb-client, routing, base seo)
+│   ├── auth/        # Supabase Send Email Auth Hook verification and localized OTP email renderer/sender (webhook, otp-email)
 │   ├── titles/      # Movie & TV loaders, light enrichment, comments repo, TMDB client, and SEO (tmdb-titles, tmdb-title-light, comments-repo, title-loader, title-seo)
 │   ├── community/   # Supabase profiles, sign-in profile sync & user_follows repository (community-repo, profile-sync)
 │   ├── watchlist/   # Supabase user_titles & user_episode_ratings repository (user-titles-repo)
@@ -96,12 +98,19 @@ For UI rules, colors, spacing, radii, and fallback assets, see [STYLE_GUIDE.md](
    OMDB_API_KEY=your_omdb_api_key
    PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
    PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   SUPABASE_AUTH_HOOK_SECRET=v1,whsec_your_generated_hook_secret
+   SMTP_HOST=mail.xicra.com
+   SMTP_PORT=465
+   SMTP_USER=no-reply@xicra.com
+   SMTP_PASS=your_smtp_password
+   AUTH_EMAIL_FROM=MovieScout <no-reply@xicra.com>
    PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
    ```
 
    - `TMDB_API_RAT` is required for `/movie/*`, `/tv/*`, `/person/*`, `/collection/*`, `/discover`, and `/search`.
    - `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` enable Google OAuth login (`/login`, `/auth/callback`) and personal Watchlist / Ratings synchronization (`/watchlist`, `/rates`, `/api/user/*`). Ensure `https://moviescout.xicra.com/**` and `http://localhost:5173/**` are listed under *Authentication → URL Configuration → Redirect URLs* in Supabase.
    - `OMDB_API_KEY` is optional (pages render without OMDb scores if omitted or rate-limited).
+   - `SUPABASE_AUTH_HOOK_SECRET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `AUTH_EMAIL_FROM` are server-only variables used by `POST /api/auth/email-hook` (configure the *Send Email* hook in Supabase *Authentication → Hooks* to point to `https://moviescout.xicra.com/api/auth/email-hook`).
    - `PUBLIC_GA_MEASUREMENT_ID` is optional (Google Analytics 4 Measurement ID `G-...` for web analytics). When omitted, neither `gtag.js` nor the consent banner loads.
 
 3. Run locally or verify production build (`npm run sync` runs automatically before `dev`, `check`, and `build`):

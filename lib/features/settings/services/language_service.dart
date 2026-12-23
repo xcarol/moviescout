@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:moviescout/features/auth/services/supabase_auth_service.dart';
 import 'package:moviescout/features/titles/repositories/local_title_repository.dart';
 import 'package:moviescout/features/settings/services/preferences_service.dart';
 import 'package:moviescout/features/discovery/services/tmdb_genre_service.dart';
@@ -40,6 +42,7 @@ class LanguageService with ChangeNotifier {
     await TmdbGenreService().reload();
     await LocalTitleRepository().markAllTitlesUninitialized();
     UninitializedTitlesWorker.dispatch();
+    unawaited(SupabaseAuthService().syncUserLocale(languageCode));
   }
 
   String getLanguageName(String? languageCode) {

@@ -1328,4 +1328,24 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get usernameNotSet => 'Ezarri gabe';
+
+  @override
+  String otpEmailSubject(Object code) {
+    return 'Zure MovieScout sarbide-kodea: $code';
+  }
+
+  @override
+  String get otpEmailHeading => 'Egiaztapen-kodea';
+
+  @override
+  String get otpEmailIntro => 'Sartu 8 digituko kode hau MovieScout-en saioa hasteko:';
+
+  @override
+  String get otpEmailExpiry => 'Kode hau laster iraungiko da. Mezu hau eskatu ez baduzu, ez ikusi egin.';
+
+  @override
+  String get otpEmailFooter => 'MovieScout taldea';
+
+  @override
+  String get otpEmailMadeIn => '❤️-z egina Bartzelonatik';
 }

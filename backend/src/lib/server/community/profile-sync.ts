@@ -24,16 +24,26 @@ export async function syncUserProfileOnSignIn({
 	supabase,
 	user,
 	cookies,
-	isHttps
+	isHttps,
+	locale
 }: {
 	supabase: SupabaseClient;
 	user: User;
 	cookies: Cookies;
 	isHttps: boolean;
+	locale?: string;
 }): Promise<void> {
 	const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
 	const displayName = getDefaultUsernameFromUser(user);
 	const avatarUrl = String(meta.avatar_url ?? meta.picture ?? '').trim();
+
+	if (locale && String(meta.locale ?? '').trim() !== locale) {
+		try {
+			await supabase.auth.updateUser({ data: { locale } });
+		} catch {
+			// Locale metadata sync failure should not block sign-in.
+		}
+	}
 
 	const guestProviderIds = parseProvidersCookie(cookies.get(PROVIDERS_COOKIE_NAME));
 	const cookieOptions = {

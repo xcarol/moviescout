@@ -34,7 +34,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const { error } = await locals.supabase.auth.signInWithOtp({
 		email,
 		options: {
-			shouldCreateUser: true
+			shouldCreateUser: true,
+			data: { locale: locals.locale }
 		}
 	});
 

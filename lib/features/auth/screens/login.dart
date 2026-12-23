@@ -12,6 +12,7 @@ import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/core/utils/url_constants.dart';
 import 'package:moviescout/features/auth/services/supabase_auth_service.dart';
+import 'package:moviescout/features/settings/services/language_service.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -84,7 +85,10 @@ class _LoginState extends State<Login> {
 
     final authService =
         Provider.of<SupabaseAuthService>(context, listen: false);
-    final result = await authService.sendEmailOtp(email);
+    final result = await authService.sendEmailOtp(
+      email,
+      locale: LanguageService().currentLanguage,
+    );
 
     if (!mounted) return;
     setState(() => _isLoadingOtp = false);

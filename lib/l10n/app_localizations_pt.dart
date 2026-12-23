@@ -1328,6 +1328,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get usernameNotSet => 'Não definido';
+
+  @override
+  String otpEmailSubject(Object code) {
+    return 'Seu código de acesso ao MovieScout: $code';
+  }
+
+  @override
+  String get otpEmailHeading => 'Código de verificação';
+
+  @override
+  String get otpEmailIntro => 'Digite este código de 8 dígitos no MovieScout para entrar:';
+
+  @override
+  String get otpEmailExpiry => 'Este código expirará em breve. Se você não solicitou este e-mail, pode ignorá-lo.';
+
+  @override
+  String get otpEmailFooter => 'A equipe do MovieScout';
+
+  @override
+  String get otpEmailMadeIn => 'Feito com ❤️ em Barcelona';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2654,4 +2674,24 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get usernameNotSet => 'Não definido';
+
+  @override
+  String otpEmailSubject(Object code) {
+    return 'O seu código de acesso ao MovieScout: $code';
+  }
+
+  @override
+  String get otpEmailHeading => 'Código de verificação';
+
+  @override
+  String get otpEmailIntro => 'Introduza este código de 8 dígitos no MovieScout para iniciar sessão:';
+
+  @override
+  String get otpEmailExpiry => 'Este código irá expirar em breve. Se não solicitou este e-mail, pode ignorá-lo.';
+
+  @override
+  String get otpEmailFooter => 'A equipa do MovieScout';
+
+  @override
+  String get otpEmailMadeIn => 'Feito com ❤️ a partir de Barcelona';
 }

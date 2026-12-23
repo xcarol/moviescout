@@ -1328,6 +1328,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get usernameNotSet => 'Sin definir';
+
+  @override
+  String otpEmailSubject(Object code) {
+    return 'Tu código de acceso a MovieScout: $code';
+  }
+
+  @override
+  String get otpEmailHeading => 'Código de verificación';
+
+  @override
+  String get otpEmailIntro => 'Introduce este código de 8 dígitos en MovieScout para iniciar sesión:';
+
+  @override
+  String get otpEmailExpiry => 'Este código caducará pronto. Si no has solicitado este correo, puedes ignorarlo.';
+
+  @override
+  String get otpEmailFooter => 'El equipo de MovieScout';
+
+  @override
+  String get otpEmailMadeIn => 'Hecho con ❤️ desde Barcelona';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -2654,4 +2674,24 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get usernameNotSet => 'Sin definir';
+
+  @override
+  String otpEmailSubject(Object code) {
+    return 'Tu código de acceso a MovieScout: $code';
+  }
+
+  @override
+  String get otpEmailHeading => 'Código de verificación';
+
+  @override
+  String get otpEmailIntro => 'Ingresa este código de 8 dígitos en MovieScout para iniciar sesión:';
+
+  @override
+  String get otpEmailExpiry => 'Este código vencerá pronto. Si no solicitaste este correo, puedes ignorarlo.';
+
+  @override
+  String get otpEmailFooter => 'El equipo de MovieScout';
+
+  @override
+  String get otpEmailMadeIn => 'Hecho con ❤️ desde Barcelona';
 }

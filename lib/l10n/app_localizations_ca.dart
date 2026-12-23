@@ -1328,4 +1328,24 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get usernameNotSet => 'Sense definir';
+
+  @override
+  String otpEmailSubject(Object code) {
+    return 'El teu codi d\'accés a MovieScout: $code';
+  }
+
+  @override
+  String get otpEmailHeading => 'Codi de verificació';
+
+  @override
+  String get otpEmailIntro => 'Introdueix aquest codi de 8 dígits a MovieScout per iniciar sessió:';
+
+  @override
+  String get otpEmailExpiry => 'Aquest codi caducarà aviat. Si no has sol·licitat aquest correu, pots ignorar-lo.';
+
+  @override
+  String get otpEmailFooter => 'L\'equip de MovieScout';
+
+  @override
+  String get otpEmailMadeIn => 'Fet amb ❤️ des de Barcelona';
 }

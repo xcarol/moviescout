@@ -2672,6 +2672,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not set'**
   String get usernameNotSet;
+
+  /// No description provided for @otpEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Your MovieScout sign-in code: {code}'**
+  String otpEmailSubject(Object code);
+
+  /// No description provided for @otpEmailHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get otpEmailHeading;
+
+  /// No description provided for @otpEmailIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this 8-digit code in MovieScout to sign in:'**
+  String get otpEmailIntro;
+
+  /// No description provided for @otpEmailExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'This code will expire soon. If you didn\'t request this email, you can safely ignore it.'**
+  String get otpEmailExpiry;
+
+  /// No description provided for @otpEmailFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'The MovieScout team'**
+  String get otpEmailFooter;
+
+  /// No description provided for @otpEmailMadeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Made with ❤️ from Barcelona'**
+  String get otpEmailMadeIn;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

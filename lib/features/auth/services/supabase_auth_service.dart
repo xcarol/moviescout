@@ -272,11 +272,37 @@ class SupabaseAuthService extends ChangeNotifier {
         msg.contains('for security purposes');
   }
 
-  Future<OtpAuthResult> sendEmailOtp(String email) async {
+  Future<void> syncUserLocale(String languageCode) async {
+    final user = _supabase.auth.currentUser;
+    final trimmed = languageCode.trim();
+    if (user == null || trimmed.isEmpty) return;
+    if ((user.userMetadata?['locale'] as String?)?.trim() == trimmed) return;
+
     try {
+      await CloudDatabaseService.retryOnFutureJwt(
+        () => _supabase.auth.updateUser(
+          UserAttributes(data: {'locale': trimmed}),
+        ),
+      );
+    } catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        userMessage: 'Error syncing user locale',
+        stackTrace: stackTrace,
+        reportToCrashlytics: false,
+      );
+    }
+  }
+
+  Future<OtpAuthResult> sendEmailOtp(String email, {String? locale}) async {
+    try {
+      final trimmedLocale = locale?.trim();
       await _supabase.auth.signInWithOtp(
         email: email.trim(),
         shouldCreateUser: true,
+        data: (trimmedLocale != null && trimmedLocale.isNotEmpty)
+            ? {'locale': trimmedLocale}
+            : null,
       );
       return OtpAuthResult.success;
     } on AuthException catch (e, stackTrace) {

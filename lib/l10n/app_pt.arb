@@ -949,5 +949,21 @@
   "usernameUpdatedSuccess": "Nome de usuário atualizado",
   "@usernameUpdatedSuccess": {},
   "usernameNotSet": "Não definido",
-  "@usernameNotSet": {}
+  "@usernameNotSet": {},
+  "otpEmailSubject": "Seu código de acesso ao MovieScout: {code}",
+  "@otpEmailSubject": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "otpEmailHeading": "Código de verificação",
+  "@otpEmailHeading": {},
+  "otpEmailIntro": "Digite este código de 8 dígitos no MovieScout para entrar:",
+  "@otpEmailIntro": {},
+  "otpEmailExpiry": "Este código expirará em breve. Se você não solicitou este e-mail, pode ignorá-lo.",
+  "@otpEmailExpiry": {},
+  "otpEmailFooter": "A equipe do MovieScout",
+  "@otpEmailFooter": {},
+  "otpEmailMadeIn": "Feito com ❤️ em Barcelona",
+  "@otpEmailMadeIn": {}
 }
