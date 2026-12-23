@@ -24,8 +24,8 @@ function parseExcludeSet(raw: string | null): Set<string> {
 	const set = new Set<string>();
 	if (!raw) return set;
 	const parts = raw.split(',');
-	for (let i = 0; i < parts.length && i < 600; i++) {
-		const token = parts[i].trim();
+	for (const part of parts.slice(0, 600)) {
+		const token = part.trim();
 		if (/^(movie|tv)_\d+$/.test(token)) {
 			set.add(token);
 		}
