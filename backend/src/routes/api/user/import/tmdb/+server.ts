@@ -142,35 +142,18 @@ function isFetchStep(step: unknown): step is TmdbFetchStep {
 	return step === 'watchlist' || step === 'rates' || step === 'episodes';
 }
 
-async function fetchStepPayload(
+function fetchStepPayload(
 	step: TmdbFetchStep,
 	session: TmdbCookieSession,
 	locale: App.Locals['locale']
-): Promise<{ payload: TmdbImportStepResponse } | { error: string }> {
-	try {
-		switch (step) {
-			case 'watchlist': {
-				const items = await fetchTmdbAccountWatchlist(session, locale);
-				return { payload: { step, items } };
-			}
-			case 'rates': {
-				const items = await fetchTmdbAccountRates(session, locale);
-				return { payload: { step, items } };
-			}
-			case 'episodes': {
-				const items = await fetchTmdbAccountRatedEpisodes(session, locale);
-				return { payload: { step, items } };
-			}
-		}
-	} catch {
-		const errorLabel =
-			step === 'watchlist'
-				? 'Failed to fetch TMDB watchlist'
-				: step === 'rates'
-					? 'Failed to fetch TMDB ratings'
-					: 'Failed to fetch TMDB rated episodes';
-		return { error: errorLabel };
+): Promise<TmdbImportStepResponse> {
+	if (step === 'watchlist') {
+		return fetchTmdbAccountWatchlist(session, locale).then((items) => ({ step, items }));
 	}
+	if (step === 'rates') {
+		return fetchTmdbAccountRates(session, locale).then((items) => ({ step, items }));
+	}
+	return fetchTmdbAccountRatedEpisodes(session, locale).then((items) => ({ step, items }));
 }
 
 async function handleFetchStep(
@@ -181,11 +164,18 @@ async function handleFetchStep(
 	if (!session) {
 		return json({ error: 'TMDB_SESSION_REQUIRED' }, { status: 401, headers: NO_STORE_HEADERS });
 	}
-	const result = await fetchStepPayload(step, session, locale);
-	if ('error' in result) {
-		return json({ error: result.error }, { status: 502, headers: NO_STORE_HEADERS });
+	try {
+		const payload = await fetchStepPayload(step, session, locale);
+		return json(payload, { headers: NO_STORE_HEADERS });
+	} catch {
+		const errorLabel =
+			step === 'watchlist'
+				? 'Failed to fetch TMDB watchlist'
+				: step === 'rates'
+					? 'Failed to fetch TMDB ratings'
+					: 'Failed to fetch TMDB rated episodes';
+		return json({ error: errorLabel }, { status: 502, headers: NO_STORE_HEADERS });
 	}
-	return json(result.payload, { headers: NO_STORE_HEADERS });
 }
 
 function buildWatchlistRecords(
