@@ -3,6 +3,7 @@
 @layer reset {
 	html {
 		box-sizing: border-box;
+		/* stylelint-disable-next-line property-no-vendor-prefix */
 		-webkit-text-size-adjust: 100%;
 		scroll-padding-top: calc(var(--site-header-height) + 48px);
 	}
@@ -109,8 +110,7 @@
 		max-inline-size: 100%;
 		margin: 0;
 		padding-block: var(--space-xs);
-		padding-inline-start: var(--space-sm);
-		padding-inline-end: 26px;
+		padding-inline: var(--space-sm) 26px;
 		border-radius: var(--radius-sm);
 		border: 1px solid transparent;
 		background-color: transparent;
@@ -146,7 +146,7 @@
 		inline-size: 20px;
 		block-size: 20px;
 		pointer-events: none;
-		color: currentColor;
+		color: currentcolor;
 		flex-shrink: 0;
 	}
 
@@ -161,8 +161,7 @@
 	.ms-select.variant-flat {
 		min-block-size: 34px;
 		max-inline-size: 200px;
-		padding-inline-start: var(--space-xs);
-		padding-inline-end: 24px;
+		padding-inline: var(--space-xs) 24px;
 		border: none;
 		border-radius: var(--radius-sm);
 		background-color: transparent;
@@ -216,8 +215,7 @@
 	.ms-select.variant-outlined {
 		min-block-size: 34px;
 		max-inline-size: 176px;
-		padding-inline-start: var(--space-sm);
-		padding-inline-end: 26px;
+		padding-inline: var(--space-sm) 26px;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-xs);
 		background-color: transparent;
@@ -235,7 +233,7 @@
 		font-weight: 400;
 	}
 
-	@media (max-width: 600px) {
+	@media (width <= 600px) {
 		.ms-select.variant-flat {
 			max-inline-size: 150px;
 		}
@@ -280,7 +278,7 @@
 			flex-shrink: 0;
 			margin-inline-start: auto;
 			border: 0;
-			background-color: currentColor;
+			background-color: currentcolor;
 			mask: var(--icon-arrow-drop-down) center / 20px 20px no-repeat;
 		}
 
@@ -366,7 +364,7 @@
 		padding-inline: var(--space-lg);
 	}
 
-	@media (max-width: 600px) {
+	@media (width <= 600px) {
 		.content-container {
 			padding-inline: var(--space-md);
 		}

@@ -166,6 +166,147 @@ function calculatePreferencesForType(
 	};
 }
 
+function applyRegionAndProviders(
+	params: Record<string, string>,
+	options: DiscoveryOptions,
+	region: string,
+	activeRegionProviderIds: readonly number[]
+): void {
+	const cleanRegion = region.trim().toUpperCase();
+	if (cleanRegion) {
+		params.watch_region = cleanRegion;
+		params.with_watch_monetization_types = 'flatrate|free|ads';
+	}
+
+	if (options.filterByProviders && activeRegionProviderIds.length > 0) {
+		params.with_watch_providers = activeRegionProviderIds.join('|');
+	}
+}
+
+function applyThemeOrPersonalGenres(
+	params: Record<string, string>,
+	options: DiscoveryOptions,
+	isMovie: boolean,
+	prefs: UserGenrePreferences
+): void {
+	if (options.theme !== 'any') {
+		const def = DISCOVERY_THEME_DEFINITIONS[options.theme];
+		const genres = isMovie ? def.movieGenreIds : def.tvGenreIds;
+		if (genres.length > 0) {
+			params.with_genres = genres.join('|');
+		}
+		if (def.keywordIds.length > 0) {
+			params.with_keywords = def.keywordIds.join('|');
+		}
+		return;
+	}
+
+	if (options.mode === 'forYou') {
+		if (prefs.preferredGenres.length > 0) {
+			params.with_genres = prefs.preferredGenres.slice(0, 3).join('|');
+		}
+		if (prefs.dislikedGenres.length > 0) {
+			params.without_genres = prefs.dislikedGenres.slice(0, 5).join(',');
+		}
+	}
+}
+
+function applyModeParams(
+	params: Record<string, string>,
+	mode: DiscoveryOptions['mode'],
+	isMovie: boolean,
+	hasRatings: boolean
+): void {
+	switch (mode) {
+		case 'forYou':
+			params.sort_by = 'popularity.desc';
+			params['vote_count.gte'] = hasRatings
+				? isMovie
+					? '100'
+					: '30'
+				: isMovie
+					? '250'
+					: '50';
+			params['vote_average.gte'] = hasRatings ? '6.0' : '6.5';
+			return;
+		case 'hiddenGems':
+			params.sort_by = 'vote_average.desc';
+			params['vote_count.gte'] = isMovie ? '80' : '25';
+			params['vote_count.lte'] = isMovie ? '2500' : '800';
+			params['vote_average.gte'] = '7.0';
+			return;
+		case 'topRated':
+			params.sort_by = 'vote_average.desc';
+			params['vote_count.gte'] = isMovie ? '1500' : '300';
+			params['vote_average.gte'] = '7.5';
+			return;
+		case 'newReleases': {
+			const now = Date.now();
+			const datePrefix = isMovie ? 'primary_release_date' : 'first_air_date';
+			params.sort_by = `${datePrefix}.desc`;
+			params[`${datePrefix}.lte`] = new Date(now).toISOString().slice(0, 10);
+			params[`${datePrefix}.gte`] = new Date(now - 365 * 86_400_000).toISOString().slice(0, 10);
+			params['vote_count.gte'] = isMovie ? '30' : '15';
+			return;
+		}
+	}
+}
+
+const EPOCH_BOUNDS = new Map<DiscoveryOptions['epoch'], { gte?: string; lte?: string }>([
+	['e2020s', { gte: '2020-01-01' }],
+	['e2010s', { gte: '2010-01-01', lte: '2019-12-31' }],
+	['e2000s', { gte: '2000-01-01', lte: '2009-12-31' }],
+	['e80s90s', { gte: '1980-01-01', lte: '1999-12-31' }],
+	['classics', { lte: '1979-12-31' }]
+]);
+
+function applyEpochParams(
+	params: Record<string, string>,
+	epoch: DiscoveryOptions['epoch'],
+	isMovie: boolean
+): void {
+	const bounds = EPOCH_BOUNDS.get(epoch);
+	if (!bounds) return;
+	const datePrefix = isMovie ? 'primary_release_date' : 'first_air_date';
+	if (bounds.gte) params[`${datePrefix}.gte`] = bounds.gte;
+	if (bounds.lte) params[`${datePrefix}.lte`] = bounds.lte;
+}
+
+const SHORT_FILM_VOTES = new Map<DiscoveryOptions['mode'], { gte: string; lte?: string }>([
+	['topRated', { gte: '100' }],
+	['forYou', { gte: '20' }],
+	['hiddenGems', { gte: '15', lte: '500' }],
+	['newReleases', { gte: '5' }]
+]);
+
+function applyMovieDurationParams(params: Record<string, string>, options: DiscoveryOptions): void {
+	switch (options.duration) {
+		case 'any':
+			return;
+		case 'shortFilm': {
+			params.with_keywords = '263548';
+			params['with_runtime.lte'] = '40';
+			const voteLimits = SHORT_FILM_VOTES.get(options.mode);
+			if (voteLimits) {
+				params['vote_count.gte'] = voteLimits.gte;
+				if (voteLimits.lte) params['vote_count.lte'] = voteLimits.lte;
+			}
+			return;
+		}
+		case 'short':
+			params['with_runtime.gte'] = '40';
+			params['with_runtime.lte'] = '95';
+			return;
+		case 'standard':
+			params['with_runtime.gte'] = '90';
+			params['with_runtime.lte'] = '125';
+			return;
+		case 'epic':
+			params['with_runtime.gte'] = '120';
+			return;
+	}
+}
+
 function buildDiscoverParams(
 	options: DiscoveryOptions,
 	locale: SupportedLocale,
@@ -186,131 +327,12 @@ function buildDiscoverParams(
 		params.include_null_first_air_dates = 'false';
 	}
 
-	const cleanRegion = region.trim().toUpperCase();
-	if (cleanRegion) {
-		params.watch_region = cleanRegion;
-		params.with_watch_monetization_types = 'flatrate|free|ads';
-	}
-
-	if (options.filterByProviders && activeRegionProviderIds.length > 0) {
-		params.with_watch_providers = activeRegionProviderIds.join('|');
-	}
-
-	if (options.theme !== 'any') {
-		const def = DISCOVERY_THEME_DEFINITIONS[options.theme];
-		const genres = isMovie ? def.movieGenreIds : def.tvGenreIds;
-		if (genres.length > 0) {
-			params.with_genres = genres.join('|');
-		}
-		if (def.keywordIds.length > 0) {
-			params.with_keywords = def.keywordIds.join('|');
-		}
-	} else if (options.mode === 'forYou') {
-		if (prefs.preferredGenres.length > 0) {
-			params.with_genres = prefs.preferredGenres.slice(0, 3).join('|');
-		}
-		if (prefs.dislikedGenres.length > 0) {
-			params.without_genres = prefs.dislikedGenres.slice(0, 5).join(',');
-		}
-	}
-
-	const now = Date.now();
-	const today = new Date(now).toISOString().slice(0, 10);
-	const oneYearAgo = new Date(now - 365 * 86_400_000).toISOString().slice(0, 10);
-
-	switch (options.mode) {
-		case 'forYou':
-			params.sort_by = 'popularity.desc';
-			if (prefs.hasRatings) {
-				params['vote_count.gte'] = isMovie ? '100' : '30';
-				params['vote_average.gte'] = '6.0';
-			} else {
-				params['vote_count.gte'] = isMovie ? '250' : '50';
-				params['vote_average.gte'] = '6.5';
-			}
-			break;
-		case 'hiddenGems':
-			params.sort_by = 'vote_average.desc';
-			params['vote_count.gte'] = isMovie ? '80' : '25';
-			params['vote_count.lte'] = isMovie ? '2500' : '800';
-			params['vote_average.gte'] = '7.0';
-			break;
-		case 'topRated':
-			params.sort_by = 'vote_average.desc';
-			params['vote_count.gte'] = isMovie ? '1500' : '300';
-			params['vote_average.gte'] = '7.5';
-			break;
-		case 'newReleases':
-			if (isMovie) {
-				params.sort_by = 'primary_release_date.desc';
-				params['primary_release_date.lte'] = today;
-				params['primary_release_date.gte'] = oneYearAgo;
-				params['vote_count.gte'] = '30';
-			} else {
-				params.sort_by = 'first_air_date.desc';
-				params['first_air_date.lte'] = today;
-				params['first_air_date.gte'] = oneYearAgo;
-				params['vote_count.gte'] = '15';
-			}
-			break;
-	}
-
-	const dateKeyGte = isMovie ? 'primary_release_date.gte' : 'first_air_date.gte';
-	const dateKeyLte = isMovie ? 'primary_release_date.lte' : 'first_air_date.lte';
-
-	switch (options.epoch) {
-		case 'all':
-			break;
-		case 'e2020s':
-			params[dateKeyGte] = '2020-01-01';
-			break;
-		case 'e2010s':
-			params[dateKeyGte] = '2010-01-01';
-			params[dateKeyLte] = '2019-12-31';
-			break;
-		case 'e2000s':
-			params[dateKeyGte] = '2000-01-01';
-			params[dateKeyLte] = '2009-12-31';
-			break;
-		case 'e80s90s':
-			params[dateKeyGte] = '1980-01-01';
-			params[dateKeyLte] = '1999-12-31';
-			break;
-		case 'classics':
-			params[dateKeyLte] = '1979-12-31';
-			break;
-	}
-
+	applyRegionAndProviders(params, options, region, activeRegionProviderIds);
+	applyThemeOrPersonalGenres(params, options, isMovie, prefs);
+	applyModeParams(params, options.mode, isMovie, prefs.hasRatings);
+	applyEpochParams(params, options.epoch, isMovie);
 	if (isMovie) {
-		switch (options.duration) {
-			case 'any':
-				break;
-			case 'shortFilm':
-				params.with_keywords = '263548';
-				params['with_runtime.lte'] = '40';
-				if (options.mode === 'topRated') {
-					params['vote_count.gte'] = '100';
-				} else if (options.mode === 'forYou') {
-					params['vote_count.gte'] = '20';
-				} else if (options.mode === 'hiddenGems') {
-					params['vote_count.gte'] = '15';
-					params['vote_count.lte'] = '500';
-				} else if (options.mode === 'newReleases') {
-					params['vote_count.gte'] = '5';
-				}
-				break;
-			case 'short':
-				params['with_runtime.gte'] = '40';
-				params['with_runtime.lte'] = '95';
-				break;
-			case 'standard':
-				params['with_runtime.gte'] = '90';
-				params['with_runtime.lte'] = '125';
-				break;
-			case 'epic':
-				params['with_runtime.gte'] = '120';
-				break;
-		}
+		applyMovieDurationParams(params, options);
 	}
 
 	return params;

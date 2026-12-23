@@ -39,6 +39,7 @@ flowchart TD
     Eval -- "newAvailability" --> NotifyAvail["Send availability notification; if isSerie set lastNotifiedSeason = numberOfSeasons; save DB + enqueue cloud sync"]
     Eval -- "newSeason" --> NotifySeason["Send new season notification; set lastNotifiedSeason = numberOfSeasons; ensure in watchlist + save DB + enqueue cloud sync"]
 ```
+
 ![Diagram of _updateTitle](assets/docs/update_title_flow.jpeg)
 
 ---
@@ -69,8 +70,8 @@ flowchart TD
     CompletePref2 -- Yes --> RetCurrMinus1
     CompletePref2 -- No --> RetCurr2["Return numberOfSeasons"]
 ```
-![Diagram of getBaseLine](assets/docs/get_base_line_flow.jpeg)
 
+![Diagram of getBaseLine](assets/docs/get_base_line_flow.jpeg)
 
 ---
 
@@ -115,6 +116,7 @@ flowchart TD
     NextWin -- No --> RetOld3["Return seasonTooOld"]
     CheckNext1 -- No --> RetNone4["Return none"]
 ```
+
 ![Diagram of evaluateNotification](assets/docs/evaluate_notification_flow.jpeg)
 
 ---
@@ -143,4 +145,3 @@ flowchart TD
 | **4. A followed/watchlist series on your platforms gets a new season** | **Notifies** (*New season*) when it premieres | **Notifies** (*New season*) when the last episode airs |
 | **5. A new season premiered (or finished, if `notifyCompleteSeason = true`) `>= 14` days ago** (missed sync or late TMDB update) | **Does not notify** and marks `lastNotifiedSeason = currentSeason` | **Does not notify** and marks `lastNotifiedSeason = currentSeason` |
 | **6. A new season airs, but the series is NOT on your platforms** | **Does not notify** (will notify via Case 1 if the series later arrives on your platforms) | **Does not notify** (will notify via Case 1 if the series later arrives complete on your platforms) |
-

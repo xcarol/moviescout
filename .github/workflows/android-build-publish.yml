@@ -27,7 +27,7 @@ jobs:
 
       # 3. Setup Flutter SDK
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -76,7 +76,7 @@ jobs:
 
       # 10. Deploy to Google Play Console (Internal Track)
       - name: Deploy to Google Play Internal Testing
-        uses: KevinRohn/github-action-upload-play-store@v1.0.2
+        uses: KevinRohn/github-action-upload-play-store@6873dc0ee309da07eb07576557423eb499ad1cea # v1.0.2
         with:
           service_account_json: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
           package_name: com.xicra.moviescout

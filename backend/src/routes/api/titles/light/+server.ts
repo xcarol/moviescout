@@ -23,16 +23,17 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return json({ error: 'Expected items array' }, { status: 400 });
 	}
 
-	const uniqueTargets: Array<{ id: number; mediaType: MediaType; key: string }> = [];
+	const uniqueTargets: { id: number; mediaType: MediaType; key: string }[] = [];
 	const seen = new Set<string>();
 
-	for (const raw of body.items as LightBatchItem[]) {
+	for (const raw of body.items as unknown[]) {
 		if (uniqueTargets.length >= MAX_BATCH_SIZE) break;
-		if (!raw || typeof raw !== 'object') continue;
-		const id = Number(raw.id);
-		const mediaType = raw.mediaType === 'movie' || raw.mediaType === 'tv' ? raw.mediaType : null;
-		if (!mediaType || !Number.isSafeInteger(id) && id <= 0) continue;
-		if (!Number.isSafeInteger(id) || id <= 0) continue;
+		if (typeof raw !== 'object' || raw === null) continue;
+		const item = raw as LightBatchItem;
+		const id = Number(item.id);
+		const mediaType =
+			item.mediaType === 'movie' || item.mediaType === 'tv' ? item.mediaType : null;
+		if (!mediaType || !Number.isSafeInteger(id) || id <= 0) continue;
 
 		const key = `${mediaType}_${id}`;
 		if (seen.has(key)) continue;
@@ -62,12 +63,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			})
 		);
 
-		const meta: Record<string, TitleLightMeta> = {};
+		const metaMap = new Map<string, TitleLightMeta>();
 		for (const [key, val] of results) {
 			if (val) {
-				meta[key] = val;
+				metaMap.set(key, val);
 			}
 		}
+		const meta = Object.fromEntries(metaMap);
 
 		return json(
 			{ meta },

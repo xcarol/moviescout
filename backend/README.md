@@ -82,12 +82,14 @@ For UI rules, colors, spacing, radii, and fallback assets, see [STYLE_GUIDE.md](
 ## Local Development
 
 1. Install dependencies (automatically runs `npm run sync` via `postinstall`):
+
    ```bash
    cd backend
    npm install
    ```
 
 2. Configure environment variables for SSR routes (copy `.env.example` to `.env` in `backend/`):
+
    ```env
    TMDB_API_RAT=your_tmdb_api_read_access_token
    OMDB_API_KEY=your_omdb_api_key
@@ -95,12 +97,14 @@ For UI rules, colors, spacing, radii, and fallback assets, see [STYLE_GUIDE.md](
    PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
    PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
    ```
+
    - `TMDB_API_RAT` is required for `/movie/*`, `/tv/*`, `/person/*`, `/collection/*`, `/discover`, and `/search`.
    - `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` enable Google OAuth login (`/login`, `/auth/callback`) and personal Watchlist / Ratings synchronization (`/watchlist`, `/rates`, `/api/user/*`). Ensure `https://moviescout.xicra.com/**` and `http://localhost:5173/**` are listed under *Authentication → URL Configuration → Redirect URLs* in Supabase.
    - `OMDB_API_KEY` is optional (pages render without OMDb scores if omitted or rate-limited).
    - `PUBLIC_GA_MEASUREMENT_ID` is optional (Google Analytics 4 Measurement ID `G-...` for web analytics). When omitted, neither `gtag.js` nor the consent banner loads.
 
 3. Run locally or verify production build (`npm run sync` runs automatically before `dev`, `check`, and `build`):
+
    ```bash
    npm run dev      # Development server
    npm run check    # sync + svelte-kit sync + svelte-check
@@ -133,6 +137,7 @@ When **adding a new language**, `sync-shared-assets.mjs` picks up its `.arb` and
 
 1. **Automatic Deployment**: Pushing commits to the tracked branch builds and deploys `backend/` automatically to `https://moviescout.xicra.com/`.
 2. **Manual CLI Deployment**:
+
    ```bash
    cd backend
    npx -y vercel --prod
@@ -163,12 +168,13 @@ First-party cookies are reserved strictly for preferences that SSR needs on the 
 To enable web usage statistics using an existing Google Analytics 4 property (such as the MovieScout Firebase/GA4 property):
 
 1. In [Google Analytics](https://analytics.google.com/), go to **Admin → Data collection and modification → Data streams**.
-2. Find an existing _Web Data Stream_ (**movie_scout (web)**) or click **Add stream → Web**, enter `https://moviescout.xicra.com`, name the stream (e.g. `MovieScout Web Companion`), keep **Enhanced measurement** enabled, and click **Create stream**.
+2. Find an existing *Web Data Stream* (**movie_scout (web)**) or click **Add stream → Web**, enter `https://moviescout.xicra.com`, name the stream (e.g. `MovieScout Web Companion`), keep **Enhanced measurement** enabled, and click **Create stream**.
 3. Copy the existing (or new generated) **Measurement ID** (`G-...`) and configure it as `PUBLIC_GA_MEASUREMENT_ID` in both:
    - Local development (`backend/.env`) if you want to verify events locally.
    - Vercel Dashboard (*Project Settings → Environment Variables*) for production/preview builds.
 
 How the integration behaves (`src/lib/utils/analytics.svelte.ts`, `ConsentBanner.svelte`, and `+layout.svelte`):
+
 - **Privacy by default:** When `PUBLIC_GA_MEASUREMENT_ID` is set, a compact, non-modal consent bar is shown until the user accepts or declines. Zero requests to `googletagmanager.com` are made and no GA cookies are written before explicit acceptance.
 - **SPA page tracking:** Initializes GA4 with `send_page_view: false` and dispatches `page_view` events on initial consented load and across client-side `afterNavigate` route transitions.
 - **Easy opt-out:** Users can reopen the banner and update or revoke consent at any time via **Cookie settings** in `AppFooter.svelte` (which also clears `_ga*` cookies).

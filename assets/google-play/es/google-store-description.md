@@ -1,10 +1,13 @@
 # Títol de l'App
+
 MovieScout: Películas y Series
 
 # Descripció curta
+
 Tu guía de cine y series: watchlist, valoraciones, avisos y dónde verlo.
 
 # Descripció llarga
+
 ¿No sabes qué ver hoy? MovieScout es tu guía personal de cine y series: descubre qué ver, organiza tu watchlist, consulta críticas y comprueba al instante en qué plataforma está disponible cada título.
 
 Pensada para cinéfilos y seriéfilos exigentes, MovieScout reúne el catálogo de TMDB, puntuaciones externas, alertas de nuevas temporadas y funciones sociales, con tus datos y listas siempre accesibles incluso sin conexión.  

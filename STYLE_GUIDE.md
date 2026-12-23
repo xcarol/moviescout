@@ -67,7 +67,7 @@ Mathematical 4dp / 8dp scale. **Never hardcode arbitrary raw padding or margin v
 | `AppSpacing.lg` | `16.0` | Standard screen margin on mobile, section padding |
 | `AppSpacing.xl` | `24.0` | Wide margins, detail headers |
 | `AppSpacing.xxl` | `32.0` | Empty states and error view paddings |
-| `AppSpacing.xxxl`| `48.0` | Maximum block separation |
+| `AppSpacing.xxxl` | `48.0` | Maximum block separation |
 
 ### 2.3 Border Radii (`AppRadius`)
 
@@ -78,10 +78,10 @@ Location: [`lib/core/theme/app_radius.dart`](lib/core/theme/app_radius.dart).
 | `AppRadius.card` (`0.0`) | `BorderRadius.zero` | Large content cards (`TitleCard`, `PersonCard`, `CollectionCard`, `UserCard`, `EpisodeCard`) |
 | `AppRadius.xs` (`4.0`) | `Radius.circular(4.0)` | Small thumbnails, mini-posters in lists |
 | `AppRadius.sm` (`8.0`) | `AppRadius.borderSm` | Standard buttons, selection tiles (`RadioListTile`) |
-| `AppRadius.chip` (`12.0`)| `AppRadius.chip` | Content chips (`TitleChip`, `PersonChip`, `PinnedTitleChip`) |
+| `AppRadius.chip` (`12.0`) | `AppRadius.chip` | Content chips (`TitleChip`, `PersonChip`, `PinnedTitleChip`) |
 | `AppRadius.lg` (`16.0`) | `AppRadius.dialog` | Dialogs and alerts (`AlertDialog`, `Dialog`) |
 | `AppRadius.xl` (`24.0`) | `AppRadius.bottomSheet` | Bottom modal sheets (`showModalBottomSheet`, top radius) |
-| `AppRadius.full` (`999.0`)| `AppRadius.borderFull` | Pills, tags, and circular avatars |
+| `AppRadius.full` (`999.0`) | `AppRadius.borderFull` | Pills, tags, and circular avatars |
 
 ### 2.4 Typography & Text Scaling
 
@@ -149,7 +149,8 @@ AppPosterImage(
 )
 ```
 
-#### Brand Fallback Assets Map:
+#### Brand Fallback Assets Map
+
 - `assets/movie.png`: Fallback for 2:3 movie posters (cards, chips, lists, and detail views).
 - `assets/tvshow.png`: Fallback for 2:3 TV show posters (cards, chips, lists, seasons, and detail views).
 - `assets/movie-backdrop.png`: Full 16:9 horizontal fallback for movie and collection detail banners.
@@ -175,6 +176,7 @@ AppEmptyState(
 ```
 
 **Illustration Map:**
+
 - `assets/empty-watchlist.png`: Watchlist screen when no titles are added.
 - `assets/empty-rates.png`: Rated / Seen list when no titles have been rated.
 - `assets/empty-search.png`: Search and catalog discovery when filters return no matches.
@@ -204,15 +206,19 @@ AppErrorView(
 ## 4. Layout Patterns & Responsive Architecture
 
 ### 4.1 Adaptive Navigation
+
 In root navigation screens:
+
 - If `constraints.maxWidth > AppBreakpoints.largeScreenMinWidth` (`600px`): render a side `NavigationRail` inside a `Row`.
 - If `constraints.maxWidth <= 600px`: render a bottom `NavigationBar` on the `Scaffold`.
 
 ### 4.2 Adaptive Lists and Grids
+
 - On compact screens (`<= 600px`): use `ListView.builder` with `Divider` separation.
 - On wide screens (`> 600px`): adapt to `GridView.builder` with `SliverGridDelegateWithMaxCrossAxisExtent` (`maxCrossAxisExtent: AppBreakpoints.maxGridCrossAxisExtent`, fixed card height, and `AppSpacing.sm` padding/spacing).
 
 ### 4.3 Detail Views & Forms
+
 Every detail view ([`TitleDetails`](lib/features/titles/screens/title_details.dart), [`PersonDetails`](lib/features/people/screens/person_details.dart), [`SeasonDetails`](lib/features/seasons/screens/season_details.dart), [`EpisodeDetails`](lib/features/seasons/screens/episode_details.dart), [`SettingsScreen`](lib/features/settings/screens/settings.dart), [`UserDetails`](lib/features/auth/screens/user_details.dart)) must constrain its body horizontally so content does not stretch across wide desktop monitors:
 
 ```dart

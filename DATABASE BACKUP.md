@@ -75,6 +75,7 @@ head -n 25 backup.sql
 ## 5. Automated Encrypted Backups (Cron + Asymmetric GPG)
 
 To run unattended backups safely on a local machine without storing a decryption password in the script or on the cron host, use **asymmetric GPG encryption**:
+
 - The **cron machine** only holds the **public key** (can encrypt, **cannot decrypt**).
 - The **private key** stays **offline / in Bitwarden** (never on the cron machine).
 
@@ -101,11 +102,15 @@ gpg --armor --export "MovieScout Backup" > moviescout-backup-pub.asc
 ```
 
 On the **cron machine**:
+
 - If generated on a **separate** machine:
+
   ```bash
   gpg --import moviescout-backup-pub.asc
   ```
+
 - If generated **directly on the cron machine**, delete the private key from the keyring (the public key stays intact) and remove the exported `.asc` files from disk once saved in Bitwarden:
+
   ```bash
   gpg --delete-secret-keys "MovieScout Backup"
   shred -u moviescout-backup-priv.asc 2>/dev/null || rm -f moviescout-backup-priv.asc
@@ -113,6 +118,7 @@ On the **cron machine**:
   ```
 
 Verify that **only the public key** remains on the cron machine:
+
 ```bash
 gpg --list-keys "MovieScout Backup"        # must appear
 gpg --list-secret-keys "MovieScout Backup" # must return nothing
@@ -139,11 +145,12 @@ chmod +x ./scripts/backup_supabase.sh
 ```
 
 Add to crontab (`crontab -e`) — note that cron requires **full absolute paths** (replace `<REPO_PATH>` and `<USER>` with the actual paths on your machine). Running hourly gives up to 24 retries per day while creating only one backup per UTC day:
+
 ```cron
 0 * * * * <REPO_PATH>/scripts/backup_supabase.sh >> /home/<USER>/backups/moviescout/backup.log 2>&1
 ```
 
-*(Note: verify restoration once using a separate machine that has the private key.)*
+Note: verify restoration once using a separate machine that has the private key.
 
 ### D. Decrypting / Restoring a Backup
 
