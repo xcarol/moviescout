@@ -37,7 +37,7 @@
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "args": ["--web-port", "8080", "--device-id", "chrome"],
+      "args": ["--web-port", "8080", "--device-id", "chrome"]
     },
     {
       "name": "Linux",
@@ -45,7 +45,7 @@
       "type": "dart",
       "program": "lib/main.dart",
       "flutterMode": "debug",
-      "args": ["--device-id", "linux"],
+      "args": ["--device-id", "linux"]
     },
     {
       "name": "Mòbil jocs (Release)",

@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "custom-property-empty-line-before": null
+  },
+  "overrides": [
+    {
+      "files": ["backend/src/lib/styles/tokens.css"],
+      "rules": {
+        "color-no-hex": null
+      }
+    }
+  ]
+}

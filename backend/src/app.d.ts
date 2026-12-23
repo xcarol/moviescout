@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 declare global {
 	namespace App {
+		/* eslint-disable @typescript-eslint/no-redundant-type-constituents -- Codacy resolves external/aliased types to any */
 		interface Locals {
 			supabase: SupabaseClient | null;
 			user: AuthUser | null;
@@ -18,6 +19,7 @@ declare global {
 			showCommunityTab: boolean;
 			hasCustomPrefs: boolean;
 		}
+		/* eslint-enable @typescript-eslint/no-redundant-type-constituents */
 	}
 }
 

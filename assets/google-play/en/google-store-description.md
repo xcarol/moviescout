@@ -1,10 +1,13 @@
 # Títol de l'App
+
 MovieScout: Movies & TV Shows
 
 # Descripció curta
+
 Your movie & TV tracker: watchlists, scores, season alerts & where to watch.
 
 # Descripció llarga
+
 Not sure what to watch tonight? MovieScout is your personal movie and TV guide: discover great titles, organize your watchlist, compare critic scores, and instantly see which platform carries each title.
 
 Built for film and TV lovers, MovieScout brings together the TMDB catalog, multi-source ratings, new-season alerts, and optional social features—keeping your saved lists and data accessible even offline.  
