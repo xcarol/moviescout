@@ -145,4 +145,3 @@ flowchart TD
 | **4. A followed/watchlist series on your platforms gets a new season** | **Notifies** (*New season*) when it premieres | **Notifies** (*New season*) when the last episode airs |
 | **5. A new season premiered (or finished, if `notifyCompleteSeason = true`) `>= 14` days ago** (missed sync or late TMDB update) | **Does not notify** and marks `lastNotifiedSeason = currentSeason` | **Does not notify** and marks `lastNotifiedSeason = currentSeason` |
 | **6. A new season airs, but the series is NOT on your platforms** | **Does not notify** (will notify via Case 1 if the series later arrives on your platforms) | **Does not notify** (will notify via Case 1 if the series later arrives complete on your platforms) |
-

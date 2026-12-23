@@ -229,6 +229,7 @@ Without this, the app will throw a `[16] Account reauth failed` or `provider_dis
    ```bash
    keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
    ```
+
 2. Go to the [Firebase Console](https://console.firebase.google.com).
 3. Navigate to **Project Settings** (gear icon) > **General** tab.
 4. Under the "Your apps" section, select the MovieScout Android app (`com.xicra.moviescout`).

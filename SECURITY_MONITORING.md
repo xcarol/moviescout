@@ -127,6 +127,7 @@ When a **CRITICAL** unexpected alert arrives on Telegram:
    ```sql
    select * from security_audit.events order by id desc limit 50;
    ```
+
 3. **Contain access immediately**:
    - **Dashboard → Database → Settings → Network Restrictions**: restrict or block external DB access.
    - **Dashboard → Database → Settings → Reset database password** (kills compromised direct Postgres credentials).

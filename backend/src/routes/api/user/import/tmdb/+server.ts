@@ -209,7 +209,7 @@ export const POST: RequestHandler = async ({ request, cookies, locals }) => {
 				const existing = await fetchExistingTitleKeysMap(locals.supabase, locals.user.id);
 				const baseTimeMs = Date.now();
 				const records: BulkUserTitleRecord[] = [];
-				const ratedConflicts: Array<{ tmdbId: number; mediaType: MediaType }> = [];
+				const ratedConflicts: { tmdbId: number; mediaType: MediaType }[] = [];
 
 				let orderIdx = 0;
 				for (const item of watchlistItems) {
