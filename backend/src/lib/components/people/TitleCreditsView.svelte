@@ -11,6 +11,7 @@
 		type SupportedLocale
 	} from '$lib/i18n';
 	import type { PersonSummary } from '$lib/types/tmdb';
+	import { normalizeForSearch } from '$lib/utils/text';
 	import { onMount, untrack } from 'svelte';
 	import AdaptiveCardGrid from '../core/AdaptiveCardGrid.svelte';
 	import AppEmptyState from '../core/AppEmptyState.svelte';
@@ -88,19 +89,19 @@
 	const sourceList = $derived(activeRole === 'crew' ? crew : cast);
 
 	const filteredPeople = $derived.by(() => {
-		const query = searchText.trim().toLowerCase();
+		const query = normalizeForSearch(searchText.trim());
 		const isCrew = activeRole === 'crew';
 
 		let list = sourceList;
 		if (query) {
 			list = sourceList.filter((person) => {
-				if (person.name.toLowerCase().includes(query)) return true;
-				if (person.role.toLowerCase().includes(query)) return true;
+				if (normalizeForSearch(person.name).includes(query)) return true;
+				if (normalizeForSearch(person.role).includes(query)) return true;
 				if (isCrew && person.role) {
-					if (translateJob(person.role, locale).toLowerCase().includes(query)) return true;
+					if (normalizeForSearch(translateJob(person.role, locale)).includes(query)) return true;
 				}
 				if (person.department) {
-					if (translateDepartment(person.department, locale).toLowerCase().includes(query)) {
+					if (normalizeForSearch(translateDepartment(person.department, locale)).includes(query)) {
 						return true;
 					}
 				}

@@ -14,6 +14,7 @@
 	import type { PersonCredit } from '$lib/types/tmdb';
 	import { createTitleLightEnricher } from '$lib/utils/light-enrichment.svelte';
 	import { loadListPrefs, saveListPrefs } from '$lib/utils/list-preferences';
+	import { normalizeForSearch } from '$lib/utils/text';
 	import { untrack } from 'svelte';
 	import type { PageData } from './$types';
 
@@ -149,7 +150,7 @@
 	);
 
 	const filteredCredits = $derived.by(() => {
-		const query = localFilterText.trim().toLowerCase();
+		const query = normalizeForSearch(localFilterText.trim());
 		const activeProviders = filterByProviders && enabledProviderIds.length > 0;
 		const isCrew = activeRole === 'crew';
 
@@ -163,16 +164,14 @@
 			}
 
 			if (query) {
-				const matchesTitle = credit.title.toLowerCase().includes(query);
-				const matchesRole = credit.role.toLowerCase().includes(query);
+				const matchesTitle = normalizeForSearch(credit.title).includes(query);
+				const matchesRole = normalizeForSearch(credit.role).includes(query);
 				const matchesTranslatedJob =
 					isCrew && credit.role
-						? translateJob(credit.role, data.locale).toLowerCase().includes(query)
+						? normalizeForSearch(translateJob(credit.role, data.locale)).includes(query)
 						: false;
 				const matchesDept = credit.department
-					? translateDepartment(credit.department, data.locale)
-							.toLowerCase()
-							.includes(query)
+					? normalizeForSearch(translateDepartment(credit.department, data.locale)).includes(query)
 					: false;
 				if (!matchesTitle && !matchesRole && !matchesTranslatedJob && !matchesDept) {
 					return false;

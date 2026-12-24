@@ -18,6 +18,7 @@
 	import type { SearchItem, TitleCardItem } from '$lib/types/tmdb';
 	import { createTitleLightEnricher } from '$lib/utils/light-enrichment.svelte';
 	import { loadListPrefs, saveListPrefs } from '$lib/utils/list-preferences';
+	import { normalizeForSearch } from '$lib/utils/text';
 	import {
 		addSearchHistoryTerm,
 		clearSearchHistory,
@@ -186,7 +187,7 @@
 	}
 
 	const filteredResults = $derived.by(() => {
-		const localQuery = localFilterText.trim().toLowerCase();
+		const localQuery = normalizeForSearch(localFilterText.trim());
 		const activeProviders = filterByProviders && enabledProviderIds.length > 0;
 
 		let list = results.filter((entry) => {
@@ -201,12 +202,12 @@
 			}
 
 			if (localQuery) {
-				const name = getEntryName(entry).toLowerCase();
+				const name = normalizeForSearch(getEntryName(entry));
 				let matchesLocal = name.includes(localQuery);
 				if (!matchesLocal && entry.kind === 'person' && entry.item.department) {
-					matchesLocal = translateDepartment(entry.item.department, data.locale)
-						.toLowerCase()
-						.includes(localQuery);
+					matchesLocal = normalizeForSearch(
+						translateDepartment(entry.item.department, data.locale)
+					).includes(localQuery);
 				}
 				if (!matchesLocal) return false;
 			}
@@ -234,7 +235,7 @@
 		}
 
 		const collator = new Intl.Collator(data.locale, { sensitivity: 'base' });
-		const queryLower = activeQuery.trim().toLowerCase();
+		const queryLower = normalizeForSearch(activeQuery.trim());
 
 		const sorted = [...list].sort((a, b) => {
 			let cmp = 0;
@@ -262,8 +263,8 @@
 
 			if (cmp === 0) {
 				if (selectedSort !== 'alphabetically' && queryLower) {
-					const lowerA = nameA.toLowerCase();
-					const lowerB = nameB.toLowerCase();
+					const lowerA = normalizeForSearch(nameA);
+					const lowerB = normalizeForSearch(nameB);
 					if (lowerA === queryLower && lowerB !== queryLower) return sortAsc ? -1 : 1;
 					if (lowerA !== queryLower && lowerB === queryLower) return sortAsc ? 1 : -1;
 				}

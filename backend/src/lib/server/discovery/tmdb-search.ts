@@ -1,6 +1,7 @@
 import { TMDB_SEARCH_CACHE_TTL_MS } from '$lib/constants/app';
 import type { SupportedLocale } from '$lib/i18n';
 import type { CollectionCardItem, PersonSummary, SearchItem, TitleCardItem } from '$lib/types/tmdb';
+import { normalizeForSearch } from '$lib/utils/text';
 import { TtlLruCache } from '../core/cache';
 import { fetchTmdbJson, toTitleSummary, toTmdbLanguage, type RawRecord } from '../core/tmdb-client';
 
@@ -22,13 +23,14 @@ function computeRelevanceScore(
 	indexInType: number,
 	popularity: number
 ): number {
-	const lower = name.trim().toLowerCase();
+	const target = normalizeForSearch(name.trim());
+	const query = normalizeForSearch(normalizedQuery);
 	let bonus = 0;
-	if (lower === normalizedQuery) {
+	if (target === query) {
 		bonus += 120;
-	} else if (lower.startsWith(normalizedQuery)) {
+	} else if (target.startsWith(query)) {
 		bonus += 60;
-	} else if (lower.includes(normalizedQuery)) {
+	} else if (target.includes(query)) {
 		bonus += 25;
 	}
 	const rankScore = Math.max(0, MAX_RESULTS_PER_TYPE - indexInType) * 2.5;

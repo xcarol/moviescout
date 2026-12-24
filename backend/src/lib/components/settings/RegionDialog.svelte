@@ -5,6 +5,7 @@
 		translateCountry,
 		type SupportedLocale
 	} from '$lib/i18n';
+	import { normalizeForSearch } from '$lib/utils/text';
 
 	interface Props {
 		locale: SupportedLocale;
@@ -24,13 +25,6 @@
 	let selected = $state<string | null>(null);
 	let searchText = $state('');
 
-	function stripDiacritics(value: string): string {
-		return value
-			.normalize('NFD')
-			.replace(/[\u0300-\u036f]/g, '')
-			.toLowerCase();
-	}
-
 	const autoLabel = $derived.by(() => {
 		const base = t(locale, 'regionAuto');
 		if (!detectedRegion) return base;
@@ -41,16 +35,16 @@
 	const countryOptions = $derived(getCountryOptions(locale));
 
 	const showAutoOption = $derived.by(() => {
-		const q = stripDiacritics(searchText.trim());
-		return !q || stripDiacritics(autoLabel).includes(q);
+		const q = normalizeForSearch(searchText.trim());
+		return !q || normalizeForSearch(autoLabel).includes(q);
 	});
 
 	const filteredCountries = $derived.by(() => {
-		const q = stripDiacritics(searchText.trim());
+		const q = normalizeForSearch(searchText.trim());
 		if (!q) return countryOptions;
 		return countryOptions.filter(
 			(opt) =>
-				stripDiacritics(opt.name).includes(q) || opt.code.toLowerCase().includes(q)
+				normalizeForSearch(opt.name).includes(q) || opt.code.toLowerCase().includes(q)
 		);
 	});
 

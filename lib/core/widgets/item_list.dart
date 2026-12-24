@@ -490,12 +490,13 @@ class _ItemListState extends SearchableListState<ItemList> {
                       widget.listService as TmdbDiscoverlistService;
                   final providersChanged = !const ListEquality()
                       .equals(providerList, discoverService.enabledProviderIds);
-                  final filterApplied =
-                      providerService.filterRevision != _lastProviderFilterRevision;
+                  final filterApplied = providerService.filterRevision !=
+                      _lastProviderFilterRevision;
                   final shouldClearFilter = providerList.isEmpty &&
                       discoverService.options.filterByProviders;
                   if (providersChanged || filterApplied || shouldClearFilter) {
-                    _lastProviderFilterRevision = providerService.filterRevision;
+                    _lastProviderFilterRevision =
+                        providerService.filterRevision;
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (!mounted) return;
                       discoverService.setEnabledProviderIds(providerList);
