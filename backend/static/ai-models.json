@@ -3,22 +3,15 @@
   "default_provider": "google_ai",
   "providers": {
     "google_ai": {
-      "default_model": "gemini-3.5-flash-lite",
+      "default_model": "gemini-helium",
       "models": [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash"
+        "gemini-3.8-flash",
+        "gemini-helium"
       ],
       "generation_config": {
         "temperature": 0.5,
         "thinkingConfig": {
-          "thinkingLevel": "MEDIUM"
-        }
-      },
-      "model_overrides": {
-        "gemini-flash-latest": {
-          "thinkingConfig": {
-            "thinkingLevel": "LOW"
-          }
+          "thinkingLevel": "LOW"
         }
       }
     },
