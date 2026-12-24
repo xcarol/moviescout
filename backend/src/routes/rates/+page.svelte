@@ -17,6 +17,7 @@
 	import type { RatingFilterMode, UserTitleEntry } from '$lib/types/user';
 	import { createTitleLightEnricher } from '$lib/utils/light-enrichment.svelte';
 	import { loadListPrefs, saveListPrefs } from '$lib/utils/list-preferences';
+	import { normalizeForSearch } from '$lib/utils/text';
 	import { onMount, untrack } from 'svelte';
 	import type { PageData } from './$types';
 
@@ -190,7 +191,7 @@
 	);
 
 	const filteredPairs = $derived.by<Array<{ entry: UserTitleEntry; card: TitleCardItem }>>(() => {
-		const localQuery = localFilterText.trim().toLowerCase();
+		const localQuery = normalizeForSearch(localFilterText.trim());
 		const activeProviders = filterByProviders && enabledProviderIds.length > 0;
 
 		const matched: Array<{ entry: UserTitleEntry; card: TitleCardItem }> = [];
@@ -210,8 +211,8 @@
 
 			if (localQuery) {
 				const matchesTitle =
-					card.title.toLowerCase().includes(localQuery) ||
-					entry.name.toLowerCase().includes(localQuery);
+					normalizeForSearch(card.title).includes(localQuery) ||
+					normalizeForSearch(entry.name).includes(localQuery);
 				if (!matchesTitle) continue;
 			}
 

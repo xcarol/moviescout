@@ -14,6 +14,7 @@ import 'package:moviescout/features/titles/services/tmdb_base_list_service.dart'
     show RatingFilter;
 import 'package:moviescout/core/utils/api_constants.dart';
 import 'package:moviescout/core/utils/app_constants.dart';
+import 'package:moviescout/core/utils/text_normalizer.dart';
 import 'package:moviescout/core/services/error_service.dart';
 
 class LocalTitleRepository {
@@ -485,10 +486,22 @@ class LocalTitleRepository {
     return results.map(DriftMapper.toDomainTitle).toList();
   }
 
+  bool _matchesNormalizedText(
+    String normalizedQuery, {
+    required String name,
+    required String originalName,
+    required String overview,
+    required String tagline,
+  }) {
+    return normalizeForSearch(name).contains(normalizedQuery) ||
+        normalizeForSearch(originalName).contains(normalizedQuery) ||
+        normalizeForSearch(overview).contains(normalizedQuery) ||
+        normalizeForSearch(tagline).contains(normalizedQuery);
+  }
+
   void _applyFilters({
     required dynamic query,
     required String listName,
-    String filterText = '',
     String filterMediaType = '',
     List<int> filterGenres = const [],
     bool filterExcludeGenres = false,
@@ -501,16 +514,6 @@ class LocalTitleRepository {
 
     if (pinned != null) {
       query.where(_db.tmdbTitles.isPinned.equals(pinned));
-    }
-
-    if (filterText.isNotEmpty) {
-      final pattern = '%$filterText%';
-      query.where(
-        _db.tmdbTitles.name.like(pattern) |
-            _db.tmdbTitles.originalName.like(pattern) |
-            _db.tmdbTitles.overview.like(pattern) |
-            _db.tmdbTitles.tagline.like(pattern),
-      );
     }
 
     if (filterGenres.isNotEmpty) {
@@ -555,9 +558,116 @@ class LocalTitleRepository {
     }
   }
 
+  List<OrderingTerm> _buildOrderTerms(String sortOption, bool sortAscending) {
+    if (sortOption == SortOption.addedOrder) {
+      return [
+        OrderingTerm(
+          expression: _db.userListEntries.createdAt,
+          mode: sortAscending ? OrderingMode.asc : OrderingMode.desc,
+        ),
+      ];
+    }
+    if (sortOption == SortOption.runtime) {
+      return [
+        OrderingTerm.asc(_db.tmdbTitles.mediaType),
+        OrderingTerm(
+          expression: _db.tmdbTitles.effectiveRuntime,
+          mode: sortAscending ? OrderingMode.asc : OrderingMode.desc,
+        ),
+      ];
+    }
+    Expression sortField = _db.tmdbTitles.name;
+    switch (sortOption) {
+      case SortOption.rating:
+        sortField = _db.tmdbTitles.voteAverage;
+        break;
+      case SortOption.userRating:
+        sortField = _db.tmdbTitles.rating;
+        break;
+      case SortOption.dateRated:
+        sortField = _db.tmdbTitles.dateRated;
+        break;
+      case SortOption.releaseDate:
+        sortField = _db.tmdbTitles.effectiveReleaseDate;
+        break;
+      case SortOption.alphabetically:
+      default:
+        sortField = _db.tmdbTitles.name;
+        break;
+    }
+    return [
+      OrderingTerm(
+        expression: sortField,
+        mode: sortAscending ? OrderingMode.asc : OrderingMode.desc,
+      ),
+    ];
+  }
+
+  Future<List<String>> _getMatchingTitleIds({
+    required String listName,
+    required String normalizedQuery,
+    String filterMediaType = '',
+    List<int> filterGenres = const [],
+    bool filterExcludeGenres = false,
+    bool filterByProviders = false,
+    List<int> filterProvidersIds = const [],
+    String sortOption = SortOption.alphabetically,
+    bool sortAscending = true,
+    RatingFilter filterRating = RatingFilter.all,
+    bool? pinned,
+    bool includeOrdering = true,
+  }) async {
+    final query = _db.selectOnly(_db.tmdbTitles).join([
+      innerJoin(
+        _db.userListEntries,
+        _db.userListEntries.tmdbId.equalsExp(_db.tmdbTitles.tmdbId) &
+            _db.userListEntries.mediaType.equalsExp(_db.tmdbTitles.mediaType),
+      ),
+    ])
+      ..addColumns([
+        _db.tmdbTitles.id,
+        _db.tmdbTitles.name,
+        _db.tmdbTitles.originalName,
+        _db.tmdbTitles.overview,
+        _db.tmdbTitles.tagline,
+      ]);
+
+    _applyFilters(
+      query: query,
+      listName: listName,
+      filterMediaType: filterMediaType,
+      filterGenres: filterGenres,
+      filterExcludeGenres: filterExcludeGenres,
+      filterByProviders: filterByProviders,
+      filterProvidersIds: filterProvidersIds,
+      filterRating: filterRating,
+      pinned: pinned,
+    );
+
+    if (includeOrdering) {
+      query.orderBy(_buildOrderTerms(sortOption, sortAscending));
+    }
+
+    final rows = await query.get();
+    final matchingIds = <String>[];
+    for (final row in rows) {
+      final id = row.read(_db.tmdbTitles.id);
+      if (id == null) continue;
+      if (_matchesNormalizedText(
+        normalizedQuery,
+        name: row.read(_db.tmdbTitles.name) ?? '',
+        originalName: row.read(_db.tmdbTitles.originalName) ?? '',
+        overview: row.read(_db.tmdbTitles.overview) ?? '',
+        tagline: row.read(_db.tmdbTitles.tagline) ?? '',
+      )) {
+        matchingIds.add(id);
+      }
+    }
+    return matchingIds;
+  }
+
   JoinedSelectStatement _buildJoinedQuery({
     required String listName,
-    String filterText = '',
     String filterMediaType = '',
     List<int> filterGenres = const [],
     bool filterExcludeGenres = false,
@@ -579,7 +689,6 @@ class LocalTitleRepository {
     _applyFilters(
       query: query,
       listName: listName,
-      filterText: filterText,
       filterMediaType: filterMediaType,
       filterGenres: filterGenres,
       filterExcludeGenres: filterExcludeGenres,
@@ -589,48 +698,7 @@ class LocalTitleRepository {
       pinned: pinned,
     );
 
-    if (sortOption == SortOption.addedOrder) {
-      query.orderBy([
-        OrderingTerm(
-          expression: _db.userListEntries.createdAt,
-          mode: sortAscending ? OrderingMode.asc : OrderingMode.desc,
-        )
-      ]);
-    } else if (sortOption == SortOption.runtime) {
-      query.orderBy([
-        OrderingTerm.asc(_db.tmdbTitles.mediaType),
-        OrderingTerm(
-          expression: _db.tmdbTitles.effectiveRuntime,
-          mode: sortAscending ? OrderingMode.asc : OrderingMode.desc,
-        ),
-      ]);
-    } else {
-      Expression sortField = _db.tmdbTitles.name;
-      switch (sortOption) {
-        case SortOption.rating:
-          sortField = _db.tmdbTitles.voteAverage;
-          break;
-        case SortOption.userRating:
-          sortField = _db.tmdbTitles.rating;
-          break;
-        case SortOption.dateRated:
-          sortField = _db.tmdbTitles.dateRated;
-          break;
-        case SortOption.releaseDate:
-          sortField = _db.tmdbTitles.effectiveReleaseDate;
-          break;
-        case SortOption.alphabetically:
-        default:
-          sortField = _db.tmdbTitles.name;
-          break;
-      }
-      query.orderBy([
-        OrderingTerm(
-          expression: sortField,
-          mode: sortAscending ? OrderingMode.asc : OrderingMode.desc,
-        )
-      ]);
-    }
+    query.orderBy(_buildOrderTerms(sortOption, sortAscending));
 
     return query;
   }
@@ -651,9 +719,40 @@ class LocalTitleRepository {
     int limit = 10,
   }) async {
     return _retryOnLocked(() async {
+      final normalizedQuery = normalizeForSearch(filterText.trim());
+      if (normalizedQuery.isNotEmpty) {
+        final matchingIds = await _getMatchingTitleIds(
+          listName: listName,
+          normalizedQuery: normalizedQuery,
+          filterMediaType: filterMediaType,
+          filterGenres: filterGenres,
+          filterExcludeGenres: filterExcludeGenres,
+          filterByProviders: filterByProviders,
+          filterProvidersIds: filterProvidersIds,
+          sortOption: sortOption,
+          sortAscending: sortAscending,
+          filterRating: filterRating,
+          pinned: pinned,
+        );
+
+        if (offset >= matchingIds.length || limit <= 0) return [];
+        final end = math.min(offset + limit, matchingIds.length);
+        final pageIds = matchingIds.sublist(offset, end);
+
+        final rows = await (_db.select(_db.tmdbTitles)
+              ..where((t) => t.id.isIn(pageIds)))
+            .get();
+        final byId = {
+          for (final row in rows) row.id: DriftMapper.toDomainTitle(row),
+        };
+        return [
+          for (final id in pageIds)
+            if (byId[id] != null) byId[id]!,
+        ];
+      }
+
       final query = _buildJoinedQuery(
         listName: listName,
-        filterText: filterText,
         filterMediaType: filterMediaType,
         filterGenres: filterGenres,
         filterExcludeGenres: filterExcludeGenres,
@@ -686,6 +785,23 @@ class LocalTitleRepository {
     bool? pinned,
   }) async {
     return _retryOnLocked(() async {
+      final normalizedQuery = normalizeForSearch(filterText.trim());
+      if (normalizedQuery.isNotEmpty) {
+        final matchingIds = await _getMatchingTitleIds(
+          listName: listName,
+          normalizedQuery: normalizedQuery,
+          filterMediaType: filterMediaType,
+          filterGenres: filterGenres,
+          filterExcludeGenres: filterExcludeGenres,
+          filterByProviders: filterByProviders,
+          filterProvidersIds: filterProvidersIds,
+          filterRating: filterRating,
+          pinned: pinned,
+          includeOrdering: false,
+        );
+        return matchingIds.length;
+      }
+
       final countExp = _db.tmdbTitles.id.count();
       final query = _db.selectOnly(_db.tmdbTitles).join([
         innerJoin(
@@ -699,7 +815,6 @@ class LocalTitleRepository {
       _applyFilters(
         query: query,
         listName: listName,
-        filterText: filterText,
         filterMediaType: filterMediaType,
         filterGenres: filterGenres,
         filterExcludeGenres: filterExcludeGenres,

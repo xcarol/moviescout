@@ -4,6 +4,7 @@ import 'package:moviescout/features/discovery/services/tmdb_genre_service.dart';
 import 'package:moviescout/features/titles/services/tmdb_title_service.dart';
 import 'package:moviescout/features/titles/services/tmdb_title_list_service.dart';
 import 'package:moviescout/core/utils/app_constants.dart';
+import 'package:moviescout/core/utils/text_normalizer.dart';
 
 import 'package:moviescout/features/titles/services/tmdb_memory_list_mixin.dart';
 
@@ -73,12 +74,13 @@ class TmdbPersonTitlesService extends TmdbTitleListService
 
   @override
   void applyFiltersAndSort() {
+    final query = normalizeForSearch(filterText.trim());
     final filtered = allItems.where((title) {
-      if (filterText.isNotEmpty) {
-        final query = filterText.toLowerCase();
-        if (!title.name.toLowerCase().contains(query) &&
-            !title.character.toLowerCase().contains(query) &&
-            !title.job.toLowerCase().contains(query)) {
+      if (query.isNotEmpty) {
+        if (!normalizeForSearch(title.name).contains(query) &&
+            !normalizeForSearch(title.originalName).contains(query) &&
+            !normalizeForSearch(title.character).contains(query) &&
+            !normalizeForSearch(title.job).contains(query)) {
           return false;
         }
       }
@@ -112,7 +114,8 @@ class TmdbPersonTitlesService extends TmdbTitleListService
       int cmp;
       switch (selectedSort) {
         case SortOption.alphabetically:
-          cmp = a.name.compareTo(b.name);
+          cmp =
+              normalizeForSearch(a.name).compareTo(normalizeForSearch(b.name));
           break;
         case SortOption.rating:
           cmp = a.voteAverage.compareTo(b.voteAverage);

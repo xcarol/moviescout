@@ -4,6 +4,7 @@ import 'package:moviescout/features/seasons/models/tmdb_season.dart';
 import 'package:moviescout/features/seasons/models/tmdb_episode.dart';
 import 'package:moviescout/features/titles/services/tmdb_base_list_service.dart';
 import 'package:moviescout/features/titles/services/tmdb_memory_list_mixin.dart';
+import 'package:moviescout/core/utils/text_normalizer.dart';
 
 class PersonSortOption {
   static const name = 'name';
@@ -62,12 +63,12 @@ class TmdbPersonListService extends TmdbBaseListService<TmdbPerson>
 
   @override
   void applyFiltersAndSort() {
+    final query = normalizeForSearch(filterText.trim());
     final filtered = allItems.where((person) {
-      if (filterText.isNotEmpty) {
-        final query = filterText.toLowerCase();
-        if (!person.name.toLowerCase().contains(query) &&
-            !person.character.toLowerCase().contains(query) &&
-            !person.job.toLowerCase().contains(query)) {
+      if (query.isNotEmpty) {
+        if (!normalizeForSearch(person.name).contains(query) &&
+            !normalizeForSearch(person.character).contains(query) &&
+            !normalizeForSearch(person.job).contains(query)) {
           return false;
         }
       }
@@ -78,7 +79,8 @@ class TmdbPersonListService extends TmdbBaseListService<TmdbPerson>
       filtered.sort((a, b) {
         int cmp;
         if (selectedSort == PersonSortOption.name) {
-          cmp = a.name.compareTo(b.name);
+          cmp =
+              normalizeForSearch(a.name).compareTo(normalizeForSearch(b.name));
         } else if (selectedSort == PersonSortOption.department) {
           cmp = a.knownForDepartment.compareTo(b.knownForDepartment);
         } else if (selectedSort == PersonSortOption.job) {
