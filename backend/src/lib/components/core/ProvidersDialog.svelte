@@ -2,6 +2,7 @@
 	import { TMDB_IMAGE_SIZE } from '$lib/constants/urls';
 	import { t, tw, type SupportedLocale } from '$lib/i18n';
 	import type { RegionProvider } from '$lib/types/tmdb';
+	import { normalizeForSearch } from '$lib/utils/text';
 	import PosterImage from './PosterImage.svelte';
 
 	interface Props {
@@ -25,17 +26,10 @@
 	let searchText = $state('');
 	let showPromptHint = $state(false);
 
-	function stripDiacritics(value: string): string {
-		return value
-			.normalize('NFD')
-			.replace(/[\u0300-\u036f]/g, '')
-			.toLowerCase();
-	}
-
 	const filteredProviders = $derived.by(() => {
-		const query = stripDiacritics(searchText.trim());
+		const query = normalizeForSearch(searchText.trim());
 		if (!query) return providers;
-		return providers.filter((p) => stripDiacritics(p.providerName).includes(query));
+		return providers.filter((p) => normalizeForSearch(p.providerName).includes(query));
 	});
 
 	async function loadCatalogIfNeeded() {

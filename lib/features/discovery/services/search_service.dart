@@ -13,6 +13,7 @@ import 'package:moviescout/core/services/error_service.dart';
 import 'package:moviescout/features/settings/services/ai_service.dart';
 import 'package:moviescout/core/utils/api_constants.dart';
 import 'package:moviescout/core/utils/app_constants.dart';
+import 'package:moviescout/core/utils/text_normalizer.dart';
 import 'package:moviescout/core/utils/url_constants.dart';
 
 class SearchService extends TmdbBaseListService<TmdbItem> {
@@ -112,33 +113,35 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
     }
 
     if (filterMediaType == '' || filterMediaType == ApiConstants.person) {
-      if (filterText.isEmpty) {
+      final query = normalizeForSearch(filterText.trim());
+      if (query.isEmpty) {
         allItems.addAll(_memoryPersons);
       } else {
-        final query = filterText.toLowerCase().trim();
         allItems.addAll(_memoryPersons.where((p) {
-          return p.name.toLowerCase().contains(query) ||
-              p.character.toLowerCase().contains(query) ||
-              p.job.toLowerCase().contains(query);
+          return normalizeForSearch(p.name).contains(query) ||
+              normalizeForSearch(p.character).contains(query) ||
+              normalizeForSearch(p.job).contains(query);
         }));
       }
     }
 
     if (filterMediaType == '' || filterMediaType == ApiConstants.collection) {
-      if (filterText.isEmpty) {
+      final query = normalizeForSearch(filterText.trim());
+      if (query.isEmpty) {
         allItems.addAll(_memoryCollections);
       } else {
-        final query = filterText.toLowerCase().trim();
         allItems.addAll(_memoryCollections.where((c) {
-          return c.name.toLowerCase().contains(query);
+          return normalizeForSearch(c.name).contains(query);
         }));
       }
     }
 
-    if (_localFilterText.isNotEmpty) {
-      final localQuery = _localFilterText.toLowerCase().trim();
+    final localQuery = normalizeForSearch(_localFilterText.trim());
+    if (localQuery.isNotEmpty) {
       allItems = allItems.where((item) {
-        return item.name.toLowerCase().contains(localQuery);
+        return normalizeForSearch(item.name).contains(localQuery) ||
+            (item is TmdbTitle &&
+                normalizeForSearch(item.originalName).contains(localQuery));
       }).toList();
     }
 
@@ -172,15 +175,15 @@ class SearchService extends TmdbBaseListService<TmdbItem> {
       }).toList();
     }
 
-    final String query = filterText.toLowerCase().trim();
+    final String query = normalizeForSearch(filterText.trim());
 
     if (selectedSort == SortOption.relevance) {
       return isSortAsc ? allItems : allItems.reversed.toList();
     }
 
     allItems.sort((a, b) {
-      String nameA = a.name.toLowerCase();
-      String nameB = b.name.toLowerCase();
+      String nameA = normalizeForSearch(a.name);
+      String nameB = normalizeForSearch(b.name);
 
       int compareResult = 0;
       if (selectedSort.isNotEmpty &&

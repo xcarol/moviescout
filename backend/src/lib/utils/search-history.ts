@@ -1,5 +1,6 @@
 import { browser } from '$app/environment';
 import { SEARCH_HISTORY_STORAGE_KEY } from '$lib/constants/app';
+import { normalizeForSearch } from './text';
 
 const MAX_HISTORY_ITEMS = 40;
 
@@ -63,14 +64,14 @@ export function getSearchSuggestions(
 	query: string,
 	limit = 5
 ): string[] {
-	const trimmed = query.trim().toLowerCase();
+	const trimmed = normalizeForSearch(query.trim());
 	if (!trimmed) {
 		return history.slice(0, limit);
 	}
 	return history
 		.filter((item) => {
-			const lower = item.toLowerCase();
-			return lower !== trimmed && lower.startsWith(trimmed);
+			const normalized = normalizeForSearch(item);
+			return normalized !== trimmed && normalized.startsWith(trimmed);
 		})
 		.slice(0, limit);
 }

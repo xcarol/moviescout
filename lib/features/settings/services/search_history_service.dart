@@ -1,4 +1,5 @@
 import 'package:moviescout/core/utils/app_constants.dart';
+import 'package:moviescout/core/utils/text_normalizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SearchHistoryService {
@@ -51,11 +52,11 @@ class SearchHistoryService {
   }
 
   List<String> getSuggestions(String query) {
-    final cleanQuery = query.trim().toLowerCase();
+    final cleanQuery = normalizeForSearch(query.trim());
     if (cleanQuery.isEmpty) return List.unmodifiable(_history);
 
     return _history
-        .where((term) => term.toLowerCase().startsWith(cleanQuery))
+        .where((term) => normalizeForSearch(term).startsWith(cleanQuery))
         .toList();
   }
 }
