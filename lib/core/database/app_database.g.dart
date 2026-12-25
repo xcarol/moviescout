@@ -535,6 +535,12 @@ class $TmdbTitlesTable extends TmdbTitles
   late final GeneratedColumn<String> videosJson = GeneratedColumn<String>(
       'videos_json', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _omdbRatingsJsonMeta =
+      const VerificationMeta('omdbRatingsJson');
+  @override
+  late final GeneratedColumn<String> omdbRatingsJson = GeneratedColumn<String>(
+      'omdb_ratings_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _recommendationsJsonMeta =
       const VerificationMeta('recommendationsJson');
   @override
@@ -657,6 +663,7 @@ class $TmdbTitlesTable extends TmdbTitles
         notifyNewSeasons,
         imagesJson,
         videosJson,
+        omdbRatingsJson,
         recommendationsJson,
         nextEpisodeToAirJson,
         lastEpisodeToAirJson,
@@ -918,6 +925,12 @@ class $TmdbTitlesTable extends TmdbTitles
           videosJson.isAcceptableOrUnknown(
               data['videos_json']!, _videosJsonMeta));
     }
+    if (data.containsKey('omdb_ratings_json')) {
+      context.handle(
+          _omdbRatingsJsonMeta,
+          omdbRatingsJson.isAcceptableOrUnknown(
+              data['omdb_ratings_json']!, _omdbRatingsJsonMeta));
+    }
     if (data.containsKey('recommendations_json')) {
       context.handle(
           _recommendationsJsonMeta,
@@ -1062,6 +1075,8 @@ class $TmdbTitlesTable extends TmdbTitles
           .read(DriftSqlType.string, data['${effectivePrefix}images_json']),
       videosJson: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}videos_json']),
+      omdbRatingsJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}omdb_ratings_json']),
       recommendationsJson: attachedDatabase.typeMapping.read(
           DriftSqlType.string, data['${effectivePrefix}recommendations_json']),
       nextEpisodeToAirJson: attachedDatabase.typeMapping.read(
@@ -1146,6 +1161,7 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
   final bool notifyNewSeasons;
   final String? imagesJson;
   final String? videosJson;
+  final String? omdbRatingsJson;
   final String? recommendationsJson;
   final String? nextEpisodeToAirJson;
   final String? lastEpisodeToAirJson;
@@ -1196,6 +1212,7 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
       required this.notifyNewSeasons,
       this.imagesJson,
       this.videosJson,
+      this.omdbRatingsJson,
       this.recommendationsJson,
       this.nextEpisodeToAirJson,
       this.lastEpisodeToAirJson,
@@ -1257,6 +1274,9 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
     }
     if (!nullToAbsent || videosJson != null) {
       map['videos_json'] = Variable<String>(videosJson);
+    }
+    if (!nullToAbsent || omdbRatingsJson != null) {
+      map['omdb_ratings_json'] = Variable<String>(omdbRatingsJson);
     }
     if (!nullToAbsent || recommendationsJson != null) {
       map['recommendations_json'] = Variable<String>(recommendationsJson);
@@ -1344,6 +1364,9 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
       videosJson: videosJson == null && nullToAbsent
           ? const Value.absent()
           : Value(videosJson),
+      omdbRatingsJson: omdbRatingsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(omdbRatingsJson),
       recommendationsJson: recommendationsJson == null && nullToAbsent
           ? const Value.absent()
           : Value(recommendationsJson),
@@ -1414,6 +1437,7 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
       notifyNewSeasons: serializer.fromJson<bool>(json['notifyNewSeasons']),
       imagesJson: serializer.fromJson<String?>(json['imagesJson']),
       videosJson: serializer.fromJson<String?>(json['videosJson']),
+      omdbRatingsJson: serializer.fromJson<String?>(json['omdbRatingsJson']),
       recommendationsJson:
           serializer.fromJson<String?>(json['recommendationsJson']),
       nextEpisodeToAirJson:
@@ -1473,6 +1497,7 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
       'notifyNewSeasons': serializer.toJson<bool>(notifyNewSeasons),
       'imagesJson': serializer.toJson<String?>(imagesJson),
       'videosJson': serializer.toJson<String?>(videosJson),
+      'omdbRatingsJson': serializer.toJson<String?>(omdbRatingsJson),
       'recommendationsJson': serializer.toJson<String?>(recommendationsJson),
       'nextEpisodeToAirJson': serializer.toJson<String?>(nextEpisodeToAirJson),
       'lastEpisodeToAirJson': serializer.toJson<String?>(lastEpisodeToAirJson),
@@ -1526,6 +1551,7 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
           bool? notifyNewSeasons,
           Value<String?> imagesJson = const Value.absent(),
           Value<String?> videosJson = const Value.absent(),
+          Value<String?> omdbRatingsJson = const Value.absent(),
           Value<String?> recommendationsJson = const Value.absent(),
           Value<String?> nextEpisodeToAirJson = const Value.absent(),
           Value<String?> lastEpisodeToAirJson = const Value.absent(),
@@ -1582,6 +1608,9 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
         notifyNewSeasons: notifyNewSeasons ?? this.notifyNewSeasons,
         imagesJson: imagesJson.present ? imagesJson.value : this.imagesJson,
         videosJson: videosJson.present ? videosJson.value : this.videosJson,
+        omdbRatingsJson: omdbRatingsJson.present
+            ? omdbRatingsJson.value
+            : this.omdbRatingsJson,
         recommendationsJson: recommendationsJson.present
             ? recommendationsJson.value
             : this.recommendationsJson,
@@ -1672,6 +1701,9 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
           data.imagesJson.present ? data.imagesJson.value : this.imagesJson,
       videosJson:
           data.videosJson.present ? data.videosJson.value : this.videosJson,
+      omdbRatingsJson: data.omdbRatingsJson.present
+          ? data.omdbRatingsJson.value
+          : this.omdbRatingsJson,
       recommendationsJson: data.recommendationsJson.present
           ? data.recommendationsJson.value
           : this.recommendationsJson,
@@ -1743,6 +1775,7 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
           ..write('notifyNewSeasons: $notifyNewSeasons, ')
           ..write('imagesJson: $imagesJson, ')
           ..write('videosJson: $videosJson, ')
+          ..write('omdbRatingsJson: $omdbRatingsJson, ')
           ..write('recommendationsJson: $recommendationsJson, ')
           ..write('nextEpisodeToAirJson: $nextEpisodeToAirJson, ')
           ..write('lastEpisodeToAirJson: $lastEpisodeToAirJson, ')
@@ -1798,6 +1831,7 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
         notifyNewSeasons,
         imagesJson,
         videosJson,
+        omdbRatingsJson,
         recommendationsJson,
         nextEpisodeToAirJson,
         lastEpisodeToAirJson,
@@ -1852,6 +1886,7 @@ class TmdbTitleData extends DataClass implements Insertable<TmdbTitleData> {
           other.notifyNewSeasons == this.notifyNewSeasons &&
           other.imagesJson == this.imagesJson &&
           other.videosJson == this.videosJson &&
+          other.omdbRatingsJson == this.omdbRatingsJson &&
           other.recommendationsJson == this.recommendationsJson &&
           other.nextEpisodeToAirJson == this.nextEpisodeToAirJson &&
           other.lastEpisodeToAirJson == this.lastEpisodeToAirJson &&
@@ -1904,6 +1939,7 @@ class TmdbTitlesCompanion extends UpdateCompanion<TmdbTitleData> {
   final Value<bool> notifyNewSeasons;
   final Value<String?> imagesJson;
   final Value<String?> videosJson;
+  final Value<String?> omdbRatingsJson;
   final Value<String?> recommendationsJson;
   final Value<String?> nextEpisodeToAirJson;
   final Value<String?> lastEpisodeToAirJson;
@@ -1955,6 +1991,7 @@ class TmdbTitlesCompanion extends UpdateCompanion<TmdbTitleData> {
     this.notifyNewSeasons = const Value.absent(),
     this.imagesJson = const Value.absent(),
     this.videosJson = const Value.absent(),
+    this.omdbRatingsJson = const Value.absent(),
     this.recommendationsJson = const Value.absent(),
     this.nextEpisodeToAirJson = const Value.absent(),
     this.lastEpisodeToAirJson = const Value.absent(),
@@ -2007,6 +2044,7 @@ class TmdbTitlesCompanion extends UpdateCompanion<TmdbTitleData> {
     this.notifyNewSeasons = const Value.absent(),
     this.imagesJson = const Value.absent(),
     this.videosJson = const Value.absent(),
+    this.omdbRatingsJson = const Value.absent(),
     this.recommendationsJson = const Value.absent(),
     this.nextEpisodeToAirJson = const Value.absent(),
     this.lastEpisodeToAirJson = const Value.absent(),
@@ -2089,6 +2127,7 @@ class TmdbTitlesCompanion extends UpdateCompanion<TmdbTitleData> {
     Expression<bool>? notifyNewSeasons,
     Expression<String>? imagesJson,
     Expression<String>? videosJson,
+    Expression<String>? omdbRatingsJson,
     Expression<String>? recommendationsJson,
     Expression<String>? nextEpisodeToAirJson,
     Expression<String>? lastEpisodeToAirJson,
@@ -2143,6 +2182,7 @@ class TmdbTitlesCompanion extends UpdateCompanion<TmdbTitleData> {
       if (notifyNewSeasons != null) 'notify_new_seasons': notifyNewSeasons,
       if (imagesJson != null) 'images_json': imagesJson,
       if (videosJson != null) 'videos_json': videosJson,
+      if (omdbRatingsJson != null) 'omdb_ratings_json': omdbRatingsJson,
       if (recommendationsJson != null)
         'recommendations_json': recommendationsJson,
       if (nextEpisodeToAirJson != null)
@@ -2202,6 +2242,7 @@ class TmdbTitlesCompanion extends UpdateCompanion<TmdbTitleData> {
       Value<bool>? notifyNewSeasons,
       Value<String?>? imagesJson,
       Value<String?>? videosJson,
+      Value<String?>? omdbRatingsJson,
       Value<String?>? recommendationsJson,
       Value<String?>? nextEpisodeToAirJson,
       Value<String?>? lastEpisodeToAirJson,
@@ -2253,6 +2294,7 @@ class TmdbTitlesCompanion extends UpdateCompanion<TmdbTitleData> {
       notifyNewSeasons: notifyNewSeasons ?? this.notifyNewSeasons,
       imagesJson: imagesJson ?? this.imagesJson,
       videosJson: videosJson ?? this.videosJson,
+      omdbRatingsJson: omdbRatingsJson ?? this.omdbRatingsJson,
       recommendationsJson: recommendationsJson ?? this.recommendationsJson,
       nextEpisodeToAirJson: nextEpisodeToAirJson ?? this.nextEpisodeToAirJson,
       lastEpisodeToAirJson: lastEpisodeToAirJson ?? this.lastEpisodeToAirJson,
@@ -2382,6 +2424,9 @@ class TmdbTitlesCompanion extends UpdateCompanion<TmdbTitleData> {
     if (videosJson.present) {
       map['videos_json'] = Variable<String>(videosJson.value);
     }
+    if (omdbRatingsJson.present) {
+      map['omdb_ratings_json'] = Variable<String>(omdbRatingsJson.value);
+    }
     if (recommendationsJson.present) {
       map['recommendations_json'] = Variable<String>(recommendationsJson.value);
     }
@@ -2472,6 +2517,7 @@ class TmdbTitlesCompanion extends UpdateCompanion<TmdbTitleData> {
           ..write('notifyNewSeasons: $notifyNewSeasons, ')
           ..write('imagesJson: $imagesJson, ')
           ..write('videosJson: $videosJson, ')
+          ..write('omdbRatingsJson: $omdbRatingsJson, ')
           ..write('recommendationsJson: $recommendationsJson, ')
           ..write('nextEpisodeToAirJson: $nextEpisodeToAirJson, ')
           ..write('lastEpisodeToAirJson: $lastEpisodeToAirJson, ')
@@ -4773,6 +4819,7 @@ typedef $$TmdbTitlesTableCreateCompanionBuilder = TmdbTitlesCompanion Function({
   Value<bool> notifyNewSeasons,
   Value<String?> imagesJson,
   Value<String?> videosJson,
+  Value<String?> omdbRatingsJson,
   Value<String?> recommendationsJson,
   Value<String?> nextEpisodeToAirJson,
   Value<String?> lastEpisodeToAirJson,
@@ -4825,6 +4872,7 @@ typedef $$TmdbTitlesTableUpdateCompanionBuilder = TmdbTitlesCompanion Function({
   Value<bool> notifyNewSeasons,
   Value<String?> imagesJson,
   Value<String?> videosJson,
+  Value<String?> omdbRatingsJson,
   Value<String?> recommendationsJson,
   Value<String?> nextEpisodeToAirJson,
   Value<String?> lastEpisodeToAirJson,
@@ -4966,6 +5014,10 @@ class $$TmdbTitlesTableFilterComposer
 
   ColumnFilters<String> get videosJson => $composableBuilder(
       column: $table.videosJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get omdbRatingsJson => $composableBuilder(
+      column: $table.omdbRatingsJson,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get recommendationsJson => $composableBuilder(
       column: $table.recommendationsJson,
@@ -5146,6 +5198,10 @@ class $$TmdbTitlesTableOrderingComposer
   ColumnOrderings<String> get videosJson => $composableBuilder(
       column: $table.videosJson, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get omdbRatingsJson => $composableBuilder(
+      column: $table.omdbRatingsJson,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get recommendationsJson => $composableBuilder(
       column: $table.recommendationsJson,
       builder: (column) => ColumnOrderings(column));
@@ -5309,6 +5365,9 @@ class $$TmdbTitlesTableAnnotationComposer
   GeneratedColumn<String> get videosJson => $composableBuilder(
       column: $table.videosJson, builder: (column) => column);
 
+  GeneratedColumn<String> get omdbRatingsJson => $composableBuilder(
+      column: $table.omdbRatingsJson, builder: (column) => column);
+
   GeneratedColumn<String> get recommendationsJson => $composableBuilder(
       column: $table.recommendationsJson, builder: (column) => column);
 
@@ -5413,6 +5472,7 @@ class $$TmdbTitlesTableTableManager extends RootTableManager<
             Value<bool> notifyNewSeasons = const Value.absent(),
             Value<String?> imagesJson = const Value.absent(),
             Value<String?> videosJson = const Value.absent(),
+            Value<String?> omdbRatingsJson = const Value.absent(),
             Value<String?> recommendationsJson = const Value.absent(),
             Value<String?> nextEpisodeToAirJson = const Value.absent(),
             Value<String?> lastEpisodeToAirJson = const Value.absent(),
@@ -5465,6 +5525,7 @@ class $$TmdbTitlesTableTableManager extends RootTableManager<
             notifyNewSeasons: notifyNewSeasons,
             imagesJson: imagesJson,
             videosJson: videosJson,
+            omdbRatingsJson: omdbRatingsJson,
             recommendationsJson: recommendationsJson,
             nextEpisodeToAirJson: nextEpisodeToAirJson,
             lastEpisodeToAirJson: lastEpisodeToAirJson,
@@ -5517,6 +5578,7 @@ class $$TmdbTitlesTableTableManager extends RootTableManager<
             Value<bool> notifyNewSeasons = const Value.absent(),
             Value<String?> imagesJson = const Value.absent(),
             Value<String?> videosJson = const Value.absent(),
+            Value<String?> omdbRatingsJson = const Value.absent(),
             Value<String?> recommendationsJson = const Value.absent(),
             Value<String?> nextEpisodeToAirJson = const Value.absent(),
             Value<String?> lastEpisodeToAirJson = const Value.absent(),
@@ -5569,6 +5631,7 @@ class $$TmdbTitlesTableTableManager extends RootTableManager<
             notifyNewSeasons: notifyNewSeasons,
             imagesJson: imagesJson,
             videosJson: videosJson,
+            omdbRatingsJson: omdbRatingsJson,
             recommendationsJson: recommendationsJson,
             nextEpisodeToAirJson: nextEpisodeToAirJson,
             lastEpisodeToAirJson: lastEpisodeToAirJson,

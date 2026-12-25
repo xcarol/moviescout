@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/core/theme/custom_colors.dart';
@@ -112,10 +111,14 @@ class _TitleDetailsState extends State<TitleDetails> {
         if (_isUpdatingRatings) {
           if (updated.imdbId.isNotEmpty) {
             final ratings = await OmdbService().getRatings(updated.imdbId);
-            updated.omdbRatingsJson = jsonEncode(ratings);
+            if (ratings != null) {
+              updated.omdbRatings = ratings;
+            }
             if (mounted) {
               setState(() {
-                _omdbRatings = ratings;
+                if (ratings != null) {
+                  _omdbRatings = ratings;
+                }
                 _isUpdatingRatings = false;
               });
             }

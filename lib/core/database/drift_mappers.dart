@@ -44,6 +44,7 @@ class DriftMapper {
       ..notifyNewSeasons = data.notifyNewSeasons
       ..imagesJson = data.imagesJson
       ..videosJson = data.videosJson
+      ..omdbRatingsJson = data.omdbRatingsJson
       ..recommendationsJson = data.recommendationsJson
       ..nextEpisodeToAirJson = data.nextEpisodeToAirJson
       ..lastEpisodeToAirJson = data.lastEpisodeToAirJson
@@ -98,6 +99,7 @@ class DriftMapper {
       notifyNewSeasons: Value(domainObj.notifyNewSeasons),
       imagesJson: Value(domainObj.imagesJson),
       videosJson: Value(domainObj.videosJson),
+      omdbRatingsJson: Value(domainObj.omdbRatingsJson),
       recommendationsJson: Value(domainObj.recommendationsJson),
       nextEpisodeToAirJson: Value(domainObj.nextEpisodeToAirJson),
       lastEpisodeToAirJson: Value(domainObj.lastEpisodeToAirJson),
