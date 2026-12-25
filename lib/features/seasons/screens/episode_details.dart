@@ -471,6 +471,7 @@ class _EpisodeDetailsState extends State<EpisodeDetails> {
                   widget.title,
                   type,
                   widget.tmdbListService,
+                  episode: episode,
                 );
               },
               child: Text(
