@@ -50,13 +50,22 @@ class _TitlePeopleListState extends State<TitlePeopleList> {
 
   @override
   Widget build(BuildContext context) {
-    final titleType = widget.type == PersonAttributes.cast
-        ? AppLocalizations.of(context)!.cast
-        : AppLocalizations.of(context)!.crew;
+    final loc = AppLocalizations.of(context)!;
+    final titleType =
+        widget.type == PersonAttributes.cast ? loc.cast : loc.crew;
+
+    String appBarTitle = widget.title.name;
+    if (widget.episode != null) {
+      appBarTitle +=
+          ' - ${loc.seasonLabel(widget.episode!.seasonNumber)}, ${loc.episodeLabel(widget.episode!.episodeNumber)}';
+    } else if (widget.season != null) {
+      appBarTitle += ' - ${loc.seasonLabel(widget.season!.seasonNumber)}';
+    }
+    appBarTitle += ' - $titleType';
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.title.name} - $titleType'),
+        title: Text(appBarTitle),
       ),
       body: SafeArea(
         top: false,

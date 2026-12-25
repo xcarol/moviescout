@@ -9,7 +9,7 @@ import 'package:moviescout/core/utils/app_constants.dart';
 class OmdbService {
   static final Map<String, List<Map<String, dynamic>>> _cache = {};
 
-  Future<List<Map<String, dynamic>>> getRatings(String imdbId) async {
+  Future<List<Map<String, dynamic>>?> getRatings(String imdbId) async {
     if (imdbId.isEmpty) return [];
     if (_cache.containsKey(imdbId)) return _cache[imdbId]!;
 
@@ -18,7 +18,7 @@ class OmdbService {
       if (kDebugMode) {
         print('OMDB_API_KEY is not set in .env');
       }
-      return [];
+      return null;
     }
 
     final uri =
@@ -30,8 +30,10 @@ class OmdbService {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
-        if (data['Response'] == 'True' && data['Ratings'] is List) {
-          final ratings = List<Map<String, dynamic>>.from(data['Ratings']);
+        if (data['Response'] == 'True') {
+          final ratings = data['Ratings'] is List
+              ? List<Map<String, dynamic>>.from(data['Ratings'])
+              : <Map<String, dynamic>>[];
           _cache[imdbId] = ratings;
           return ratings;
         }
@@ -47,6 +49,6 @@ class OmdbService {
       );
     }
 
-    return [];
+    return null;
   }
 }

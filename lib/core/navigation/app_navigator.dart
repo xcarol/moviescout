@@ -125,14 +125,18 @@ extension AppNavigatorExtension on BuildContext {
   Future<T?> toTitlePeopleList<T>(
     TmdbTitle title,
     String type,
-    TmdbTitleListService tmdbListService,
-  ) {
+    TmdbTitleListService tmdbListService, {
+    TmdbSeason? season,
+    TmdbEpisode? episode,
+  }) {
     return AppNavigator.push<T>(
       this,
       TitlePeopleList(
         title: title,
         type: type,
         tmdbListService: tmdbListService,
+        season: season,
+        episode: episode,
       ),
     );
   }

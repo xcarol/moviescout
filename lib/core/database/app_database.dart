@@ -20,7 +20,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -53,6 +53,9 @@ class AppDatabase extends _$AppDatabase {
         }
         if (from < 4) {
           await m.addColumn(titleComments, titleComments.isPublic);
+        }
+        if (from < 5) {
+          await m.addColumn(tmdbTitles, tmdbTitles.omdbRatingsJson);
         }
       },
       beforeOpen: (details) async {
