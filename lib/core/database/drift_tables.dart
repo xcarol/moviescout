@@ -85,6 +85,7 @@ class TmdbTitles extends Table {
 
   TextColumn get imagesJson => text().nullable()();
   TextColumn get videosJson => text().nullable()();
+  TextColumn get omdbRatingsJson => text().nullable()();
   TextColumn get recommendationsJson => text().nullable()();
   TextColumn get nextEpisodeToAirJson => text().nullable()();
   TextColumn get lastEpisodeToAirJson => text().nullable()();

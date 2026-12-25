@@ -244,6 +244,11 @@ class TmdbTitle implements TmdbItem {
     return const [];
   }
 
+  set omdbRatings(List<Map<String, dynamic>> value) {
+    omdbRatingsJson = jsonEncode(value);
+    _omdbRatingsCache = value;
+  }
+
   void _clearCaches() {
     _externalIdsCache = null;
     _recommendationsCache = null;
