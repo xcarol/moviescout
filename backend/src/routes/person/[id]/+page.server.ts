@@ -15,8 +15,19 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		error(404, 'Not found');
 	}
 
+	const seo = buildPersonSeo(person);
+
 	return {
-		person,
-		seo: buildPersonSeo(person)
+		person: {
+			...person,
+			alsoKnownAs: [],
+			images: person.images.slice(0, 10),
+			taggedImages: person.taggedImages.slice(0, 10),
+			castCredits: person.castCredits.slice(0, 24),
+			crewCredits: person.crewCredits.slice(0, 24)
+		},
+		totalCastCount: person.castCredits.length,
+		totalCrewCount: person.crewCredits.length,
+		seo
 	};
 };

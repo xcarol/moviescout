@@ -17,10 +17,16 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	const initialRole: 'cast' | 'crew' =
 		url.searchParams.get('role') === 'crew' ? 'crew' : 'cast';
+	const seo = buildTitleCreditsSeo(details, locals.locale, initialRole);
 
 	return {
-		details,
+		details: {
+			id: details.id,
+			title: details.title,
+			cast: details.cast,
+			crew: details.crew
+		},
 		initialRole,
-		seo: buildTitleCreditsSeo(details, locals.locale, initialRole)
+		seo
 	};
 };

@@ -62,7 +62,7 @@ export interface TitleSummary {
 	releaseDate: string;
 	voteAverage: number;
 	voteCount: number;
-	overview: string;
+	overview?: string;
 	genreIds: number[];
 }
 
@@ -70,7 +70,7 @@ export interface SeasonSummary {
 	id: number;
 	seasonNumber: number;
 	name: string;
-	overview: string;
+	overview?: string;
 	posterPath: string | null;
 	airDate: string;
 	episodeCount: number;

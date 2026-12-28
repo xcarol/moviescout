@@ -118,7 +118,6 @@ export async function getTitleDetails(
 					id: Number(s.id ?? 0),
 					seasonNumber: Number(s.season_number ?? 0),
 					name: String(s.name ?? ''),
-					overview: String(s.overview ?? ''),
 					posterPath: s.poster_path ? String(s.poster_path) : null,
 					airDate: String(s.air_date ?? ''),
 					episodeCount: Number(s.episode_count ?? 0),

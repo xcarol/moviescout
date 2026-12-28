@@ -1,3 +1,4 @@
+import { selectDetailCrew } from '$lib/utils/credits';
 import type { SupportedLocale } from '$lib/i18n';
 import type { MediaType } from '$lib/types/tmdb';
 import type { TitleComment } from '$lib/types/user';
@@ -31,11 +32,18 @@ export async function loadTitleRoute(
 		error(404, 'Not found');
 	}
 
-	details.omdbRatings = options?.skipOmdb ? [] : await getOmdbRatings(details.imdbId);
+	const seo = buildTitleSeo(details);
+	const omdbRatings = options?.skipOmdb ? [] : await getOmdbRatings(details.imdbId);
 
 	return {
-		details,
+		details: {
+			...details,
+			cast: details.cast.slice(0, 20),
+			crew: selectDetailCrew(details.crew, 20),
+			recommendations: details.recommendations.slice(0, 20),
+			omdbRatings
+		},
 		comments,
-		seo: buildTitleSeo(details)
+		seo
 	};
 }

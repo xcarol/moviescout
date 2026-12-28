@@ -147,7 +147,7 @@
 		{/snippet}
 		<section class="section-block">
 			<HorizontalRail
-				title={`${t(data.locale, 'cast')} (${person.castCredits.length})`}
+				title={`${t(data.locale, 'cast')} (${data.totalCastCount})`}
 				action={seeAllPersonCast}
 			>
 				{#each person.castCredits.slice(0, 24) as credit (`cast-${credit.mediaType}-${credit.id}`)}
@@ -165,7 +165,7 @@
 		{/snippet}
 		<section class="section-block">
 			<HorizontalRail
-				title={`${t(data.locale, 'crew')} (${person.crewCredits.length})`}
+				title={`${t(data.locale, 'crew')} (${data.totalCrewCount})`}
 				action={seeAllPersonCrew}
 			>
 				{#each person.crewCredits.slice(0, 24) as credit (`crew-${credit.mediaType}-${credit.id}`)}
