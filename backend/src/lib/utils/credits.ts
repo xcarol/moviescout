@@ -51,3 +51,30 @@ export function getPrimaryHeaderCredit(crew: PersonSummary[]): {
 
 	return null;
 }
+
+export function selectDetailCrew(crew: PersonSummary[], railLimit = 20): PersonSummary[] {
+	const selected: PersonSummary[] = [];
+	const seenIds = new Set<number>();
+
+	const add = (member: PersonSummary) => {
+		if (!seenIds.has(member.id)) {
+			seenIds.add(member.id);
+			selected.push(member);
+		}
+	};
+
+	for (const member of crew.slice(0, railLimit)) {
+		add(member);
+	}
+	for (const member of getDirectors(crew)) {
+		add(member);
+	}
+	for (const member of getCreators(crew)) {
+		add(member);
+	}
+	for (const member of getWriters(crew)) {
+		add(member);
+	}
+
+	return selected;
+}

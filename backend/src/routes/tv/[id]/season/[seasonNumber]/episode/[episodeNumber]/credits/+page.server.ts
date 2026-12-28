@@ -30,10 +30,20 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	const initialRole: 'cast' | 'crew' =
 		url.searchParams.get('role') === 'crew' ? 'crew' : 'cast';
+	const seo = buildEpisodeCreditsSeo(episode, locals.locale, initialRole);
 
 	return {
-		episode,
+		episode: {
+			tvId: episode.tvId,
+			seriesName: episode.seriesName,
+			seasonNumber: episode.seasonNumber,
+			seasonName: episode.seasonName,
+			episodeNumber: episode.episodeNumber,
+			name: episode.name,
+			cast: episode.cast,
+			crew: episode.crew
+		},
 		initialRole,
-		seo: buildEpisodeCreditsSeo(episode, locals.locale, initialRole)
+		seo
 	};
 };

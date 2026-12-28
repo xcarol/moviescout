@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { selectDetailCrew } from '$lib/utils/credits';
 import { parseTmdbId } from '$lib/server/core/tmdb-client';
 import { buildSeasonSeo } from '$lib/server/seasons/season-seo';
 import { getSeasonDetails, parseSeasonNumber } from '$lib/server/seasons/tmdb-seasons';
@@ -16,8 +17,14 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		error(404, 'Not found');
 	}
 
+	const seo = buildSeasonSeo(season);
+
 	return {
-		season,
-		seo: buildSeasonSeo(season)
+		season: {
+			...season,
+			cast: [],
+			crew: selectDetailCrew(season.crew, 0)
+		},
+		seo
 	};
 };

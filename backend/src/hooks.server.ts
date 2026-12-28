@@ -92,6 +92,44 @@ function hasCustomPreferences(
 	);
 }
 
+const PRIVATE_ROUTE_PREFIXES = [
+	'/auth',
+	'/login',
+	'/watchlist',
+	'/rates',
+	'/following',
+	'/settings'
+];
+
+const CATALOG_ROUTE_PREFIXES = ['/movie/', '/tv/', '/person/', '/collection/'];
+
+function normalizeRoutePath(pathname: string): string {
+	if (pathname === '/__data.json') return '/';
+	return pathname.endsWith('/__data.json') ? pathname.slice(0, -'/__data.json'.length) : pathname;
+}
+
+function matchesRoutePrefix(pathname: string, prefix: string): boolean {
+	return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+function resolvePublicCacheControl(pathname: string): string | null {
+	const routePath = normalizeRoutePath(pathname);
+
+	if (PRIVATE_ROUTE_PREFIXES.some((prefix) => matchesRoutePrefix(routePath, prefix))) {
+		return null;
+	}
+	if (routePath.startsWith('/user/')) {
+		return 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600';
+	}
+	if (matchesRoutePrefix(routePath, '/discover') || matchesRoutePrefix(routePath, '/search')) {
+		return 'public, max-age=120, s-maxage=1800, stale-while-revalidate=86400';
+	}
+	if (routePath === '/' || CATALOG_ROUTE_PREFIXES.some((prefix) => routePath.startsWith(prefix))) {
+		return 'public, max-age=300, s-maxage=21600, stale-while-revalidate=86400';
+	}
+	return 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400';
+}
+
 function applyCacheControl(event: RequestEvent, response: Response, isPersonalized: boolean): void {
 	if (event.url.pathname.startsWith('/api/') || response.headers.has('cache-control')) {
 		return;
@@ -100,13 +138,23 @@ function applyCacheControl(event: RequestEvent, response: Response, isPersonaliz
 		response.headers.set('cache-control', 'private, no-store');
 		return;
 	}
-	const isHtml = response.headers.get('content-type')?.includes('text/html');
-	if (response.status === 200 && isHtml) {
-		response.headers.set(
-			'cache-control',
-			'public, s-maxage=1800, stale-while-revalidate=86400'
-		);
+	const contentType = response.headers.get('content-type') ?? '';
+	const isHtml = contentType.includes('text/html');
+	const isSvelteData =
+		event.url.pathname.endsWith('/__data.json') && contentType.includes('application/json');
+	if (!isHtml && !isSvelteData) {
+		return;
+	}
+	if (response.status === 200) {
+		const policy = resolvePublicCacheControl(event.url.pathname);
+		if (!policy) {
+			response.headers.set('cache-control', 'private, no-store');
+			return;
+		}
+		response.headers.set('cache-control', policy);
 		response.headers.append('vary', 'Accept-Language');
+	} else if (response.status === 404) {
+		response.headers.set('cache-control', 'public, s-maxage=3600');
 	}
 }
 
