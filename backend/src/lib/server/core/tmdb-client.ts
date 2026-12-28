@@ -252,7 +252,6 @@ export function toTitleSummary(raw: RawRecord, forcedMediaType?: MediaType): Tit
 		releaseDate: String(raw.release_date ?? raw.first_air_date ?? ''),
 		voteAverage: Number(raw.vote_average ?? 0),
 		voteCount: Number(raw.vote_count ?? 0),
-		overview: String(raw.overview ?? ''),
 		genreIds: Array.isArray(raw.genre_ids)
 			? raw.genre_ids.map((id: unknown) => Number(id)).filter((id: number) => !Number.isNaN(id))
 			: []

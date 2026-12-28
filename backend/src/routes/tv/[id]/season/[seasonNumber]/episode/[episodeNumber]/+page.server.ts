@@ -27,8 +27,14 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		error(404, 'Not found');
 	}
 
+	const seo = buildEpisodeSeo(episode);
+
 	return {
-		episode,
-		seo: buildEpisodeSeo(episode)
+		episode: {
+			...episode,
+			cast: episode.cast.slice(0, 20),
+			crew: episode.crew.slice(0, 20)
+		},
+		seo
 	};
 };
