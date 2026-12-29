@@ -4,6 +4,7 @@
 	import HorizontalRail from '$lib/components/core/HorizontalRail.svelte';
 	import PosterImage from '$lib/components/core/PosterImage.svelte';
 	import SeoHead from '$lib/components/core/SeoHead.svelte';
+	import UsernameDialog from '$lib/components/settings/UsernameDialog.svelte';
 	import TitleChip from '$lib/components/titles/TitleChip.svelte';
 	import { SITE_URL } from '$lib/constants/urls';
 	import { t } from '$lib/i18n';
@@ -21,6 +22,8 @@
 
 	let retrying = $state(false);
 	let togglingFollow = $state(false);
+	let savingUsername = $state(false);
+	let usernameDialog: UsernameDialog | undefined = $state();
 
 	const profile = $derived(data.userDetails.profile);
 	const isSelf = $derived(data.userDetails.isSelf);
@@ -104,6 +107,26 @@
 		}
 	}
 
+	async function handleSaveUsername(nextUsername: string): Promise<boolean> {
+		if (savingUsername) return false;
+		savingUsername = true;
+		try {
+			const response = await fetch('/api/user/profile', {
+				method: 'PATCH',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ username: nextUsername })
+			});
+			if (!response.ok) return false;
+			showSnackBar(t(data.locale, 'usernameUpdatedSuccess'));
+			await invalidateAll();
+			return true;
+		} catch {
+			return false;
+		} finally {
+			savingUsername = false;
+		}
+	}
+
 	async function handleRetry() {
 		if (retrying) return;
 		retrying = true;
@@ -138,9 +161,36 @@
 			/>
 		</div>
 
-		<h1 class="profile-name">
-			{profile ? displayName : t(data.locale, 'user')}
-		</h1>
+		<div class="profile-name-row">
+			<h1 class="profile-name">
+				{profile ? displayName : t(data.locale, 'user')}
+			</h1>
+			{#if isSelf}
+				<button
+					type="button"
+					class="edit-name-btn"
+					aria-label={t(data.locale, 'editUsernameTitle')}
+					title={t(data.locale, 'editUsernameTitle')}
+					disabled={savingUsername}
+					onclick={() => usernameDialog?.open()}
+				>
+					<svg
+						viewBox="0 0 24 24"
+						width="18"
+						height="18"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M12 20h9" />
+						<path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+					</svg>
+				</button>
+			{/if}
+		</div>
 
 		{#if canViewContent}
 			<div class="counts-row">
@@ -343,6 +393,16 @@
 	{/if}
 </article>
 
+{#if isSelf}
+	<UsernameDialog
+		bind:this={usernameDialog}
+		locale={data.locale}
+		currentUsername={profile?.username ?? ''}
+		saving={savingUsername}
+		onSave={handleSaveUsername}
+	/>
+{/if}
+
 <style>
 	.profile-page {
 		display: flex;
@@ -368,10 +428,45 @@
 		flex-shrink: 0;
 	}
 
+	.profile-name-row {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-xs);
+		max-inline-size: 100%;
+	}
+
 	.profile-name {
 		font-size: var(--text-title-lg);
 		font-weight: 700;
 		color: var(--color-text);
+	}
+
+	.edit-name-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 34px;
+		block-size: 34px;
+		border: none;
+		border-radius: var(--radius-full);
+		background: transparent;
+		color: var(--color-text-muted);
+		cursor: pointer;
+		flex-shrink: 0;
+		transition:
+			color 150ms ease,
+			background-color 150ms ease;
+	}
+
+	.edit-name-btn:hover:not(:disabled) {
+		color: var(--color-primary);
+		background-color: var(--color-surface-elevated);
+	}
+
+	.edit-name-btn:disabled {
+		opacity: 0.6;
+		cursor: wait;
 	}
 
 	.counts-row {

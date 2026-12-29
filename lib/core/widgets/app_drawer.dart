@@ -6,8 +6,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:moviescout/core/navigation/app_navigator.dart';
+import 'package:moviescout/features/auth/models/user_profile.dart';
 import 'package:moviescout/features/auth/services/supabase_auth_service.dart';
-import 'package:moviescout/features/settings/widgets/username_dialog.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:provider/provider.dart';
 import 'package:moviescout/core/utils/snack_bar.dart';
@@ -94,25 +94,25 @@ class AppDrawer extends StatelessWidget {
 
     userName ??= AppLocalizations.of(context)!.anonymousUser;
 
-    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final isLoggedIn = supabaseAuth.isLoggedIn;
+    final currentUser = supabaseAuth.currentUser;
 
     return DrawerHeader(
       padding: EdgeInsets.zero,
       margin: EdgeInsets.zero,
       child: InkWell(
-        onTap: isLoggedIn
-            ? () async {
+        onTap: currentUser != null
+            ? () {
                 final navigator = Navigator.of(context);
                 navigator.pop();
-                final updated = await UsernameDialog.show(
-                  navigator.context,
-                  initialUsername: supabaseAuth.username,
+                navigator.context.toUserDetails(
+                  UserProfile(
+                    id: currentUser.id,
+                    username: supabaseAuth.username,
+                    avatarUrl: avatarUrl,
+                    isPublic: supabaseAuth.isPublicProfile,
+                  ),
                 );
-                if (updated) {
-                  SnackMessage.showSnackBar(l10n.usernameUpdatedSuccess);
-                }
               }
             : null,
         child: Padding(
@@ -140,24 +140,10 @@ class AppDrawer extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      userName,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  if (isLoggedIn) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    Icon(
-                      Icons.edit_outlined,
-                      size: 16,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ],
-                ],
+              Text(
+                userName,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge,
               ),
             ],
           ),
