@@ -903,5 +903,67 @@
   "makeCommentPublic": "Tornar público",
   "@makeCommentPublic": {},
   "makeCommentPrivate": "Tornar privado",
-  "@makeCommentPrivate": {}
+  "@makeCommentPrivate": {},
+  "loginOrDivider": "ou",
+  "@loginOrDivider": {},
+  "emailAddressLabel": "E-mail",
+  "@emailAddressLabel": {},
+  "emailAddressHint": "nome@exemplo.com",
+  "@emailAddressHint": {},
+  "emailInvalidError": "Digite um e-mail válido.",
+  "@emailInvalidError": {},
+  "otpSendCodeButton": "Enviar código",
+  "@otpSendCodeButton": {},
+  "otpCodeLabel": "Código de verificação",
+  "@otpCodeLabel": {},
+  "otpCodeSentMessage": "Enviamos um código de 8 dígitos para {email}.",
+  "@otpCodeSentMessage": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "otpVerifyButton": "Verificar e entrar",
+  "@otpVerifyButton": {},
+  "otpResendButton": "Reenviar código",
+  "@otpResendButton": {},
+  "otpResendCooldown": "Reenviar em {seconds} s",
+  "@otpResendCooldown": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "otpChangeEmailButton": "Alterar e-mail",
+  "@otpChangeEmailButton": {},
+  "otpInvalidCodeError": "O código é inválido ou expirou.",
+  "@otpInvalidCodeError": {},
+  "otpSendFailedError": "Não foi possível enviar o código. Tente novamente mais tarde.",
+  "@otpSendFailedError": {},
+  "otpRateLimitError": "Muitas tentativas. Aguarde um momento antes de tentar novamente.",
+  "@otpRateLimitError": {},
+  "editUsernameTitle": "Nome de usuário",
+  "@editUsernameTitle": {},
+  "editUsernameHint": "Como outros usuários verão você",
+  "@editUsernameHint": {},
+  "usernameInvalidError": "Digite um nome de usuário válido (máx. 50 caracteres).",
+  "@usernameInvalidError": {},
+  "usernameUpdatedSuccess": "Nome de usuário atualizado",
+  "@usernameUpdatedSuccess": {},
+  "usernameNotSet": "Não definido",
+  "@usernameNotSet": {},
+  "otpEmailSubject": "Seu código de acesso ao MovieScout: {code}",
+  "@otpEmailSubject": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "otpEmailHeading": "Código de verificação",
+  "@otpEmailHeading": {},
+  "otpEmailIntro": "Digite este código de 8 dígitos no MovieScout para entrar:",
+  "@otpEmailIntro": {},
+  "otpEmailExpiry": "Este código expirará em breve. Se você não solicitou este e-mail, pode ignorá-lo.",
+  "@otpEmailExpiry": {},
+  "otpEmailFooter": "A equipe do MovieScout",
+  "@otpEmailFooter": {},
+  "otpEmailMadeIn": "Feito com ❤️ em Barcelona",
+  "@otpEmailMadeIn": {}
 }
