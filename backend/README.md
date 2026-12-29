@@ -34,6 +34,7 @@ This directory contains the **SvelteKit (Svelte 5) + TypeScript** web companion 
    - `POST /api/auth/otp/send` & `POST /api/auth/otp/verify` — Passwordless 8-digit Email OTP login and session cookie creation (`@supabase/ssr`)
    - `POST /api/auth/email-hook` — Supabase *Send Email* Auth Hook receiver (Standard Webhooks HMAC-SHA256 verification) rendering localized 8-digit OTP emails in all 11 languages from the synced `.arb` files via SMTP (`nodemailer`)
    - `PATCH /api/user/profile` — Authenticated profile username and visibility (`is_public`) mutations
+   - `POST|DELETE /api/user/avatar` — Authenticated custom avatar upload (magic-byte/size validated, stored in Supabase Storage `avatars` bucket with 1-year cache) and removal
    - `GET|POST|DELETE /api/user/follows` — Authenticated followed users list, follow, and unfollow mutations
    - `GET /api/users/search` — Authenticated search over public user profiles (`is_public = true`)
    - `GET|PUT|DELETE /api/user/comments` — Public/own title comments fetch and authenticated upsert/delete mutations

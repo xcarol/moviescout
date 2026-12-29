@@ -9,6 +9,12 @@ export const DELETE: RequestHandler = async ({ locals }) => {
 	}
 
 	try {
+		const userId = locals.user.id;
+		await locals.supabase.storage
+			.from('avatars')
+			.remove([`${userId}/avatar.webp`, `${userId}/avatar.png`, `${userId}/avatar.jpg`])
+			.catch(() => {});
+
 		const { error } = await locals.supabase.rpc('delete_user_account');
 		if (error) {
 			return json({ error: 'Failed to delete account' }, { status: 500, headers: NO_STORE_HEADERS });

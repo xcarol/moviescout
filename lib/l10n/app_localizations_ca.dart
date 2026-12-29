@@ -1438,4 +1438,28 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get otpEmailMadeIn => 'Fet amb ❤️ des de Barcelona';
+
+  @override
+  String get avatarChangeButton => 'Canvia la foto';
+
+  @override
+  String get avatarRemoveButton => 'Elimina la foto';
+
+  @override
+  String get avatarUpdatedSuccess => 'Foto de perfil actualitzada';
+
+  @override
+  String get avatarRemovedSuccess => 'Foto de perfil eliminada';
+
+  @override
+  String get avatarUploadError =>
+      'No s\'ha pogut actualitzar la foto de perfil.';
+
+  @override
+  String get avatarTooLargeError =>
+      'La imatge és massa gran (màx. 200 KB després de comprimir).';
+
+  @override
+  String get avatarInvalidTypeError =>
+      'Format d\'imatge no compatible. Usa JPG, PNG o WebP.';
 }

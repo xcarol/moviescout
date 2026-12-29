@@ -965,5 +965,19 @@
   "otpEmailFooter": "A equipe do MovieScout",
   "@otpEmailFooter": {},
   "otpEmailMadeIn": "Feito com ❤️ em Barcelona",
-  "@otpEmailMadeIn": {}
+  "@otpEmailMadeIn": {},
+  "avatarChangeButton": "Alterar foto",
+  "@avatarChangeButton": {},
+  "avatarRemoveButton": "Remover foto",
+  "@avatarRemoveButton": {},
+  "avatarUpdatedSuccess": "Foto de perfil atualizada",
+  "@avatarUpdatedSuccess": {},
+  "avatarRemovedSuccess": "Foto de perfil removida",
+  "@avatarRemovedSuccess": {},
+  "avatarUploadError": "Não foi possível atualizar a foto de perfil.",
+  "@avatarUploadError": {},
+  "avatarTooLargeError": "A imagem é muito grande (máx. 200 KB após compactação).",
+  "@avatarTooLargeError": {},
+  "avatarInvalidTypeError": "Formato de imagem não suportado. Use JPG, PNG ou WebP.",
+  "@avatarInvalidTypeError": {}
 }

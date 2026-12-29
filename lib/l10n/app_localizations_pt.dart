@@ -1437,6 +1437,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get otpEmailMadeIn => 'Feito com ❤️ em Barcelona';
+
+  @override
+  String get avatarChangeButton => 'Alterar foto';
+
+  @override
+  String get avatarRemoveButton => 'Remover foto';
+
+  @override
+  String get avatarUpdatedSuccess => 'Foto de perfil atualizada';
+
+  @override
+  String get avatarRemovedSuccess => 'Foto de perfil removida';
+
+  @override
+  String get avatarUploadError =>
+      'Não foi possível atualizar a foto de perfil.';
+
+  @override
+  String get avatarTooLargeError =>
+      'A imagem é muito grande (máx. 200 KB após compactação).';
+
+  @override
+  String get avatarInvalidTypeError =>
+      'Formato de imagem não suportado. Use JPG, PNG ou WebP.';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2871,4 +2895,28 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get otpEmailMadeIn => 'Feito com ❤️ a partir de Barcelona';
+
+  @override
+  String get avatarChangeButton => 'Alterar foto';
+
+  @override
+  String get avatarRemoveButton => 'Remover foto';
+
+  @override
+  String get avatarUpdatedSuccess => 'Foto de perfil atualizada';
+
+  @override
+  String get avatarRemovedSuccess => 'Foto de perfil removida';
+
+  @override
+  String get avatarUploadError =>
+      'Não foi possível atualizar a foto de perfil.';
+
+  @override
+  String get avatarTooLargeError =>
+      'A imagem é demasiado grande (máx. 200 KB após compressão).';
+
+  @override
+  String get avatarInvalidTypeError =>
+      'Formato de imagem não suportado. Utilize JPG, PNG ou WebP.';
 }

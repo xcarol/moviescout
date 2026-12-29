@@ -1435,4 +1435,27 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get otpEmailMadeIn => '❤️-z egina Bartzelonatik';
+
+  @override
+  String get avatarChangeButton => 'Aldatu argazkia';
+
+  @override
+  String get avatarRemoveButton => 'Kendu argazkia';
+
+  @override
+  String get avatarUpdatedSuccess => 'Profileko argazkia eguneratuta';
+
+  @override
+  String get avatarRemovedSuccess => 'Profileko argazkia kenduta';
+
+  @override
+  String get avatarUploadError => 'Ezin izan da profileko argazkia eguneratu.';
+
+  @override
+  String get avatarTooLargeError =>
+      'Irudia handiegia da (gehienez 200 KB konprimitu ondoren).';
+
+  @override
+  String get avatarInvalidTypeError =>
+      'Irudi-formatu bateraezina. Erabili JPG, PNG edo WebP.';
 }
