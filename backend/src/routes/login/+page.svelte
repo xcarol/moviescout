@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import SeoHead from '$lib/components/core/SeoHead.svelte';
 	import {
 		GOOGLE_LOGO_ASSET,
@@ -101,9 +101,9 @@
 			const payload = (await response.json().catch(() => ({}))) as { error?: string };
 
 			if (response.ok) {
+				const target = data.next || '/watchlist';
 				showSnackBar(t(data.locale, 'loginSuccess'));
-				await invalidateAll();
-				await goto(data.next);
+				await goto(target, { invalidateAll: true });
 			} else if (response.status === 429 || payload.error === 'rate_limited') {
 				errorMessage = t(data.locale, 'otpRateLimitError');
 			} else {
@@ -443,27 +443,33 @@
 	.otp-actions {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: var(--space-xs);
+		align-items: stretch;
+		gap: var(--space-sm);
 	}
 
 	.link-btn {
-		min-block-size: 36px;
-		padding: var(--space-xs) var(--space-md);
-		border: none;
+		inline-size: 100%;
+		min-block-size: 40px;
+		padding: var(--space-sm) var(--space-lg);
+		border: 1px solid var(--color-outline);
 		border-radius: var(--radius-full);
-		background: transparent;
-		color: var(--color-primary);
+		background-color: var(--color-surface-elevated);
+		color: var(--color-text);
 		font-size: var(--text-body-md);
 		font-weight: 600;
 		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			border-color 150ms ease;
 	}
 
 	.link-btn:hover:not(:disabled) {
-		background-color: var(--color-surface);
+		background-color: var(--color-secondary);
+		border-color: var(--color-outline);
 	}
 
 	.link-btn:disabled {
+		opacity: 0.55;
 		color: var(--color-text-muted);
 		cursor: not-allowed;
 	}

@@ -912,7 +912,7 @@
   "@emailAddressHint": {},
   "emailInvalidError": "Introduza um e-mail válido.",
   "@emailInvalidError": {},
-  "otpSendCodeButton": "Enviar código",
+  "otpSendCodeButton": "Receber código por e-mail",
   "@otpSendCodeButton": {},
   "otpCodeLabel": "Código de verificação",
   "@otpCodeLabel": {},

@@ -7,6 +7,8 @@ import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:moviescout/core/navigation/app_navigator.dart';
 import 'package:moviescout/features/auth/services/supabase_auth_service.dart';
+import 'package:moviescout/features/settings/widgets/username_dialog.dart';
+import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:provider/provider.dart';
 import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -92,40 +94,73 @@ class AppDrawer extends StatelessWidget {
 
     userName ??= AppLocalizations.of(context)!.anonymousUser;
 
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isLoggedIn = supabaseAuth.isLoggedIn;
+
     return DrawerHeader(
-      padding: const EdgeInsets.all(0),
-      margin: const EdgeInsets.all(0),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              backgroundColor: Colors.transparent,
-              child: ClipOval(
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: AppPosterImage(
-                    imageUrl: avatarUrl,
-                    fallbackType: PosterFallbackType.account,
-                    aspectRatio: 1.0,
-                    memCacheWidth: 80,
-                    memCacheHeight: 80,
-                    fit: BoxFit.cover,
-                    fallbackFit: BoxFit.cover,
+      padding: EdgeInsets.zero,
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        onTap: isLoggedIn
+            ? () async {
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                final updated = await UsernameDialog.show(
+                  navigator.context,
+                  initialUsername: supabaseAuth.username,
+                );
+                if (updated) {
+                  SnackMessage.showSnackBar(l10n.usernameUpdatedSuccess);
+                }
+              }
+            : null,
+        child: Padding(
+          padding: AppSpacing.edgeInsetsAllLg,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                backgroundColor: Colors.transparent,
+                child: ClipOval(
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: AppPosterImage(
+                      imageUrl: avatarUrl,
+                      fallbackType: PosterFallbackType.account,
+                      aspectRatio: 1.0,
+                      memCacheWidth: 80,
+                      memCacheHeight: 80,
+                      fit: BoxFit.cover,
+                      fallbackFit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(userName,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                )),
-          ],
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      userName,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
+                  if (isLoggedIn) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(
+                      Icons.edit_outlined,
+                      size: 16,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

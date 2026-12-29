@@ -35,11 +35,10 @@ export function renderOtpEmail(locale: SupportedLocale, code: string): RenderedO
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
     <title>${escapeHtml(subject)}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#121212;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#121212;padding:32px 16px;">
+  <body style="margin:0;padding:0;background-color:transparent;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:transparent;padding:24px 16px;">
       <tr>
         <td align="center">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background-color:#1e1e1e;border:1px solid #333333;border-radius:16px;padding:32px 24px;">
@@ -91,6 +90,16 @@ export function renderOtpEmail(locale: SupportedLocale, code: string): RenderedO
 </html>`;
 
 	return { subject, text, html };
+}
+
+export function isEmailProviderConfigured(): boolean {
+	const host = env.SMTP_HOST?.trim();
+	const rawPort = env.SMTP_PORT?.trim() || '465';
+	const port = Number.parseInt(rawPort, 10);
+	const user = env.SMTP_USER?.trim();
+	const pass = env.SMTP_PASS?.trim();
+	const from = env.AUTH_EMAIL_FROM?.trim();
+	return Boolean(host && Number.isFinite(port) && port > 0 && user && pass && from);
 }
 
 export async function sendAuthEmail({
