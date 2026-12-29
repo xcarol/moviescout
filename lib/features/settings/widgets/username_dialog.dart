@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:moviescout/core/theme/app_breakpoints.dart';
 import 'package:moviescout/core/theme/app_dimensions.dart';
 import 'package:moviescout/core/theme/app_radius.dart';
 import 'package:moviescout/core/theme/app_spacing.dart';
@@ -14,13 +15,17 @@ class UsernameDialog extends StatefulWidget {
     required this.initialUsername,
   });
 
+  // Uses a fullscreen route instead of showDialog so the opaque surface avoids
+  // translucent backdrop lag during keyboard animations.
   static Future<bool> show(
     BuildContext context, {
     required String initialUsername,
   }) async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (_) => UsernameDialog(initialUsername: initialUsername),
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        fullscreenDialog: true,
+        builder: (_) => UsernameDialog(initialUsername: initialUsername),
+      ),
     );
     return result ?? false;
   }
@@ -79,60 +84,67 @@ class _UsernameDialogState extends State<UsernameDialog> {
     final loc = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    return AlertDialog(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.dialog),
-      title: Text(loc.editUsernameTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _controller,
-            enabled: !_isSaving,
-            autofocus: true,
-            maxLength: 50,
-            textInputAction: TextInputAction.done,
-            onChanged: (_) {
-              if (_errorMessage != null) setState(() => _errorMessage = null);
-            },
-            onSubmitted: (_) => _save(),
-            decoration: InputDecoration(
-              hintText: loc.editUsernameHint,
-              errorText: _errorMessage,
-              filled: true,
-              fillColor: theme.colorScheme.surfaceContainerHighest,
-              border: const OutlineInputBorder(
-                borderRadius: AppRadius.borderSm,
-              ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(loc.editUsernameTitle),
+        leading: IconButton(
+          icon: const Icon(Icons.close),
+          onPressed: _isSaving ? null : () => Navigator.of(context).pop(false),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            child: FilledButton(
+              onPressed: _isSaving ? null : _save,
+              child: _isSaving
+                  ? SizedBox(
+                      width: AppDimensions.buttonInlineIconSize,
+                      height: AppDimensions.buttonInlineIconSize,
+                      child: CircularProgressIndicator(
+                        strokeWidth: AppDimensions.buttonProgressStrokeWidth,
+                        color: theme.colorScheme.onPrimary,
+                      ),
+                    )
+                  : Text(loc.save),
             ),
           ),
         ],
       ),
-      actionsPadding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.lg,
-      ),
-      actions: [
-        FilledButton.tonal(
-          onPressed: _isSaving ? null : () => Navigator.of(context).pop(false),
-          child: Text(loc.cancel),
-        ),
-        FilledButton(
-          onPressed: _isSaving ? null : _save,
-          child: _isSaving
-              ? SizedBox(
-                  width: AppDimensions.buttonInlineIconSize,
-                  height: AppDimensions.buttonInlineIconSize,
-                  child: CircularProgressIndicator(
-                    strokeWidth: AppDimensions.buttonProgressStrokeWidth,
-                    color: theme.colorScheme.onPrimary,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: AppSpacing.edgeInsetsAllLg,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppBreakpoints.maxContentWidth,
+              ),
+              child: TextField(
+                controller: _controller,
+                enabled: !_isSaving,
+                autofocus: true,
+                maxLength: 50,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) {
+                  if (_errorMessage != null) {
+                    setState(() => _errorMessage = null);
+                  }
+                },
+                onSubmitted: (_) => _save(),
+                decoration: InputDecoration(
+                  labelText: loc.editUsernameTitle,
+                  hintText: loc.editUsernameHint,
+                  errorText: _errorMessage,
+                  filled: true,
+                  fillColor: theme.colorScheme.surfaceContainerHighest,
+                  border: const OutlineInputBorder(
+                    borderRadius: AppRadius.borderSm,
                   ),
-                )
-              : Text(loc.save),
+                ),
+              ),
+            ),
+          ),
         ),
-      ],
+      ),
     );
   }
 }

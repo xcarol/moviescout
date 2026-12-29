@@ -424,8 +424,8 @@ class _LoginState extends State<Login> {
               )
             : Text(loc.otpVerifyButton),
       ),
-      const SizedBox(height: AppSpacing.sm),
-      TextButton(
+      const SizedBox(height: AppSpacing.md),
+      FilledButton.tonal(
         onPressed: _isBusy || _resendCountdown > 0
             ? null
             : () => _sendOtp(isResend: true),
@@ -435,7 +435,8 @@ class _LoginState extends State<Login> {
               : loc.otpResendButton,
         ),
       ),
-      TextButton(
+      const SizedBox(height: AppSpacing.sm),
+      FilledButton.tonal(
         onPressed: _isBusy ? null : _changeEmail,
         child: Text(loc.otpChangeEmailButton),
       ),

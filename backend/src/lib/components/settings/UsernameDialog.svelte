@@ -129,8 +129,7 @@
 	dialog::backdrop {
 		overflow: hidden;
 		overscroll-behavior: contain;
-		background-color: rgba(0, 0, 0, 0.75);
-		backdrop-filter: blur(4px);
+		background-color: var(--color-bg);
 	}
 
 	.dialog-body {

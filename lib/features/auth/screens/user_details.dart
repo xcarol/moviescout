@@ -6,6 +6,8 @@ import 'package:moviescout/features/auth/models/user_profile.dart';
 import 'package:moviescout/features/titles/models/tmdb_title.dart';
 import 'package:moviescout/core/navigation/app_navigator.dart';
 import 'package:moviescout/features/auth/services/supabase_auth_service.dart';
+import 'package:moviescout/features/settings/widgets/username_dialog.dart';
+import 'package:moviescout/core/utils/snack_bar.dart';
 import 'package:moviescout/core/services/cloud_database_service.dart';
 import 'package:moviescout/features/watchlist/services/user_following_service.dart';
 import 'package:moviescout/features/watchlist/services/watchlist_service.dart';
@@ -171,13 +173,45 @@ class _UserDetailsState extends State<UserDetails> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            _user.username.isNotEmpty ? _user.username : 'Anonymous',
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-            textAlign: TextAlign.center,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  _user.username.isNotEmpty ? _user.username : 'Anonymous',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              if (isCurrentUser)
+                IconButton(
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    size: 18,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  tooltip: loc.editUsernameTitle,
+                  onPressed: () async {
+                    final authService = Provider.of<SupabaseAuthService>(
+                      context,
+                      listen: false,
+                    );
+                    final updated = await UsernameDialog.show(
+                      context,
+                      initialUsername: authService.username,
+                    );
+                    if (updated && mounted) {
+                      setState(() {
+                        _user = _user.copyWith(username: authService.username);
+                      });
+                      SnackMessage.showSnackBar(loc.usernameUpdatedSuccess);
+                    }
+                  },
+                ),
+            ],
           ),
           if (isCurrentUser || _isPublic) ...[
             const SizedBox(height: 16),

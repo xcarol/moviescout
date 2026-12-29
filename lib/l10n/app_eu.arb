@@ -912,7 +912,7 @@
   "@emailAddressHint": {},
   "emailInvalidError": "Sartu baliozko posta elektroniko helbide bat.",
   "@emailInvalidError": {},
-  "otpSendCodeButton": "Bidali kodea",
+  "otpSendCodeButton": "Jaso kodea posta bidez",
   "@otpSendCodeButton": {},
   "otpCodeLabel": "Egiaztapen-kodea",
   "@otpCodeLabel": {},

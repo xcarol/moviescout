@@ -187,12 +187,12 @@ class SupabaseAuthService extends ChangeNotifier {
           user,
           fallbackName: fallbackDisplayName,
         );
-        final avatar = ((metadata?['avatar_url'] as String?)?.trim() ?? '')
-                .isNotEmpty
-            ? (metadata?['avatar_url'] as String).trim()
-            : ((metadata?['picture'] as String?)?.trim() ?? '').isNotEmpty
-                ? (metadata?['picture'] as String).trim()
-                : (fallbackAvatarUrl?.trim() ?? '');
+        final avatar =
+            ((metadata?['avatar_url'] as String?)?.trim() ?? '').isNotEmpty
+                ? (metadata?['avatar_url'] as String).trim()
+                : ((metadata?['picture'] as String?)?.trim() ?? '').isNotEmpty
+                    ? (metadata?['picture'] as String).trim()
+                    : (fallbackAvatarUrl?.trim() ?? '');
 
         if (response != null) {
           final currentUsername = (response['username'] as String?)?.trim();

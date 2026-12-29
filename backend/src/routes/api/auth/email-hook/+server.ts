@@ -1,6 +1,11 @@
 import { env } from '$env/dynamic/private';
+import { waitUntil } from '@vercel/functions';
 import { DEFAULT_LOCALE, normalizeLocaleTag } from '$lib/i18n';
-import { renderOtpEmail, sendAuthEmail } from '$lib/server/auth/otp-email';
+import {
+	isEmailProviderConfigured,
+	renderOtpEmail,
+	sendAuthEmail
+} from '$lib/server/auth/otp-email';
 import { verifyStandardWebhookSignature } from '$lib/server/auth/webhook';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
@@ -74,23 +79,22 @@ export const POST: RequestHandler = async ({ request }) => {
 		return json({ error: 'missing_recipient_or_token' }, { status: 400, headers: NO_STORE_HEADERS });
 	}
 
-	try {
-		await Promise.all(
-			deliveries.map(({ to, code }) => sendAuthEmail({ to, email: renderOtpEmail(locale, code) }))
-		);
-		return json({}, { headers: NO_STORE_HEADERS });
-	} catch (error) {
-		const isUnconfigured =
-			error instanceof Error && error.message === 'EMAIL_PROVIDER_NOT_CONFIGURED';
+	if (!isEmailProviderConfigured()) {
+		console.error('[auth/email-hook] SMTP environment variables are not configured');
+		return json({ error: 'email_provider_not_configured' }, { status: 503, headers: NO_STORE_HEADERS });
+	}
+
+	const sendPromise = Promise.all(
+		deliveries.map(({ to, code }) => sendAuthEmail({ to, email: renderOtpEmail(locale, code) }))
+	).catch((error: unknown) => {
 		const code =
 			error && typeof error === 'object' && 'code' in error
 				? String((error as { code?: unknown }).code)
 				: undefined;
 		const message = error instanceof Error ? error.message : String(error);
 		console.error('[auth/email-hook] Failed to send email', { actionType, locale, code, message });
-		return json(
-			{ error: isUnconfigured ? 'email_provider_not_configured' : 'email_send_failed' },
-			{ status: isUnconfigured ? 503 : 500, headers: NO_STORE_HEADERS }
-		);
-	}
+	});
+
+	waitUntil(sendPromise);
+	return json({}, { headers: NO_STORE_HEADERS });
 };
