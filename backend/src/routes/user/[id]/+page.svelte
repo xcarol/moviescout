@@ -293,7 +293,7 @@
 			</div>
 		{/if}
 
-		<div class="profile-name-row">
+		<div class="profile-name-row" class:is-self={isSelf}>
 			<h1 class="profile-name">
 				{profile ? displayName : t(data.locale, 'user')}
 			</h1>
@@ -619,8 +619,13 @@
 		block-size: 28px;
 		border-radius: var(--radius-full);
 		border: 2px solid var(--color-bg);
-		background-color: var(--color-primary);
-		color: var(--color-on-primary);
+		background-color: var(--color-surface-elevated);
+		color: var(--color-text);
+		transition: background-color 150ms ease;
+	}
+
+	.avatar-edit-trigger:hover:not(:disabled) .avatar-camera-badge {
+		background-color: var(--color-secondary);
 	}
 
 	.avatar-loading-overlay {
@@ -704,8 +709,12 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: var(--space-xs);
+		gap: var(--space-xxs);
 		max-inline-size: 100%;
+	}
+
+	.profile-name-row.is-self {
+		padding-inline-start: 28px;
 	}
 
 	.profile-name {
@@ -718,8 +727,8 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		inline-size: 34px;
-		block-size: 34px;
+		inline-size: 28px;
+		block-size: 28px;
 		border: none;
 		border-radius: var(--radius-full);
 		background: transparent;

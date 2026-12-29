@@ -309,7 +309,7 @@ class _UserDetailsState extends State<UserDetails> {
                       child: Container(
                         padding: AppSpacing.edgeInsetsAllXs,
                         decoration: BoxDecoration(
-                          color: colorScheme.primary,
+                          color: colorScheme.surfaceContainerHighest,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: colorScheme.surface,
@@ -319,7 +319,7 @@ class _UserDetailsState extends State<UserDetails> {
                         child: Icon(
                           Icons.camera_alt_outlined,
                           size: 16,
-                          color: colorScheme.onPrimary,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -331,6 +331,7 @@ class _UserDetailsState extends State<UserDetails> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              if (isCurrentUser) const SizedBox(width: 28),
               Flexible(
                 child: Text(
                   _user.username.isNotEmpty ? _user.username : 'Anonymous',
@@ -345,9 +346,15 @@ class _UserDetailsState extends State<UserDetails> {
                 IconButton(
                   icon: Icon(
                     Icons.edit_outlined,
-                    size: 18,
+                    size: 16,
                     color: colorScheme.onSurfaceVariant,
                   ),
+                  padding: AppSpacing.edgeInsetsAllXs,
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
+                  visualDensity: VisualDensity.compact,
                   tooltip: loc.editUsernameTitle,
                   onPressed: () async {
                     final authService = Provider.of<SupabaseAuthService>(
