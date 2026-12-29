@@ -965,5 +965,19 @@
   "otpEmailFooter": "MovieScout taldea",
   "@otpEmailFooter": {},
   "otpEmailMadeIn": "❤️-z egina Bartzelonatik",
-  "@otpEmailMadeIn": {}
+  "@otpEmailMadeIn": {},
+  "avatarChangeButton": "Aldatu argazkia",
+  "@avatarChangeButton": {},
+  "avatarRemoveButton": "Kendu argazkia",
+  "@avatarRemoveButton": {},
+  "avatarUpdatedSuccess": "Profileko argazkia eguneratuta",
+  "@avatarUpdatedSuccess": {},
+  "avatarRemovedSuccess": "Profileko argazkia kenduta",
+  "@avatarRemovedSuccess": {},
+  "avatarUploadError": "Ezin izan da profileko argazkia eguneratu.",
+  "@avatarUploadError": {},
+  "avatarTooLargeError": "Irudia handiegia da (gehienez 200 KB konprimitu ondoren).",
+  "@avatarTooLargeError": {},
+  "avatarInvalidTypeError": "Irudi-formatu bateraezina. Erabili JPG, PNG edo WebP.",
+  "@avatarInvalidTypeError": {}
 }

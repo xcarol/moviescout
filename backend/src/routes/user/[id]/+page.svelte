@@ -10,6 +10,7 @@
 	import { t } from '$lib/i18n';
 	import { followingStore } from '$lib/stores/following.svelte';
 	import { showSnackBar } from '$lib/stores/snackbar.svelte';
+	import { processAvatarFile } from '$lib/utils/avatar';
 	import type { TitleSummary } from '$lib/types/tmdb';
 	import type { UserTitleEntry } from '$lib/types/user';
 	import type { PageData } from './$types';
@@ -23,7 +24,10 @@
 	let retrying = $state(false);
 	let togglingFollow = $state(false);
 	let savingUsername = $state(false);
+	let updatingAvatar = $state(false);
 	let usernameDialog: UsernameDialog | undefined = $state();
+	let avatarDialog: HTMLDialogElement | undefined = $state();
+	let avatarInput: HTMLInputElement | undefined = $state();
 
 	const profile = $derived(data.userDetails.profile);
 	const isSelf = $derived(data.userDetails.isSelf);
@@ -107,6 +111,81 @@
 		}
 	}
 
+	function openAvatarOptions() {
+		if (updatingAvatar) return;
+		if (profile?.avatarUrl) {
+			avatarDialog?.showModal();
+		} else {
+			avatarInput?.click();
+		}
+	}
+
+	async function handleAvatarFileSelected(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file || updatingAvatar) return;
+
+		if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+			showSnackBar(t(data.locale, 'avatarInvalidTypeError'));
+			return;
+		}
+
+		avatarDialog?.close();
+		updatingAvatar = true;
+		try {
+			const blob = await processAvatarFile(file);
+			if (!blob) {
+				showSnackBar(t(data.locale, 'avatarTooLargeError'));
+				return;
+			}
+
+			const ext = blob.type === 'image/jpeg' ? 'jpg' : 'webp';
+			const formData = new FormData();
+			formData.append('file', blob, `avatar.${ext}`);
+
+			const response = await fetch('/api/user/avatar', {
+				method: 'POST',
+				body: formData
+			});
+			const payload = (await response.json().catch(() => ({}))) as { error?: string };
+
+			if (response.ok) {
+				showSnackBar(t(data.locale, 'avatarUpdatedSuccess'));
+				await invalidateAll();
+			} else if (response.status === 413 || payload.error === 'file_too_large') {
+				showSnackBar(t(data.locale, 'avatarTooLargeError'));
+			} else if (payload.error === 'invalid_type') {
+				showSnackBar(t(data.locale, 'avatarInvalidTypeError'));
+			} else {
+				showSnackBar(t(data.locale, 'avatarUploadError'));
+			}
+		} catch {
+			showSnackBar(t(data.locale, 'avatarInvalidTypeError'));
+		} finally {
+			updatingAvatar = false;
+		}
+	}
+
+	async function handleRemoveAvatar() {
+		if (updatingAvatar) return;
+		avatarDialog?.close();
+		updatingAvatar = true;
+		try {
+			const response = await fetch('/api/user/avatar', { method: 'DELETE' });
+			if (response.ok) {
+				showSnackBar(t(data.locale, 'avatarRemovedSuccess'));
+				await invalidateAll();
+			} else {
+				showSnackBar(t(data.locale, 'avatarUploadError'));
+			}
+		} catch {
+			showSnackBar(t(data.locale, 'avatarUploadError'));
+		} finally {
+			updatingAvatar = false;
+		}
+	}
+
 	async function handleSaveUsername(nextUsername: string): Promise<boolean> {
 		if (savingUsername) return false;
 		savingUsername = true;
@@ -149,17 +228,70 @@
 
 <article class="profile-page content-container">
 	<header class="profile-header">
-		<div class="avatar-ring">
-			<PosterImage
-				path={profile?.avatarUrl || null}
-				fallbackType="user"
-				alt={profile ? displayName : t(data.locale, 'user')}
-				aspectRatio="1 / 1"
-				radius="var(--radius-full)"
-				width={92}
-				height={92}
+		{#if isSelf}
+			<button
+				type="button"
+				class="avatar-edit-trigger"
+				aria-label={t(data.locale, 'avatarChangeButton')}
+				title={t(data.locale, 'avatarChangeButton')}
+				disabled={updatingAvatar}
+				onclick={openAvatarOptions}
+			>
+				<div class="avatar-ring">
+					<PosterImage
+						path={profile?.avatarUrl || null}
+						fallbackType="user"
+						alt={profile ? displayName : t(data.locale, 'user')}
+						aspectRatio="1 / 1"
+						radius="var(--radius-full)"
+						width={92}
+						height={92}
+					/>
+				</div>
+				{#if updatingAvatar}
+					<span class="avatar-loading-overlay" aria-hidden="true">
+						<span class="avatar-spinner"></span>
+					</span>
+				{:else}
+					<span class="avatar-camera-badge" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							width="16"
+							height="16"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path
+								d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+							/>
+							<circle cx="12" cy="13" r="3" />
+						</svg>
+					</span>
+				{/if}
+			</button>
+			<input
+				bind:this={avatarInput}
+				type="file"
+				accept="image/jpeg,image/png,image/webp"
+				class="visually-hidden"
+				onchange={handleAvatarFileSelected}
 			/>
-		</div>
+		{:else}
+			<div class="avatar-ring">
+				<PosterImage
+					path={profile?.avatarUrl || null}
+					fallbackType="user"
+					alt={profile ? displayName : t(data.locale, 'user')}
+					aspectRatio="1 / 1"
+					radius="var(--radius-full)"
+					width={92}
+					height={92}
+				/>
+			</div>
+		{/if}
 
 		<div class="profile-name-row">
 			<h1 class="profile-name">
@@ -401,6 +533,40 @@
 		saving={savingUsername}
 		onSave={handleSaveUsername}
 	/>
+
+	<dialog
+		bind:this={avatarDialog}
+		class="avatar-dialog"
+		closedby="closerequest"
+		aria-label={t(data.locale, 'avatarChangeButton')}
+	>
+		<div class="avatar-dialog-body">
+			<button
+				type="button"
+				class="avatar-dialog-option"
+				onclick={() => {
+					avatarDialog?.close();
+					avatarInput?.click();
+				}}
+			>
+				{t(data.locale, 'avatarChangeButton')}
+			</button>
+			{#if profile?.avatarUrl}
+				<button
+					type="button"
+					class="avatar-dialog-option is-destructive"
+					onclick={handleRemoveAvatar}
+				>
+					{t(data.locale, 'avatarRemoveButton')}
+				</button>
+			{/if}
+			<form method="dialog">
+				<button type="submit" class="avatar-dialog-option is-cancel">
+					{t(data.locale, 'cancel')}
+				</button>
+			</form>
+		</div>
+	</dialog>
 {/if}
 
 <style>
@@ -426,6 +592,112 @@
 		background-color: var(--color-surface-elevated);
 		overflow: hidden;
 		flex-shrink: 0;
+	}
+
+	.avatar-edit-trigger {
+		position: relative;
+		display: inline-flex;
+		padding: 0;
+		border: none;
+		border-radius: var(--radius-full);
+		background: transparent;
+		cursor: pointer;
+	}
+
+	.avatar-edit-trigger:disabled {
+		cursor: wait;
+	}
+
+	.avatar-camera-badge {
+		position: absolute;
+		inset-inline-end: 0;
+		inset-block-end: 0;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 28px;
+		block-size: 28px;
+		border-radius: var(--radius-full);
+		border: 2px solid var(--color-bg);
+		background-color: var(--color-primary);
+		color: var(--color-on-primary);
+	}
+
+	.avatar-loading-overlay {
+		position: absolute;
+		inset: 0;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: var(--radius-full);
+		background-color: color-mix(in srgb, var(--color-bg) 65%, transparent);
+	}
+
+	.avatar-spinner {
+		inline-size: 22px;
+		block-size: 22px;
+		border-radius: var(--radius-full);
+		border: 2px solid var(--color-outline);
+		border-block-start-color: var(--color-primary);
+		animation: spin 700ms linear infinite;
+	}
+
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	.avatar-dialog {
+		margin: auto;
+		padding: 0;
+		inline-size: min(92vw, 320px);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background-color: var(--color-surface);
+		color: var(--color-text);
+	}
+
+	.avatar-dialog::backdrop {
+		background-color: rgba(0, 0, 0, 0.75);
+		backdrop-filter: blur(4px);
+	}
+
+	.avatar-dialog-body {
+		display: flex;
+		flex-direction: column;
+		padding: var(--space-xs);
+	}
+
+	.avatar-dialog-body form {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.avatar-dialog-option {
+		inline-size: 100%;
+		min-block-size: 48px;
+		padding: var(--space-sm) var(--space-lg);
+		border: none;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--color-text);
+		font-size: var(--text-body-lg);
+		font-weight: 500;
+		text-align: center;
+		cursor: pointer;
+	}
+
+	.avatar-dialog-option:hover {
+		background-color: var(--color-surface-elevated);
+	}
+
+	.avatar-dialog-option.is-destructive {
+		color: var(--color-destructive);
+	}
+
+	.avatar-dialog-option.is-cancel {
+		color: var(--color-text-muted);
 	}
 
 	.profile-name-row {

@@ -1436,6 +1436,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get otpEmailMadeIn => 'Hecho con ❤️ desde Barcelona';
+
+  @override
+  String get avatarChangeButton => 'Cambiar foto';
+
+  @override
+  String get avatarRemoveButton => 'Eliminar foto';
+
+  @override
+  String get avatarUpdatedSuccess => 'Foto de perfil actualizada';
+
+  @override
+  String get avatarRemovedSuccess => 'Foto de perfil eliminada';
+
+  @override
+  String get avatarUploadError =>
+      'No se ha podido actualizar la foto de perfil.';
+
+  @override
+  String get avatarTooLargeError =>
+      'La imagen es demasiado grande (máx. 200 KB tras comprimir).';
+
+  @override
+  String get avatarInvalidTypeError =>
+      'Formato de imagen no compatible. Usa JPG, PNG o WebP.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -2870,4 +2894,27 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get otpEmailMadeIn => 'Hecho con ❤️ desde Barcelona';
+
+  @override
+  String get avatarChangeButton => 'Cambiar foto';
+
+  @override
+  String get avatarRemoveButton => 'Eliminar foto';
+
+  @override
+  String get avatarUpdatedSuccess => 'Foto de perfil actualizada';
+
+  @override
+  String get avatarRemovedSuccess => 'Foto de perfil eliminada';
+
+  @override
+  String get avatarUploadError => 'No se pudo actualizar la foto de perfil.';
+
+  @override
+  String get avatarTooLargeError =>
+      'La imagen es demasiado grande (máx. 200 KB tras comprimir).';
+
+  @override
+  String get avatarInvalidTypeError =>
+      'Formato de imagen no compatible. Usa JPG, PNG o WebP.';
 }

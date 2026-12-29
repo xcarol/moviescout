@@ -77,9 +77,131 @@ class SupabaseAuthService extends ChangeNotifier {
 
   final _supabase = Supabase.instance.client;
 
+  static const String _avatarBucket = 'avatars';
+  static const List<String> _avatarExtensions = ['webp', 'png', 'jpg'];
+  static const int maxAvatarBytes = 204800;
+
   User? get currentUser => _supabase.auth.currentUser;
   bool get isLoggedIn => currentUser != null;
   bool get isPublicProfile => (userProfile?['is_public'] as bool?) ?? false;
+
+  String get avatarUrl {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return '';
+    final profileAvatar = (userProfile?['avatar_url'] as String?)?.trim() ?? '';
+    if (profileAvatar.isNotEmpty) return profileAvatar;
+    final meta = user.userMetadata;
+    final metaAvatar = (meta?['avatar_url'] as String?)?.trim() ?? '';
+    if (metaAvatar.isNotEmpty) return metaAvatar;
+    return (meta?['picture'] as String?)?.trim() ?? '';
+  }
+
+  List<String> _userAvatarPaths(String userId) {
+    return _avatarExtensions.map((ext) => '$userId/avatar.$ext').toList();
+  }
+
+  Future<void> _deleteAvatarFiles(
+    String userId, {
+    String? keepExtension,
+  }) async {
+    final paths = _avatarExtensions
+        .where((ext) => ext != keepExtension)
+        .map((ext) => '$userId/avatar.$ext')
+        .toList();
+    if (paths.isEmpty) return;
+    try {
+      await _supabase.storage.from(_avatarBucket).remove(paths);
+    } catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        stackTrace: stackTrace,
+        reportToCrashlytics: false,
+      );
+    }
+  }
+
+  Future<String?> uploadAvatar(
+    Uint8List bytes, {
+    String extension = 'png',
+    String contentType = 'image/png',
+  }) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null ||
+        bytes.isEmpty ||
+        bytes.lengthInBytes > maxAvatarBytes ||
+        !_avatarExtensions.contains(extension)) {
+      return null;
+    }
+
+    final objectPath = '${user.id}/avatar.$extension';
+    try {
+      await CloudDatabaseService.retryOnFutureJwt(
+        () => _supabase.storage.from(_avatarBucket).uploadBinary(
+              objectPath,
+              bytes,
+              fileOptions: FileOptions(
+                upsert: true,
+                cacheControl: '31536000',
+                contentType: contentType,
+              ),
+            ),
+      );
+
+      final publicUrl =
+          '${_supabase.storage.from(_avatarBucket).getPublicUrl(objectPath)}?v=${DateTime.now().millisecondsSinceEpoch}';
+
+      await CloudDatabaseService.retryOnFutureJwt(
+        () => _supabase
+            .from('profiles')
+            .update({'avatar_url': publicUrl}).eq('id', user.id),
+      );
+
+      await _deleteAvatarFiles(user.id, keepExtension: extension);
+
+      if (userProfile != null) {
+        userProfile!['avatar_url'] = publicUrl;
+      } else {
+        userProfile = {'id': user.id, 'avatar_url': publicUrl};
+      }
+      notifyListeners();
+      return publicUrl;
+    } catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        userMessage: 'Error uploading avatar',
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
+  Future<bool> removeAvatar() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return false;
+
+    try {
+      await _deleteAvatarFiles(user.id);
+      await CloudDatabaseService.retryOnFutureJwt(
+        () => _supabase
+            .from('profiles')
+            .update({'avatar_url': ''}).eq('id', user.id),
+      );
+      if (userProfile != null) {
+        userProfile!['avatar_url'] = '';
+      } else {
+        userProfile = {'id': user.id, 'avatar_url': ''};
+      }
+      notifyListeners();
+      return true;
+    } catch (e, stackTrace) {
+      ErrorService.log(
+        e,
+        userMessage: 'Error removing avatar',
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
 
   String get username {
     final user = _supabase.auth.currentUser;
@@ -490,6 +612,18 @@ class SupabaseAuthService extends ChangeNotifier {
     try {
       final user = _supabase.auth.currentUser;
       if (user == null) return false;
+
+      try {
+        await _supabase.storage
+            .from(_avatarBucket)
+            .remove(_userAvatarPaths(user.id));
+      } catch (e, stackTrace) {
+        ErrorService.log(
+          e,
+          stackTrace: stackTrace,
+          reportToCrashlytics: false,
+        );
+      }
 
       await CloudDatabaseService.retryOnFutureJwt(
         () => _supabase.rpc('delete_user_account'),

@@ -1,8 +1,12 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:moviescout/core/theme/app_radius.dart';
+import 'package:moviescout/core/theme/app_spacing.dart';
 import 'package:moviescout/l10n/app_localizations.dart';
 import 'package:moviescout/core/theme/custom_colors.dart';
 import 'package:moviescout/core/theme/app_breakpoints.dart';
 import 'package:moviescout/features/auth/models/user_profile.dart';
+import 'package:moviescout/features/auth/utils/avatar_image_processor.dart';
 import 'package:moviescout/features/titles/models/tmdb_title.dart';
 import 'package:moviescout/core/navigation/app_navigator.dart';
 import 'package:moviescout/features/auth/services/supabase_auth_service.dart';
@@ -34,6 +38,7 @@ class _UserDetailsState extends State<UserDetails> {
   bool _isLoading = true;
   bool _hasError = false;
   bool _isPublic = true;
+  bool _isUpdatingAvatar = false;
   List<TmdbTitle> _pinnedTitles = [];
   List<TmdbTitle> _latestRatedTitles = [];
 
@@ -143,6 +148,117 @@ class _UserDetailsState extends State<UserDetails> {
     );
   }
 
+  Future<void> _showAvatarOptions() async {
+    if (_isUpdatingAvatar) return;
+    final loc = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final customColors = theme.extension<CustomColors>();
+    final hasAvatar = (_user.avatarUrl?.trim().isNotEmpty ?? false);
+
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.bottomSheet),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: AppSpacing.edgeInsetsVSm,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(loc.avatarChangeButton),
+                onTap: () => Navigator.of(sheetContext).pop('change'),
+              ),
+              if (hasAvatar)
+                ListTile(
+                  leading: Icon(
+                    Icons.delete_outline,
+                    color: customColors?.destructiveAction ??
+                        theme.colorScheme.error,
+                  ),
+                  title: Text(
+                    loc.avatarRemoveButton,
+                    style: TextStyle(
+                      color: customColors?.destructiveAction ??
+                          theme.colorScheme.error,
+                    ),
+                  ),
+                  onTap: () => Navigator.of(sheetContext).pop('remove'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (!mounted || action == null) return;
+    if (action == 'change') {
+      await _pickAndUploadAvatar();
+    } else if (action == 'remove') {
+      await _removeAvatar();
+    }
+  }
+
+  Future<void> _pickAndUploadAvatar() async {
+    final loc = AppLocalizations.of(context)!;
+    final file = await FilePicker.pickFile(type: FileType.image);
+    if (file == null || !mounted) return;
+
+    setState(() => _isUpdatingAvatar = true);
+    try {
+      final rawBytes = await file.readAsBytes();
+      final processed = await AvatarImageProcessor.toSquarePng(rawBytes);
+      if (processed == null) {
+        if (mounted) SnackMessage.showSnackBar(loc.avatarTooLargeError);
+        return;
+      }
+
+      if (!mounted) return;
+      final authService =
+          Provider.of<SupabaseAuthService>(context, listen: false);
+      final publicUrl = await authService.uploadAvatar(
+        processed,
+        extension: 'png',
+        contentType: 'image/png',
+      );
+      if (!mounted) return;
+
+      if (publicUrl != null) {
+        setState(() {
+          _user = _user.copyWith(avatarUrl: publicUrl);
+        });
+        SnackMessage.showSnackBar(loc.avatarUpdatedSuccess);
+      } else {
+        SnackMessage.showSnackBar(loc.avatarUploadError);
+      }
+    } catch (_) {
+      if (mounted) SnackMessage.showSnackBar(loc.avatarInvalidTypeError);
+    } finally {
+      if (mounted) setState(() => _isUpdatingAvatar = false);
+    }
+  }
+
+  Future<void> _removeAvatar() async {
+    final loc = AppLocalizations.of(context)!;
+    setState(() => _isUpdatingAvatar = true);
+    try {
+      final authService =
+          Provider.of<SupabaseAuthService>(context, listen: false);
+      final ok = await authService.removeAvatar();
+      if (!mounted) return;
+      if (ok) {
+        setState(() {
+          _user = _user.copyWith(avatarUrl: '');
+        });
+        SnackMessage.showSnackBar(loc.avatarRemovedSuccess);
+      } else {
+        SnackMessage.showSnackBar(loc.avatarUploadError);
+      }
+    } finally {
+      if (mounted) setState(() => _isUpdatingAvatar = false);
+    }
+  }
+
   Widget _profileHeader(BuildContext context, bool isCurrentUser) {
     final colorScheme = Theme.of(context).colorScheme;
     final loc = AppLocalizations.of(context)!;
@@ -152,23 +268,62 @@ class _UserDetailsState extends State<UserDetails> {
       child: Column(
         children: [
           Center(
-            child: CircleAvatar(
-              radius: 46,
-              backgroundColor: colorScheme.surfaceContainerHighest,
-              child: ClipOval(
-                child: SizedBox(
-                  width: 92,
-                  height: 92,
-                  child: AppPosterImage(
-                    imageUrl: _user.avatarUrl,
-                    fallbackType: PosterFallbackType.user,
-                    aspectRatio: 1.0,
-                    fit: BoxFit.cover,
-                    fallbackFit: BoxFit.cover,
-                    memCacheWidth: 184,
-                    memCacheHeight: 184,
+            child: GestureDetector(
+              onTap: isCurrentUser ? _showAvatarOptions : null,
+              child: Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 46,
+                    backgroundColor: colorScheme.surfaceContainerHighest,
+                    child: ClipOval(
+                      child: SizedBox(
+                        width: 92,
+                        height: 92,
+                        child: AppPosterImage(
+                          imageUrl: _user.avatarUrl,
+                          fallbackType: PosterFallbackType.user,
+                          aspectRatio: 1.0,
+                          fit: BoxFit.cover,
+                          fallbackFit: BoxFit.cover,
+                          memCacheWidth: 184,
+                          memCacheHeight: 184,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  if (_isUpdatingAvatar)
+                    Positioned.fill(
+                      child: ClipOval(
+                        child: ColoredBox(
+                          color: colorScheme.surface.withValues(alpha: 0.65),
+                          child: const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (isCurrentUser && !_isUpdatingAvatar)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        padding: AppSpacing.edgeInsetsAllXs,
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: colorScheme.surface,
+                            width: 2,
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.camera_alt_outlined,
+                          size: 16,
+                          color: colorScheme.onPrimary,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

@@ -2711,6 +2711,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Made with ❤️ from Barcelona'**
   String get otpEmailMadeIn;
+
+  /// No description provided for @avatarChangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get avatarChangeButton;
+
+  /// No description provided for @avatarRemoveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get avatarRemoveButton;
+
+  /// No description provided for @avatarUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get avatarUpdatedSuccess;
+
+  /// No description provided for @avatarRemovedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo removed'**
+  String get avatarRemovedSuccess;
+
+  /// No description provided for @avatarUploadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update profile photo.'**
+  String get avatarUploadError;
+
+  /// No description provided for @avatarTooLargeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Image is too large (max. 200 KB after compression).'**
+  String get avatarTooLargeError;
+
+  /// No description provided for @avatarInvalidTypeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported image format. Use JPG, PNG, or WebP.'**
+  String get avatarInvalidTypeError;
 }
 
 class _AppLocalizationsDelegate
