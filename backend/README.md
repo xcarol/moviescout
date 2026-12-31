@@ -138,7 +138,7 @@ When **adding a new language**, `sync-shared-assets.mjs` picks up its `.arb` and
 - **Root Directory**: `backend`
 - **Build & Deployment → Root Directory**: Ensure **"Include files outside the Root Directory in the Build Step"** is enabled (so Vercel's build can read `../lib/l10n` and `../assets`).
 - **Framework Preset**: `SvelteKit` (detected automatically via `@sveltejs/adapter-vercel`)
-- **Ignored Build Step**: Configured in `vercel.json` (`ignoreCommand`) so changes in `backend/`, `lib/l10n/`, `assets/l10n/`, or `assets/` trigger a deploy automatically.
+- **Ignored Build Step**: Configured in `vercel.json` (`ignoreCommand`) so changes in `backend/`, `lib/l10n/`, `assets/l10n/`, `assets/`, or `pubspec.yaml` trigger a deploy automatically.
 - **Environment Variables** (*Project Settings → Environment Variables*):
   - `TMDB_API_RAT` (required, server-only)
   - `PUBLIC_SUPABASE_URL` (required for account login & list sync)
